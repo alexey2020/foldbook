@@ -8,8 +8,8 @@
 <!-- ?v=... makes browsers fetch these files again after an update instead
      of mixing a new page with old cached scripts. Bump it whenever
      layout.css or anything in web/ changes. -->
-<link rel="stylesheet" href="layout.css?v=2026-11-28-3">
-<link rel="stylesheet" href="web/editor.css?v=2026-11-28-3">
+<link rel="stylesheet" href="layout.css?v=2026-11-28-4">
+<link rel="stylesheet" href="web/editor.css?v=2026-11-28-4">
 <!-- Visit statistics (GoatCounter: no cookies, no personal data). It
      doesn't count opens from a local file or localhost. -->
 <script data-goatcounter="https://alexey2020.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -150,13 +150,6 @@
             <option value="iso">Isometric grid</option>
             <option value="hex">Hex grid</option>
           </select>
-        </div>
-        <div class="options" id="journal-options" hidden>
-          <select id="journal-kind" aria-label="Journal">
-            <option value="gratitude">Gratitude, one day</option>
-            <option value="mood">Mood, one month</option>
-          </select>
-          <input id="journal-month" type="month" aria-label="Month" title="Month" hidden>
         </div>
         <div class="options" id="maze-options" hidden>
           <select id="maze-size" aria-label="Maze size">
@@ -382,7 +375,6 @@
         <tr><td>Матрица Эйзенхауэра</td><td><code>{{eisenhower}}</code> — четыре квадрата «срочно / важно»: сделать сейчас, запланировать, поручить другим, отказаться</td></tr>
         <tr><td>Решение</td><td><code>{{decision}}</code> — сверху строка «Решение», под ней два столбца: плюсы и минусы. Можно сразу вписать, что решаете: <code>{{decision Переезд в Берлин}}</code></td></tr>
         <tr><td>Дневник благодарности</td><td><code>{{gratitude}}</code> — страница на день: дата, за что я благодарю, лучший момент, настроение (обведите рожицу)</td></tr>
-        <tr><td>Дневник настроения</td><td><code>{{mood 2026-11}}</code> — дни месяца, чтобы закрашивать цветом настроения, и легенда цветов</td></tr>
         <tr><td>Общие траты</td><td><code>{{expenses 3}}</code> или <code>{{expenses Аня, Боря, Вика}}</code> — 2–4 человека. В каждой строке: что, сумма, кто платил и галочки у тех, кто делит трату. Внизу итог по каждому: заплатил − доля</td></tr>
         <tr><td>Лабиринт</td><td><code>{{maze 483920 medium}}</code> — номер-seed и размер (<code>small</code>, <code>medium</code>, <code>large</code>). Кнопка <b>Новый лабиринт</b> рисует новый</td></tr>
         <tr><td>Колесо баланса</td><td><code>{{wheel Здоровье, Работа, Деньги, ...}}</code></td></tr>
@@ -492,7 +484,6 @@
         <tr><td>Eisenhower matrix</td><td><code>{{eisenhower}}</code>: four boxes by urgent / important: do now, schedule, delegate, drop</td></tr>
         <tr><td>Decision</td><td><code>{{decision}}</code>: a "Decision" line on top, then two columns, pros and cons. You can name it right away: <code>{{decision Move to Berlin}}</code></td></tr>
         <tr><td>Gratitude journal</td><td><code>{{gratitude}}</code>: a page for one day: date, what I'm grateful for, the best moment, mood (circle a face)</td></tr>
-        <tr><td>Mood journal</td><td><code>{{mood 2026-11}}</code>: the month's days to color by mood, with a color key</td></tr>
         <tr><td>Shared expenses</td><td><code>{{expenses 3}}</code> or <code>{{expenses Anna, Boris, Vika}}</code>: 2–4 people. Each row: what, amount, who paid, and ticks for who shares it. Below, a balance per person: paid − share</td></tr>
         <tr><td>Maze</td><td><code>{{maze 483920 medium}}</code>: a seed number and the size (<code>small</code>, <code>medium</code>, <code>large</code>). <b>New maze</b> draws a new one</td></tr>
         <tr><td>Wheel of life</td><td><code>{{wheel Health, Career, Money, ...}}</code></td></tr>
@@ -602,7 +593,6 @@
         <tr><td>Matrico de Eisenhower</td><td><code>{{eisenhower}}</code>: kvar kestoj laŭ urĝa / grava: fari tuj, plani, delegi, forlasi</td></tr>
         <tr><td>Decido</td><td><code>{{decision}}</code>: supre linio «Decido», sub ĝi du kolumnoj: por kaj kontraŭ. Vi povas tuj skribi, kion vi decidas: <code>{{decision Translokiĝo al Berlino}}</code></td></tr>
         <tr><td>Taglibro de dankemo</td><td><code>{{gratitude}}</code>: paĝo por unu tago: dato, pro kio mi dankas, la plej bona momento, humoro (rondigu vizaĝon)</td></tr>
-        <tr><td>Taglibro de humoro</td><td><code>{{mood 2026-11}}</code>: la tagoj de la monato por kolorigi laŭ humoro, kun klarigo de la koloroj</td></tr>
         <tr><td>Komunaj elspezoj</td><td><code>{{expenses 3}}</code> aŭ <code>{{expenses Anna, Boris, Vika}}</code>: 2–4 homoj. En ĉiu linio: kio, sumo, kiu pagis kaj markoj por tiuj, kiuj dividas ĝin. Sube, saldo por ĉiu: pagis − parto</td></tr>
         <tr><td>Labirinto</td><td><code>{{maze 483920 medium}}</code>: semo-numero kaj la grandeco (<code>small</code>, <code>medium</code>, <code>large</code>). <b>Nova labirinto</b> desegnas novan</td></tr>
         <tr><td>Rado de la vivo</td><td><code>{{wheel Sano, Kariero, Mono, ...}}</code></td></tr>
@@ -653,7 +643,7 @@
 
   </section>
 
-<script src="web/i18n.js?v=2026-11-28-3"></script>
-<script src="web/app.js?v=2026-11-28-3"></script>
+<script src="web/i18n.js?v=2026-11-28-4"></script>
+<script src="web/app.js?v=2026-11-28-4"></script>
 </body>
 </html>

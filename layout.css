@@ -709,35 +709,6 @@ body {
   flex: 1 1 auto;
 }
 
-/* Mood: a month grid whose days get colored, and the color key. */
-.cell-content .preset-mood .cal-day {
-  color: #999;
-}
-
-.cell-content .mood-legend {
-  flex: 0 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1mm 2.5mm;
-  margin-top: 2mm;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 2.2mm;
-}
-
-.cell-content .mood-key {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.8mm;
-}
-
-.cell-content .mood-swatch {
-  width: 3mm;
-  height: 3mm;
-  border: 0.25mm solid #555;
-  border-radius: 0.5mm;
-}
-
 /* Maze: the drawing scales to the page. */
 .cell-content .preset-maze .preset-svg {
   flex: 1 1 auto;

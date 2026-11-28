@@ -110,7 +110,6 @@ saved by Export MD, loaded by Import MD and can be edited by hand:
 | Eisenhower matrix | `{{eisenhower}}` (urgent / important: do now, schedule, delegate, drop) |
 | Decision | `{{decision}}` or `{{decision Move to Berlin}}` (a "Decision" line or the given title, then pros and cons columns) |
 | Gratitude journal | `{{gratitude}}` (one day: date, grateful for, best moment, mood faces) |
-| Mood journal | `{{mood 2026-11}}` (the month's days to color, with a color key) |
 | Shared expenses | `{{expenses 3}}` or `{{expenses Anna, Boris, Vika}}` (2-4 people; what, amount, who paid, ticks for who shares; balance per person = paid − share) |
 | Maze | `{{maze 483920 medium}}` (seed; `small` / `medium` / `large`; a perfect maze, top-left in, bottom-right out) |
 | Wheel of life | `{{wheel Health, Career, Money, ...}}` (3+ comma-separated areas) |

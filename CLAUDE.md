@@ -36,7 +36,7 @@ The owner writes in Russian; answer in Russian.
   (`DIRECTIVE_RE`). `DIRECTIVES[name]` renders it; `PRESETS[key]` builds
   the line from the panel; `DIRECTIVE_PRESET` maps directive names to a
   menu key when they differ (grid/dots/lines/iso/hex -> paper,
-  hours/days -> tracker, gratitude/mood -> journal). `syncPresetSelect`
+  hours/days -> tracker, gratitude -> journal). `syncPresetSelect`
   shows the selected page's preset and its options in the panel.
 - Seeded presets (mandala, sudoku, maze) use `seededRandom(seed)`, so the
   same line always draws the same thing; the "New ..." buttons pick a new

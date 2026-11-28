@@ -31,7 +31,7 @@
 
   // The demo booklet: a different preset on every page, so the first visit
   // shows what Foldlet can do. Fixed seeds draw the same puzzles every time;
-  // the calendar and the mood page show the current month.
+  // the calendar shows the current month.
   var DEMO_CONTENT = {
     "1": "{{calendar}}",
     "2": "{{checklist}}",
@@ -41,7 +41,7 @@
     "6": "{{gratitude}}",
     "7": "{{sudoku 314 easy 1}}",
     "8": "{{maze 4242 medium}}",
-    "9": "{{mood}}",
+    "9": "{{lines}}",
     "10": "{{expenses 3}}",
     "11": "{{wheel}}",
     "12": "{{mandala 777}}",
@@ -1176,14 +1176,11 @@
       '<div class="dec-cols">' + column("+ " + w.pros, "dec-pros") + column("− " + w.cons, "dec-cons") + "</div>");
   }
 
-  // --- Journal: a gratitude page for one day, or a month of moods.
+  // --- Journal: a gratitude page for one day.
   var JOURNAL_TEXT = {
-    en: { gratitude: "Gratitude journal", date: "Date", thanks: "I'm grateful for:", best: "Best moment of the day:",
-      mood: "Mood:", moodTitle: "Mood", levels: ["Great", "Good", "Okay", "Bad", "Awful"] },
-    ru: { gratitude: "Дневник благодарности", date: "Дата", thanks: "Я благодарю за:", best: "Лучший момент дня:",
-      mood: "Настроение:", moodTitle: "Настроение", levels: ["Отлично", "Хорошо", "Нормально", "Плохо", "Ужасно"] },
-    eo: { gratitude: "Taglibro de dankemo", date: "Dato", thanks: "Mi dankas pro:", best: "Plej bona momento de la tago:",
-      mood: "Humoro:", moodTitle: "Humoro", levels: ["Bonege", "Bone", "Mezbone", "Malbone", "Terure"] },
+    en: { gratitude: "Gratitude journal", date: "Date", thanks: "I'm grateful for:", best: "Best moment of the day:", mood: "Mood:" },
+    ru: { gratitude: "Дневник благодарности", date: "Дата", thanks: "Я благодарю за:", best: "Лучший момент дня:", mood: "Настроение:" },
+    eo: { gratitude: "Taglibro de dankemo", date: "Dato", thanks: "Mi dankas pro:", best: "Plej bona momento de la tago:", mood: "Humoro:" },
   };
 
   // Five faces from a big smile (0) to a frown (4), to circle one.
@@ -1213,24 +1210,6 @@
       '<div class="jr-label">' + escapeHtml(w.thanks) + '</div><div class="jr-lines">' + lines(3, true) + "</div>" +
       '<div class="jr-label">' + escapeHtml(w.best) + '</div><div class="jr-lines">' + lines(2, false) + "</div>" +
       '<div class="jr-label">' + escapeHtml(w.mood) + "</div>" + moodFaces());
-  }
-
-  // {{mood 2026-11}}: the month's days to color in, and the color key.
-  function renderMood(arg) {
-    var w = words(JOURNAL_TEXT);
-    var m = /^(\d{4})-(\d{1,2})$/.exec((arg || "").trim());
-    var now = new Date();
-    var year = m && +m[2] >= 1 && +m[2] <= 12 ? +m[1] : now.getFullYear();
-    var month = m && +m[2] >= 1 && +m[2] <= 12 ? +m[2] - 1 : now.getMonth();
-    var startDay = firstDayOfWeek(navigator.language || "en") % 7;
-    var monthName = capitalize(dateFmt(uiLang(), { month: "long" }).format(new Date(year, month, 1)));
-    var key = "";
-    w.levels.forEach(function (label) {
-      key += '<span class="mood-key"><span class="mood-swatch"></span>' + escapeHtml(label) + "</span>";
-    });
-    return presetBlock("calendar preset-mood",
-      monthBlock(year, month, startDay, uiLang(), { title: w.moodTitle + " · " + monthName + " " + year }) +
-      '<div class="mood-legend">' + key + "</div>");
   }
 
   // --- Maze from a seed: {{maze 483920 medium}}. A depth-first "recursive
@@ -1381,7 +1360,6 @@
     eisenhower: renderEisenhower,
     decision: renderDecision,
     gratitude: renderGratitude,
-    mood: renderMood,
     maze: renderMaze,
     expenses: renderExpenses,
   };
@@ -1403,11 +1381,6 @@
       return "{{decision}}";
     },
     journal: function () {
-      var kind = document.getElementById("journal-kind").value;
-      if (kind === "mood") {
-        var month = document.getElementById("journal-month").value;
-        return "{{mood" + (month ? " " + month : "") + "}}";
-      }
       return "{{gratitude}}";
     },
     maze: function () {
@@ -1494,10 +1467,9 @@
     document.getElementById("mandala-options").hidden = key !== "mandala";
     document.getElementById("sudoku-options").hidden = key !== "sudoku";
     document.getElementById("yatzy-options").hidden = key !== "yatzy";
-    ["paper", "journal", "maze", "expenses"].forEach(function (k) {
+    ["paper", "maze", "expenses"].forEach(function (k) {
       document.getElementById(k + "-options").hidden = key !== k;
     });
-    document.getElementById("journal-month").hidden = document.getElementById("journal-kind").value !== "mood";
     syncApplyButton();
     document.getElementById("calendar-options").hidden = key !== "calendar";
     var calInput = CAL_PERIOD_INPUT[document.getElementById("cal-view").value];
@@ -1820,7 +1792,7 @@
   var DIRECTIVE_PRESET = {
     hours: "tracker", days: "tracker",
     grid: "paper", dots: "paper", lines: "paper", iso: "paper", hex: "paper",
-    gratitude: "journal", mood: "journal",
+    gratitude: "journal",
   };
 
   function presetKeyOf(text) {
@@ -1854,11 +1826,6 @@
     }
     var dm = DIRECTIVE_RE.exec(text.trim());
     if (key === "paper") document.getElementById("paper-kind").value = dm[1].toLowerCase();
-    if (key === "journal") {
-      document.getElementById("journal-kind").value = dm[1].toLowerCase();
-      var mm = /^(\d{4})-(\d{1,2})$/.exec((dm[2] || "").trim());
-      if (mm) document.getElementById("journal-month").value = mm[1] + "-" + pad2(+mm[2]);
-    }
     if (key === "maze") document.getElementById("maze-size").value = parseMazeArgs(dm[2]).size;
     if (key === "expenses") document.getElementById("expenses-people").value = String(parseExpensesArgs(dm[2]).count);
     syncPresetOptions();
@@ -2410,15 +2377,9 @@
     document.getElementById("btn-new-mandala").addEventListener("click", applyPresetToCell);
     document.getElementById("btn-new-sudoku").addEventListener("click", applyPresetToCell);
     document.getElementById("btn-new-maze").addEventListener("click", applyPresetToCell);
-    ["sudoku-level", "sudoku-count", "yatzy-players", "paper-kind", "maze-size", "expenses-people", "journal-month"].forEach(function (id) {
+    ["sudoku-level", "sudoku-count", "yatzy-players", "paper-kind", "maze-size", "expenses-people"].forEach(function (id) {
       document.getElementById(id).addEventListener("change", applyPresetToCell);
     });
-    document.getElementById("journal-kind").addEventListener("change", function () {
-      syncPresetOptions();
-      applyPresetToCell();
-    });
-    var thisMonth = new Date();
-    document.getElementById("journal-month").value = thisMonth.getFullYear() + "-" + pad2(thisMonth.getMonth() + 1);
     var today = new Date();
     setCalendarInputs(today.getFullYear(), today.getMonth(), today.getDate());
     document.getElementById("cal-start").value = localeWeekStart();
