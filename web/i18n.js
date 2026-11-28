@@ -145,6 +145,7 @@ window.FOLDLET_I18N = {
     "3 people": "3 человека",
     "4 people": "4 человека",
     "Decision": "Решение",
+    "A booklet, pages still half open": "Книжка, страницы ещё полураскрыты",
   },
 
   eo: {
@@ -289,5 +290,6 @@ window.FOLDLET_I18N = {
     "3 people": "3 homoj",
     "4 people": "4 homoj",
     "Decision": "Decido",
+    "A booklet, pages still half open": "Libreto, la paĝoj ankoraŭ duone malfermitaj",
   },
 };

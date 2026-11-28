@@ -18,7 +18,7 @@ The owner writes in Russian; answer in Russian.
 - `web/editor.css`: on-screen editor styles. `layout.css` (root): the A4
   sheet grid, page rotation and every preset's print styles; it is shared
   with the comics.
-- `web/img/fold-1..5.svg`: folding pictures (help and the side panel).
+- `web/img/fold-1..6.svg`: folding pictures (help and the side panel).
 - `web/index.html`: only a redirect to `../` for old links.
 - `comics/`: printable comic sheets; `.claude/skills/foldbook-comic/`:
   the skill that makes them (see "Comics" below).

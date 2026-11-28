@@ -480,14 +480,17 @@ textarea.cell-content {
 }
 
 /* "How to fold": the picture steps under the list. */
+/* Flex, not grid: a short last row stays centred. */
 .fold-steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 16px;
   margin: 16px 0 8px;
 }
 
 .fold-steps figure {
+  flex: 0 1 110px;
   margin: 0;
   display: flex;
   flex-direction: column;
@@ -503,6 +506,7 @@ textarea.cell-content {
 
 /* The same pictures, small, in the editor's side panel. */
 .fold-steps-panel {
+  display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px 8px;
   margin: 0;

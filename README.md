@@ -36,7 +36,7 @@ one physical sheet, and how the two sides line up once folded.
 Open `index.html` directly in a browser (double-click it). No server, no
 build step, no network access.
 
-- Demo content loads automatically so you can see the layout immediately.
+- A demo booklet loads automatically: a different preset on every page, so you can see what Foldlet can do right away.
 - Every page shows its **rendered** view by default (bold/italic/lists/
   dividers as real formatting, not raw markdown). Click a page to edit its
   raw text; click anywhere else (or another page) to render it again.

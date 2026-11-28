@@ -29,25 +29,26 @@
     PAGE_TO_SLOT[String(PAGE_NUMBERS[slot.side][slot.name])] = slot;
   });
 
-  // A little pocket almanac — 16 original short poems, one per page,
-  // demonstrating markdown formatting (bold title) instead of filler text.
+  // The demo booklet: a different preset on every page, so the first visit
+  // shows what Foldlet can do. Fixed seeds draw the same puzzles every time;
+  // the calendar and the mood page show the current month.
   var DEMO_CONTENT = {
-    "1": "**Folding**\nA flat white field,\nfour creases, then a fifth —\nsuddenly a house\nsmall enough to keep.",
-    "2": "**Pockets**\nWhat we carry close\nweighs less than what we carry\nin the open hand.",
-    "3": "**Morning Light**\nThe kettle sings\nbefore the window does;\nsteam climbs the glass\nslower than the sun.",
-    "4": "**Rain**\nEvery drop forgets\nthe cloud it came from\nthe moment it lands\nand calls the ground home.",
-    "5": "**A Walk**\nGravel, then grass,\nthen nothing marked at all —\nthe best paths\nrarely know their names.",
-    "6": "**Old Letters**\nInk fades to brown,\nbut folds keep their shape —\nsome creases\noutlive the hand that made them.",
-    "7": "**Winter Window**\nFrost draws maps\nof countries no one visits,\nborders melting\nby noon.",
-    "8": "**Tea**\nTwo minutes steeping\nis a small kind of patience\nthe whole day\ncould learn from.",
-    "9": "**City Night**\nA thousand windows,\neach one a different hour —\nsomeone, somewhere,\nis just waking up.",
-    "10": "**A Garden**\nWeeds don't know\nthey weren't invited;\nthey grow anyway,\nstubborn and green.",
-    "11": "**First Snow**\nThe world holds still\nfor exactly one hour\nbefore the first boot\nwrites its sentence.",
-    "12": "**The Sea**\nIt keeps no calendar,\nonly the moon's short memory,\nin and out,\nnever quite finished.",
-    "13": "**An Old Clock**\nIt still keeps time,\njust not this century's —\nten minutes slow\nfeels almost honest.",
-    "14": "**Autumn Leaves**\nEach one lets go\nat a slightly different angle —\nno two goodbyes\nfall the same way.",
-    "15": "**A Quiet Room**\nDust turns in the light\nlike something thinking it over,\nno hurry\nto land anywhere.",
-    "16": "**Closing the Book**\nFold it shut,\nslip it in your pocket —\nsixteen small rooms,\ncarried like one."
+    "1": "{{calendar}}",
+    "2": "{{checklist}}",
+    "3": "{{eisenhower}}",
+    "4": "{{decision}}",
+    "5": "{{days circles hints}}",
+    "6": "{{gratitude}}",
+    "7": "{{sudoku 314 easy 1}}",
+    "8": "{{maze 4242 medium}}",
+    "9": "{{mood}}",
+    "10": "{{expenses 3}}",
+    "11": "{{wheel}}",
+    "12": "{{mandala 777}}",
+    "13": "{{yatzy 4}}",
+    "14": "{{grid}}",
+    "15": "{{dots}}",
+    "16": "{{hex}}"
   };
 
   function cellEl(side, name) {
@@ -872,9 +873,9 @@
   // Either way the 100th cell's hint is the End.
 
   var TRACKER_TEXT = {
-    ru: { start: "Начало", end: "Конец" },
-    en: { start: "Start", end: "End" },
-    eo: { start: "Komenco", end: "Fino" },
+    ru: { start: "Начало", end: "Конец", hours: "Челлендж: 100 часов", days: "Челлендж: 100 дней" },
+    en: { start: "Start", end: "End", hours: "100 hours challenge", days: "100 days challenge" },
+    eo: { start: "Komenco", end: "Fino", hours: "Defio de 100 horoj", days: "Defio de 100 tagoj" },
   };
 
   function trackerText() {
@@ -1025,7 +1026,7 @@
 
     return presetBlock(
       "tracker",
-      '<div class="tracker-title">100 ' + unitName + " challenge</div>" +
+      '<div class="tracker-title">' + escapeHtml(txt[unitName]) + "</div>" +
         '<div class="tracker-fields">' + field(txt.start, start) + field(txt.end, end) + "</div>" +
         '<svg class="tracker-grid" xmlns="http://www.w3.org/2000/svg" viewBox="-0.3 -0.3 60.6 60.6"' +
         ' preserveAspectRatio="xMidYMin meet"><g class="tracker-cells">' + cells + "</g>" + marks + "</svg>"
