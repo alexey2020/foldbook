@@ -117,6 +117,8 @@ saved by Export MD, loaded by Import MD and can be edited by hand:
 | Yatzy score sheet | `{{yatzy 4}}` (1-6 players; each row has a small scoring hint) |
 | QR code / barcode | `{{barcode 4006381333931 \| Shop}}` (EAN-13 / EAN-8 / UPC-A with a valid check digit, otherwise Code 128), `{{qr any text or link \| Caption}}` |
 | In case of emergency | `{{ice}}`, or filled in from the panel: `{{ice name=... \| contact=... \| relation=friend \| phone=... \| blood=B+ \| allergy=no \| conditions=... \| organs=yes \| date=2026-11-29}}`; empty fields stay lines or tick boxes, the signature is by hand; blood type prints as "B (III) Rh+" |
+| Crossword (Russian) | `{{crossword 7}}` grid, `{{crossword 7 clues}}` clues for the facing page, `{{crossword 7 answers}}` (printed upside down); 50 ready-made, built by `tools/puzzles/make_puzzles.py` |
+| Word search (Russian) | `{{filword 7}}`, `{{filword 7 answers}}` (upside down); 50 ready-made |
 | Mandala to color | `{{mandala 483920}}` (the number seeds the pattern; **New mandala** picks a new one; the title shows it) |
 | 100 hours | `{{hours 2026-11-25 14:30 squares marks hints}}` |
 | 100 days | `{{days 2026-11-25 circles marks}}` |

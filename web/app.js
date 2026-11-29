@@ -1880,6 +1880,128 @@
       '<div class="ice-sign">' + row(w.date, text(date)) + row(w.sign, "") + "</div>");
   }
 
+  // --- Crosswords and word searches (filwords): ready-made Russian puzzles
+  // from web/puzzles-ru.js, built by tools/puzzles/make_puzzles.py.
+  //   {{crossword 7}}          the grid with numbers
+  //   {{crossword 7 clues}}    across / down clues (for the facing page)
+  //   {{crossword 7 answers}}  the filled grid, always upside down so it
+  //                            isn't read by accident
+  //   {{filword 7}}, {{filword 7 answers}}
+  var PUZZLE_TEXT = {
+    en: { crossword: "Crossword", filword: "Word search", clues: "clues", answers: "Answers", across: "Across",
+      down: "Down", find: "Find the words: across, down and diagonally.", missing: "No puzzle with this number." },
+    ru: { crossword: "Кроссворд", filword: "Филворд", clues: "вопросы", answers: "Ответы", across: "По горизонтали",
+      down: "По вертикали", find: "Найдите слова: по горизонтали, по вертикали и по диагонали.", missing: "Нет головоломки с таким номером." },
+    eo: { crossword: "Krucvortenigmo", filword: "Vortserĉo", clues: "demandoj", answers: "Respondoj", across: "Horizontale",
+      down: "Vertikale", find: "Trovu la vortojn: horizontale, vertikale kaj diagonale.", missing: "Ne estas enigmo kun ĉi tiu numero." },
+  };
+
+  function puzzleList(kind) {
+    var p = window.FOLDLET_PUZZLES || {};
+    return (kind === "filword" ? p.filwords : p.crosswords) || [];
+  }
+
+  // "7 answers" -> {n: 7, part: "answers"}
+  function parsePuzzleArgs(arg) {
+    var o = { n: 1, part: "grid" };
+    (arg || "").split(/\s+/).filter(Boolean).forEach(function (w) {
+      var lw = w.toLowerCase();
+      if (/^\d+$/.test(w)) o.n = +w;
+      else if (lw === "clues" || lw === "answers") o.part = lw;
+    });
+    return o;
+  }
+
+  function puzzleTitle(kind, n, extra) {
+    var w = words(PUZZLE_TEXT);
+    return '<div class="puzzle-title">' + escapeHtml(w[kind] + " № " + n + (extra ? " · " + extra : "")) + "</div>";
+  }
+
+  // Numbers go on cells where an across or down word starts, in reading
+  // order. Returns {cells: {"x,y": letter}, nums: {"x,y": n}, list: words
+  // with their numbers}.
+  function crosswordNumbers(c) {
+    var cells = {}, starts = {};
+    c.words.forEach(function (wd) {
+      for (var i = 0; i < wd[0].length; i++) {
+        cells[(wd[2] + (wd[4] ? 0 : i)) + "," + (wd[3] + (wd[4] ? i : 0))] = wd[0][i];
+      }
+      starts[wd[2] + "," + wd[3]] = [wd[3], wd[2]];
+    });
+    var keys = Object.keys(starts).sort(function (a, b) {
+      return starts[a][0] - starts[b][0] || starts[a][1] - starts[b][1];
+    });
+    var nums = {};
+    keys.forEach(function (k, i) { nums[k] = i + 1; });
+    var list = c.words.map(function (wd) {
+      return { word: wd[0], clue: wd[1], dir: wd[4], n: nums[wd[2] + "," + wd[3]] };
+    });
+    list.sort(function (a, b) { return a.n - b.n; });
+    return { cells: cells, nums: nums, list: list };
+  }
+
+  // The grid in 10-unit cells; letters only on the answers page.
+  function crosswordSvg(c, info, letters) {
+    var s = "";
+    Object.keys(info.cells).forEach(function (k) {
+      var xy = k.split(","), x = +xy[0] * 10, y = +xy[1] * 10;
+      s += '<rect x="' + x + '" y="' + y + '" width="10" height="10"/>';
+      if (info.nums[k]) s += '<text class="cw-num" x="' + (x + 0.9) + '" y="' + (y + 3.1) + '">' + info.nums[k] + "</text>";
+      if (letters) s += '<text class="cw-letter" x="' + (x + 5) + '" y="' + (y + 7.4) + '">' + info.cells[k] + "</text>";
+    });
+    return '<svg class="preset-svg puzzle-svg" viewBox="-0.5 -0.5 ' + (c.w * 10 + 1) + " " + (c.h * 10 + 1) +
+      '" xmlns="http://www.w3.org/2000/svg">' + s + "</svg>";
+  }
+
+  function renderCrossword(arg) {
+    var w = words(PUZZLE_TEXT);
+    var o = parsePuzzleArgs(arg);
+    var c = puzzleList("crossword")[o.n - 1];
+    if (!c) return presetBlock("puzzle", codeMessage(w.missing));
+    var info = crosswordNumbers(c);
+    if (o.part === "clues") {
+      var block = function (dir, label) {
+        return '<div class="cw-head">' + escapeHtml(label) + '</div><ol class="cw-clues">' +
+          info.list.filter(function (it) { return it.dir === dir; }).map(function (it) {
+            return '<li><b>' + it.n + ".</b> " + escapeHtml(it.clue) + "</li>";
+          }).join("") + "</ol>";
+      };
+      return presetBlock("puzzle puzzle-clues", puzzleTitle("crossword", o.n, w.clues) + block(0, w.across) + block(1, w.down));
+    }
+    if (o.part === "answers") {
+      return presetBlock("puzzle puzzle-flip", puzzleTitle("crossword", o.n, w.answers) + crosswordSvg(c, info, true));
+    }
+    return presetBlock("puzzle", puzzleTitle("crossword", o.n, c.theme) + crosswordSvg(c, info, false));
+  }
+
+  function renderFilword(arg) {
+    var w = words(PUZZLE_TEXT);
+    var o = parsePuzzleArgs(arg);
+    var f = puzzleList("filword")[o.n - 1];
+    if (!f) return presetBlock("puzzle", codeMessage(w.missing));
+    var answers = o.part === "answers";
+    var s = "";
+    // On the answers page each word is outlined by a rounded band.
+    if (answers) {
+      f.words.forEach(function (wd) {
+        var len = wd[0].length - 1;
+        s += '<line class="fw-band" x1="' + (wd[1] * 10 + 5) + '" y1="' + (wd[2] * 10 + 5) + '" x2="' +
+          ((wd[1] + wd[3] * len) * 10 + 5) + '" y2="' + ((wd[2] + wd[4] * len) * 10 + 5) + '"/>';
+      });
+    }
+    for (var y = 0; y < f.h; y++) {
+      for (var x = 0; x < f.w; x++) {
+        s += '<text class="fw-letter" x="' + (x * 10 + 5) + '" y="' + (y * 10 + 7.2) + '">' + f.grid.charAt(y * f.w + x) + "</text>";
+      }
+    }
+    var svg = '<svg class="preset-svg puzzle-svg" viewBox="0 0 ' + f.w * 10 + " " + f.h * 10 +
+      '" xmlns="http://www.w3.org/2000/svg"><rect class="fw-frame" x="0" y="0" width="' + f.w * 10 + '" height="' + f.h * 10 + '"/>' + s + "</svg>";
+    if (answers) return presetBlock("puzzle puzzle-flip", puzzleTitle("filword", o.n, w.answers) + svg);
+    var list = f.words.map(function (wd) { return wd[0]; }).sort();
+    return presetBlock("puzzle", puzzleTitle("filword", o.n) + '<div class="fw-hint">' + escapeHtml(w.find) + "</div>" + svg +
+      '<div class="fw-words">' + list.map(function (wd) { return "<span>" + escapeHtml(wd) + "</span>"; }).join("") + "</div>");
+  }
+
   var DIRECTIVES = {
     hours: function (arg) {
       return renderTracker("hours", arg);
@@ -1902,6 +2024,8 @@
     qr: renderQr,
     barcode: renderBarcode,
     ice: renderIce,
+    crossword: renderCrossword,
+    filword: renderFilword,
     eisenhower: renderEisenhower,
     decision: renderDecision,
     gratitude: renderGratitude,
@@ -1925,6 +2049,14 @@
       var data = document.getElementById("code-data").value.replace(/\s+/g, " ").trim();
       var caption = document.getElementById("code-caption").value.replace(/\s+/g, " ").trim();
       return "{{" + document.getElementById("code-kind").value + (data ? " " + data : "") + (caption ? " | " + caption : "") + "}}";
+    },
+    crossword: function () {
+      var part = document.getElementById("crossword-part").value;
+      return "{{crossword " + document.getElementById("crossword-num").value + (part !== "grid" ? " " + part : "") + "}}";
+    },
+    filword: function () {
+      var n = Math.min(Math.max(parseInt(document.getElementById("filword-num").value, 10) || 1, 1), puzzleList("filword").length);
+      return "{{filword " + n + (document.getElementById("filword-part").value === "answers" ? " answers" : "") + "}}";
     },
     ice: function () {
       function val(id) {
@@ -2042,7 +2174,7 @@
     document.getElementById("mandala-options").hidden = key !== "mandala";
     document.getElementById("sudoku-options").hidden = key !== "sudoku";
     document.getElementById("yatzy-options").hidden = key !== "yatzy";
-    ["paper", "maze", "expenses", "code", "ice"].forEach(function (k) {
+    ["paper", "maze", "expenses", "code", "ice", "crossword", "filword"].forEach(function (k) {
       document.getElementById(k + "-options").hidden = key !== k;
     });
     document.getElementById("ice-relation-other").hidden = document.getElementById("ice-relation").value !== "other";
@@ -2408,6 +2540,11 @@
     if (key === "paper") {
       document.getElementById("paper-kind").value = dm[1].toLowerCase();
       document.getElementById("paper-step").value = paperStep(dm[1].toLowerCase(), dm[2]);
+    }
+    if (key === "crossword" || key === "filword") {
+      var po = parsePuzzleArgs(dm[2]);
+      document.getElementById(key + "-num").value = String(po.n);
+      document.getElementById(key + "-part").value = key === "filword" && po.part === "clues" ? "grid" : po.part;
     }
     if (key === "ice") {
       var ice = parseIceArgs(dm[2]);
@@ -3004,6 +3141,25 @@
     ["code-data", "code-caption", "ice-name", "ice-contact", "ice-relation-other", "ice-phone",
       "ice-allergy-text", "ice-conditions-text"].forEach(function (id) {
       document.getElementById(id).addEventListener("input", applyPresetToCell);
+    });
+    // The crossword menu lists what web/puzzles-ru.js has, with themes;
+    // the word search takes a number.
+    puzzleList("crossword").forEach(function (p, i) {
+      var opt = document.createElement("option");
+      opt.value = String(i + 1);
+      opt.textContent = "№ " + (i + 1) + (p.theme ? " · " + p.theme : "");
+      document.getElementById("crossword-num").appendChild(opt);
+    });
+    document.getElementById("filword-num").max = String(puzzleList("filword").length);
+    ["crossword-num", "crossword-part", "filword-num", "filword-part"].forEach(function (id) {
+      document.getElementById(id).addEventListener("change", applyPresetToCell);
+    });
+    // Out of range (99, empty) becomes the nearest number once the field is left.
+    document.getElementById("filword-num").addEventListener("change", function (e) {
+      e.target.value = Math.min(Math.max(parseInt(e.target.value, 10) || 1, 1), puzzleList("filword").length);
+    });
+    document.getElementById("filword-num").addEventListener("input", function (e) {
+      if (+e.target.value >= 1 && +e.target.value <= puzzleList("filword").length) applyPresetToCell();
     });
     // A new ruling starts from its own default step.
     document.getElementById("paper-kind").addEventListener("change", function (e) {

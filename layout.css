@@ -1057,3 +1057,103 @@ body {
 .cell-content .ice-sign .ice-row {
   grid-template-columns: auto 1fr;
 }
+
+/* Crosswords and word searches: a title, then the grid scaled to the
+   page; clues as two numbered lists. */
+.cell-content .preset-puzzle {
+  display: flex;
+  flex-direction: column;
+}
+
+.cell-content .puzzle-title {
+  flex: 0 0 auto;
+  font-weight: bold;
+  font-size: 3.4mm;
+  text-align: center;
+  margin-bottom: 2mm;
+}
+
+.cell-content .preset-puzzle .puzzle-svg {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.cell-content .puzzle-svg rect {
+  fill: #fff;
+  stroke: #222;
+  stroke-width: 0.5;
+}
+
+.cell-content .puzzle-svg .cw-num {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 2.8px;
+  fill: #222;
+}
+
+.cell-content .puzzle-svg .cw-letter,
+.cell-content .puzzle-svg .fw-letter {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 6.4px;
+  text-anchor: middle;
+  fill: #222;
+}
+
+.cell-content .puzzle-svg .fw-frame {
+  fill: none;
+  stroke: #888;
+  stroke-width: 0.4;
+}
+
+.cell-content .puzzle-svg .fw-band {
+  stroke: #bdbdbd;
+  stroke-width: 7.6;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.cell-content .fw-hint {
+  flex: 0 0 auto;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 2.3mm;
+  color: #555;
+  text-align: center;
+  margin-bottom: 1.5mm;
+}
+
+.cell-content .fw-words {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6mm 2mm;
+  margin-top: 2mm;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 2.5mm;
+}
+
+.cell-content .puzzle-clues {
+  font-size: 2.6mm;
+  line-height: 1.25;
+}
+
+.cell-content .cw-head {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: bold;
+  font-size: 2.8mm;
+  margin: 1.5mm 0 0.8mm;
+}
+
+.cell-content .cw-clues {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cell-content .cw-clues li {
+  margin: 0 0 0.6mm;
+}
+
+/* Answers printed upside down, so they aren't read by accident. */
+.cell-content .puzzle-flip {
+  transform: rotate(180deg);
+}

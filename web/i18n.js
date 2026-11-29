@@ -180,6 +180,14 @@ window.FOLDLET_I18N = {
     "Organ donation: I consent": "Донорство органов: согласен(на)",
     "Organ donation: I refuse": "Донорство органов: запрещаю",
     "Date": "Дата",
+    "Crossword (in Russian)": "Кроссворд",
+    "Word search (in Russian)": "Филворд",
+    "Number": "Номер",
+    "Page": "Страница",
+    "The grid": "Сетка",
+    "Clues (for the facing page)": "Вопросы (на соседнюю страницу)",
+    "Answers": "Ответы",
+    "Puzzle": "Головоломка",
   },
 
   eo: {
@@ -359,5 +367,13 @@ window.FOLDLET_I18N = {
     "Organ donation: I consent": "Organdonaco: mi konsentas",
     "Organ donation: I refuse": "Organdonaco: mi rifuzas",
     "Date": "Dato",
+    "Crossword (in Russian)": "Krucvortenigmo (en la rusa)",
+    "Word search (in Russian)": "Vortserĉo (en la rusa)",
+    "Number": "Numero",
+    "Page": "Paĝo",
+    "The grid": "La krado",
+    "Clues (for the facing page)": "Demandoj (por la kontraŭa paĝo)",
+    "Answers": "Respondoj",
+    "Puzzle": "Enigmo",
   },
 };

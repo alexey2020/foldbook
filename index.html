@@ -8,8 +8,8 @@
 <!-- ?v=... makes browsers fetch these files again after an update instead
      of mixing a new page with old cached scripts. Bump it whenever
      layout.css or anything in web/ changes. -->
-<link rel="stylesheet" href="layout.css?v=2026-11-29-3">
-<link rel="stylesheet" href="web/editor.css?v=2026-11-29-3">
+<link rel="stylesheet" href="layout.css?v=2026-11-29-5">
+<link rel="stylesheet" href="web/editor.css?v=2026-11-29-5">
 <!-- Visit statistics (GoatCounter: no cookies, no personal data). It
      doesn't count opens from a local file or localhost. -->
 <script data-goatcounter="https://alexey2020.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -94,6 +94,8 @@
             <option value="expenses">Shared expenses</option>
             <option value="code">QR code / barcode</option>
             <option value="ice">In case of emergency</option>
+            <option value="crossword">Crossword (in Russian)</option>
+            <option value="filword">Word search (in Russian)</option>
             <option value="wheel">Wheel of life</option>
             <option value="mandala">Mandala to color</option>
             <option value="maze">Maze</option>
@@ -208,6 +210,23 @@
             <option value="no">Organ donation: I refuse</option>
           </select>
           <label class="field-label">Date <input id="ice-date" type="date" aria-label="Date"></label>
+        </div>
+        <div class="options" id="crossword-options" hidden>
+          <select id="crossword-num" aria-label="Number"></select>
+          <select id="crossword-part" aria-label="Page">
+            <option value="grid">The grid</option>
+            <option value="clues">Clues (for the facing page)</option>
+            <option value="answers">Answers</option>
+          </select>
+        </div>
+        <div class="options" id="filword-options" hidden>
+          <div class="row">
+            <label class="field-label">№ <input id="filword-num" type="number" min="1" max="50" step="1" value="1" aria-label="Number"></label>
+            <select id="filword-part" aria-label="Page">
+              <option value="grid">Puzzle</option>
+              <option value="answers">Answers</option>
+            </select>
+          </div>
         </div>
         <div class="options" id="maze-options" hidden>
           <select id="maze-size" aria-label="Maze size">
@@ -441,6 +460,8 @@
         <tr><td>Yatzy</td><td><code>{{yatzy 4}}</code> — бланк для записи очков, 1–6 игроков; у каждой строки мелко подсказано, как она считается</td></tr>
         <tr><td>QR-код / штрих-код</td><td><code>{{barcode 4600000000000 | Магазин}}</code> — штрих-код карты лояльности с подписью: EAN-13, EAN-8 и UPC-A, если цифры сходятся с контрольной, иначе Code 128. <code>{{qr https://foldlet.app | Подпись}}</code> — QR-код для любого текста или ссылки. Печатайте в масштабе 100%, чтобы код читался сканером</td></tr>
         <tr><td>На экстренный случай</td><td><code>{{ice}}</code> — карточка ICE: владелец, кому сообщить и телефон, группа крови, аллергия, противопоказания, согласие или запрет на донорство органов, дата и подпись. Всё, кроме подписи, можно заполнить в панели: тогда это печатается на карточке, а пустое остаётся линией или квадратиками для ручки. Группа крови печатается сразу в двух обозначениях: «B (III) Rh+»</td></tr>
+        <tr><td>Кроссворд</td><td>50 готовых кроссвордов на русском: <code>{{crossword 7}}</code> — сетка, <code>{{crossword 7 clues}}</code> — вопросы, <code>{{crossword 7 answers}}</code> — ответы (печатаются вверх ногами, чтобы не подсмотреть случайно). Вопросы удобно поставить на соседнюю страницу разворота: 2 и 3, 4 и 5, 6 и 7. Ответы — на отдельную страницу, например последнюю</td></tr>
+        <tr><td>Филворд</td><td>50 готовых филвордов на русском: <code>{{filword 7}}</code> — сетка букв и список слов, которые нужно найти (по горизонтали, вертикали и диагонали); <code>{{filword 7 answers}}</code> — ответы, тоже вверх ногами</td></tr>
         <tr><td>Мандала-раскраска</td><td><code>{{mandala 483920}}</code> — число задаёт рисунок: кнопка <b>Новая мандала</b> рисует новую, а понравившуюся можно сохранить, оставив число</td></tr>
         <tr><td>100 часов</td><td><code>{{hours 2026-11-25 14:30 squares marks hints}}</code></td></tr>
         <tr><td>100 дней</td><td><code>{{days 2026-11-25 circles marks hints}}</code></td></tr>
@@ -553,6 +574,8 @@
         <tr><td>Yatzy</td><td><code>{{yatzy 4}}</code>: a score sheet for 1–6 players; each row has a small hint on how it scores</td></tr>
         <tr><td>QR code / barcode</td><td><code>{{barcode 4006381333931 | Shop}}</code>: a loyalty card barcode with a caption: EAN-13, EAN-8 or UPC-A when the digits have a valid check digit, otherwise Code 128. <code>{{qr https://foldlet.app | Caption}}</code>: a QR code for any text or link. Print at 100% scale so scanners can read it</td></tr>
         <tr><td>In case of emergency</td><td><code>{{ice}}</code>: an ICE card: owner, emergency contact and phone, blood type, allergies, contraindications, consent to or refusal of organ donation, date and signature. Everything but the signature can be filled in in the panel and is then printed; what you leave empty stays a line or tick boxes for a pen. The blood type prints in both notations: "B (III) Rh+"</td></tr>
+        <tr><td>Crossword</td><td>50 ready-made crosswords, in Russian: <code>{{crossword 7}}</code> the grid, <code>{{crossword 7 clues}}</code> the clues, <code>{{crossword 7 answers}}</code> the answers (printed upside down, so nobody reads them by accident). Put the clues on the facing page of a spread: 2 and 3, 4 and 5, 6 and 7; the answers on a page of their own, such as the last one</td></tr>
+        <tr><td>Word search</td><td>50 ready-made word searches, in Russian: <code>{{filword 7}}</code> a grid of letters and the words to find (across, down and diagonally); <code>{{filword 7 answers}}</code> the answers, also upside down</td></tr>
         <tr><td>Mandala to color</td><td><code>{{mandala 483920}}</code>: the number sets the pattern. <b>New mandala</b> draws a new one; keep the number to keep one you like</td></tr>
         <tr><td>100 hours</td><td><code>{{hours 2026-11-25 14:30 squares marks hints}}</code></td></tr>
         <tr><td>100 days</td><td><code>{{days 2026-11-25 circles marks hints}}</code></td></tr>
@@ -665,6 +688,8 @@
         <tr><td>Yatzy</td><td><code>{{yatzy 4}}</code>: poentfolio por 1–6 ludantoj; ĉiu linio havas etan sugeston, kiel ĝi kalkuliĝas</td></tr>
         <tr><td>QR-kodo / strikodo</td><td><code>{{barcode 4006381333931 | Butiko}}</code>: strikodo de lojaleca karto kun subskribo: EAN-13, EAN-8 aŭ UPC-A, se la ciferoj havas ĝustan kontrolciferon, alie Code 128. <code>{{qr https://foldlet.app | Subskribo}}</code>: QR-kodo por ajna teksto aŭ ligilo. Presu je 100 %, por ke skaniloj povu legi ĝin</td></tr>
         <tr><td>Okaze de krizo</td><td><code>{{ice}}</code>: ICE-karto: posedanto, kontaktpersono kaj telefono, sangogrupo, alergioj, kontraŭindikoj, konsento aŭ rifuzo pri organdonaco, dato kaj subskribo. Ĉion krom la subskribo eblas plenigi en la panelo, kaj tiam ĝi presiĝas; kion vi lasas malplena, restas linio aŭ markeskvadratoj por plumo. La sangogrupo presiĝas en ambaŭ notacioj: «B (III) Rh+»</td></tr>
+        <tr><td>Krucvortenigmo</td><td>50 pretaj krucvortenigmoj en la rusa: <code>{{crossword 7}}</code> la krado, <code>{{crossword 7 clues}}</code> la demandoj, <code>{{crossword 7 answers}}</code> la respondoj (presitaj renversite, por ke neniu legu ilin hazarde). Metu la demandojn sur la kontraŭan paĝon de duopaĝo: 2 kaj 3, 4 kaj 5, 6 kaj 7; la respondojn sur apartan paĝon, ekzemple la lastan</td></tr>
+        <tr><td>Vortserĉo</td><td>50 pretaj vortserĉoj en la rusa: <code>{{filword 7}}</code> krado de literoj kaj la vortoj por trovi (horizontale, vertikale kaj diagonale); <code>{{filword 7 answers}}</code> la respondoj, ankaŭ renversitaj</td></tr>
         <tr><td>Kolorigebla mandalo</td><td><code>{{mandala 483920}}</code>: la numero difinas la desegnon. <b>Nova mandalo</b> desegnas novan; konservu la numeron por konservi tiun, kiu plaĉas al vi</td></tr>
         <tr><td>100 horoj</td><td><code>{{hours 2026-11-25 14:30 squares marks hints}}</code></td></tr>
         <tr><td>100 tagoj</td><td><code>{{days 2026-11-25 circles marks hints}}</code></td></tr>
@@ -719,6 +744,7 @@
         <li>Разлиновка: можно задать шаг в миллиметрах; новые изометрические точки; шестиугольники теперь называются сотами.</li>
         <li>Версия сайта внизу страницы и этот список изменений.</li>
         <li>Справка начинается с того, зачем нужен Foldlet.</li>
+        <li>50 кроссвордов и 50 филвордов на русском, ответы печатаются вверх ногами.</li>
         <li>Новый адрес: foldlet.app. Старые ссылки продолжают работать.</li>
       </ul>
       <h2>2026.11.28</h2>
@@ -753,6 +779,7 @@
         <li>Paper: set the step in mm; new isometric dots; hexagons are now called honeycomb.</li>
         <li>The site version at the bottom of the page, and this list of changes.</li>
         <li>The help starts with what Foldlet is for.</li>
+        <li>50 crosswords and 50 word searches in Russian, answers print upside down.</li>
         <li>A new address: foldlet.app. Old links keep working.</li>
       </ul>
       <h2>2026.11.28</h2>
@@ -787,6 +814,7 @@
         <li>Liniigo: eblas doni la paŝon en milimetroj; novaj izometriaj punktoj; sesanguloj nun nomiĝas vaksĉelaro.</li>
         <li>La versio de la retejo sube de la paĝo kaj ĉi tiu listo de ŝanĝoj.</li>
         <li>La helpo komenciĝas per tio, por kio utilas Foldlet.</li>
+        <li>50 krucvortenigmoj kaj 50 vortserĉoj en la rusa, la respondoj presiĝas renversite.</li>
         <li>Nova adreso: foldlet.app. Malnovaj ligiloj plu funkcias.</li>
       </ul>
       <h2>2026.11.28</h2>
@@ -819,7 +847,8 @@
     <span>Foldlet</span> <span class="site-version">2026.11.29</span> · <a href="#" data-show-tab="changes">What's new</a>
   </footer>
 
-<script src="web/i18n.js?v=2026-11-29-3"></script>
-<script src="web/app.js?v=2026-11-29-3"></script>
+<script src="web/puzzles-ru.js?v=2026-11-29-5"></script>
+<script src="web/i18n.js?v=2026-11-29-5"></script>
+<script src="web/app.js?v=2026-11-29-5"></script>
 </body>
 </html>
