@@ -27,6 +27,17 @@ FW_WORDS = 10
 
 rng = random.Random(20261129)
 
+# Hand-made crosswords, added after the generated ones (so their numbers
+# don't shift): [word, clue, x, y, dir].
+HANDMADE = [
+    {"theme": "По мотивам поэзии Пушкина", "w": 5, "h": 7, "words": [
+        ["ГРОЗИТ", "А мать чего ему в окно?", 3, 0, 1],
+        ["ОКНО", "А мать грозит ему во что?", 0, 2, 0],
+        ["ЕМУ", "А мать грозит кому в окно?", 1, 4, 1],
+        ["МАТЬ", "А кто грозит ему в окно?", 1, 5, 0],
+    ]},
+]
+
 
 def load():
     themes = []
@@ -248,7 +259,7 @@ def main():
     fws = filwords(themes, usage)
     data = {
         "crosswords": [{"theme": c["theme"], "w": c["w"], "h": c["h"],
-                        "words": [[w, clue, x, y, d] for (w, clue, x, y, d) in c["words"]]} for c in cws],
+                        "words": [[w, clue, x, y, d] for (w, clue, x, y, d) in c["words"]]} for c in cws] + HANDMADE,
         "filwords": [{"w": f["w"], "h": f["h"], "grid": f["grid"],
                       "words": [[w, x, y, dx, dy] for (w, x, y, dx, dy) in f["words"]]} for f in fws],
     }
