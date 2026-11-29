@@ -1157,3 +1157,168 @@ body {
 .cell-content .puzzle-flip {
   transform: rotate(180deg);
 }
+
+/* Chess: a title, the board (square, as large as the page allows), the
+   "position after" line and the moves in two columns; or the ideas. */
+.cell-content .preset-chess {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cell-content .chess-title {
+  flex: 0 0 auto;
+  font-weight: bold;
+  font-size: 3.4mm;
+  text-align: center;
+  margin-bottom: 1.5mm;
+}
+
+.cell-content .chess-eco {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: normal;
+  font-size: 2.3mm;
+  color: #777;
+}
+
+.cell-content .chess-board {
+  display: block;
+  flex: 0 1 auto;
+  width: 100%;
+  min-height: 0;
+  max-height: 58mm;
+}
+
+.cell-content .chess-position .chess-board {
+  flex: 1 1 auto;
+  max-height: none;
+}
+
+.cell-content .chess-board .chess-dark {
+  fill: #c8c8c8;
+}
+
+.cell-content .chess-board .chess-frame {
+  fill: none;
+  stroke: #333;
+  stroke-width: 1.2;
+}
+
+.cell-content .chess-board .chess-coord {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10px;
+  fill: #555;
+  text-anchor: middle;
+}
+
+.cell-content .chess-caption {
+  font-weight: bold;
+  font-size: 3.4mm;
+  text-align: center;
+  margin-bottom: 1.5mm;
+}
+
+.cell-content .chess-after {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 2.3mm;
+  color: #666;
+  margin: 1mm 0 1.2mm;
+}
+
+.cell-content .chess-moves {
+  align-self: stretch;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 2;
+  column-gap: 3mm;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 2.7mm;
+  line-height: 1.35;
+}
+
+.cell-content .chess-long .chess-moves {
+  font-size: 2.4mm;
+}
+
+.cell-content .chess-moves li {
+  break-inside: avoid;
+}
+
+.cell-content .chess-ideas {
+  align-items: stretch;
+}
+
+.cell-content .chess-head {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: bold;
+  font-size: 2.8mm;
+  margin-top: 1.5mm;
+}
+
+.cell-content .chess-text {
+  margin: 0.6mm 0 0;
+  font-size: 2.9mm;
+  line-height: 1.3;
+}
+
+/* Score sheet: player lines, then two tables of 20 moves. */
+.cell-content .preset-scoresheet {
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.cell-content .ss-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1mm 3mm;
+  margin-bottom: 2mm;
+}
+
+.cell-content .ss-field {
+  display: flex;
+  align-items: flex-end;
+  gap: 1mm;
+  font-size: 2.3mm;
+  color: #555;
+}
+
+.cell-content .ss-line {
+  flex: 1 1 auto;
+  border-bottom: 0.25mm solid #888;
+  height: 4mm;
+}
+
+.cell-content .ss-tables {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2mm;
+}
+
+.cell-content .ss-table {
+  width: 100%;
+  height: 100%;
+  border-collapse: collapse;
+  font-size: 2.2mm;
+}
+
+.cell-content .ss-table th,
+.cell-content .ss-table td {
+  border: 0.2mm solid #999;
+  padding: 0 0.6mm;
+  text-align: left;
+}
+
+.cell-content .ss-table th {
+  font-weight: bold;
+  color: #444;
+}
+
+.cell-content .ss-table td:first-child {
+  width: 4mm;
+  color: #777;
+  text-align: right;
+}

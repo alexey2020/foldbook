@@ -2002,6 +2002,151 @@
       '<div class="fw-words">' + list.map(function (wd) { return "<span>" + escapeHtml(wd) + "</span>"; }).join("") + "</div>");
   }
 
+  // --- Chess: an opening on a spread, any position, a score sheet.
+  //   {{opening 3}}             diagram and moves (left page of a spread)
+  //   {{opening 3 ideas}}       plans for both sides (the facing page)
+  //   add "long" for full notation: Ng1-f3 instead of Nf3
+  //   {{chess}}, {{chess empty}}, {{chess FEN | caption}}
+  //   {{scoresheet}}
+  // Data and the cburnett pieces (CC BY-SA 3.0) are in web/chess.js, built
+  // by tools/chess/make_chess.py.
+  var CHESS_LETTERS = {
+    en: { K: "K", Q: "Q", R: "R", B: "B", N: "N" },
+    ru: { K: "Кр", Q: "Ф", R: "Л", B: "С", N: "К" },
+    eo: { K: "R", Q: "D", R: "T", B: "K", N: "Ĉ" },
+  };
+  var CHESS_TEXT = {
+    en: { white: "White", black: "Black", note: "Remember", after: "Position after", missing: "No opening with this number.",
+      badFen: "Can't read this position (FEN).", sheet: "Game record", event: "Event", date: "Date", round: "Round",
+      result: "Result" },
+    ru: { white: "Белые", black: "Чёрные", note: "Важно", after: "Позиция после", missing: "Нет дебюта с таким номером.",
+      badFen: "Не получается прочитать позицию (FEN).", sheet: "Запись партии", event: "Турнир", date: "Дата", round: "Тур",
+      result: "Результат" },
+    eo: { white: "Blanko", black: "Nigro", note: "Memoru", after: "Pozicio post", missing: "Ne estas malfermaĵo kun ĉi tiu numero.",
+      badFen: "Ne eblas legi ĉi tiun pozicion (FEN).", sheet: "Partiregistro", event: "Turniro", date: "Dato", round: "Rondo",
+      result: "Rezulto" },
+  };
+  var START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
+
+  function chessData() {
+    return window.FOLDLET_CHESS || { pieces: {}, openings: [] };
+  }
+
+  // A move in the site language's piece letters: "Nf3" -> "Кf3".
+  function chessMove(m) {
+    var letters = CHESS_LETTERS[uiLang()] || CHESS_LETTERS.en;
+    return m.replace(/^[KQRBN]/, function (p) { return letters[p]; }).replace(/([a-h][1-8])-([a-h][1-8])/, "$1–$2");
+  }
+
+  // The board part of a FEN as 8 rows of 8 ("" = empty), or null.
+  function parseFen(fen) {
+    var rows = (fen || "").split(/\s+/)[0].split("/");
+    if (rows.length !== 8) return null;
+    var board = [];
+    for (var r = 0; r < 8; r++) {
+      var row = [];
+      for (var i = 0; i < rows[r].length; i++) {
+        var ch = rows[r].charAt(i);
+        if (/[1-8]/.test(ch)) for (var k = 0; k < +ch; k++) row.push("");
+        else if (/[pnbrqk]/i.test(ch)) row.push(ch);
+        else return null;
+      }
+      if (row.length !== 8) return null;
+      board.push(row);
+    }
+    return board;
+  }
+
+  // The board in 45-unit squares (the size the pieces are drawn at), with
+  // the files under it and the ranks on the left.
+  function chessBoardSvg(board) {
+    var pieces = chessData().pieces;
+    var s = "";
+    for (var r = 0; r < 8; r++) {
+      for (var f = 0; f < 8; f++) {
+        var x = 14 + f * 45, y = r * 45;
+        if ((r + f) % 2) s += '<rect class="chess-dark" x="' + x + '" y="' + y + '" width="45" height="45"/>';
+        var p = board[r][f];
+        if (p) {
+          var key = (p === p.toUpperCase() ? "w" : "b") + p.toUpperCase();
+          s += '<svg x="' + x + '" y="' + y + '" width="45" height="45" viewBox="0 0 45 45">' + (pieces[key] || "") + "</svg>";
+        }
+      }
+      s += '<text class="chess-coord" x="7" y="' + (r * 45 + 26) + '">' + (8 - r) + "</text>";
+    }
+    for (f = 0; f < 8; f++) s += '<text class="chess-coord" x="' + (14 + f * 45 + 22.5) + '" y="372">' + "abcdefgh".charAt(f) + "</text>";
+    s += '<rect class="chess-frame" x="14" y="0" width="360" height="360"/>';
+    return '<svg class="chess-board" viewBox="0 0 376 376" xmlns="http://www.w3.org/2000/svg">' + s + "</svg>";
+  }
+
+  function parseOpeningArgs(arg) {
+    var o = { n: 1, part: "moves", notation: "short" };
+    (arg || "").split(/\s+/).filter(Boolean).forEach(function (w) {
+      var lw = w.toLowerCase();
+      if (/^\d+$/.test(w)) o.n = +w;
+      else if (lw === "ideas") o.part = "ideas";
+      else if (lw === "long" || lw === "short") o.notation = lw;
+    });
+    return o;
+  }
+
+  function openingName(op) {
+    return op.name[uiLang()] || op.name.en;
+  }
+
+  function renderOpening(arg) {
+    var w = words(CHESS_TEXT);
+    var o = parseOpeningArgs(arg);
+    var op = chessData().openings[o.n - 1];
+    if (!op) return presetBlock("chess", codeMessage(w.missing));
+    var title = '<div class="chess-title">' + escapeHtml(openingName(op)) + ' <span class="chess-eco">' + op.eco + "</span></div>";
+    if (o.part === "ideas") {
+      var ideas = op.ideas[uiLang()] || op.ideas.en;
+      return presetBlock("chess chess-ideas", title + [w.white, w.black, w.note].map(function (head, i) {
+        return '<div class="chess-head">' + escapeHtml(head) + '</div><p class="chess-text">' + escapeHtml(ideas[i]) + "</p>";
+      }).join(""));
+    }
+    var col = o.notation === "long" ? 1 : 0;
+    function moveLabel(ply) {
+      var n = Math.floor(ply / 2) + 1;
+      return n + (ply % 2 ? "... " : ". ") + chessMove(op.moves[ply][col]);
+    }
+    var rows = "";
+    for (var i = 0; i < op.moves.length; i += 2) {
+      rows += "<li><b>" + (i / 2 + 1) + ".</b> " + escapeHtml(chessMove(op.moves[i][col])) +
+        (op.moves[i + 1] ? " " + escapeHtml(chessMove(op.moves[i + 1][col])) : "") + "</li>";
+    }
+    return presetBlock("chess chess-opening" + (o.notation === "long" ? " chess-long" : ""), title + chessBoardSvg(parseFen(op.fen)) +
+      '<div class="chess-after">' + escapeHtml(w.after + " " + moveLabel(op.key - 1)) + "</div>" +
+      '<ol class="chess-moves">' + rows + "</ol>");
+  }
+
+  function renderChessBoard(arg) {
+    var w = words(CHESS_TEXT);
+    var o = parseCodeArgs(arg);
+    var kind = o.data.toLowerCase();
+    var fen = !kind || kind === "start" ? START_FEN : kind === "empty" ? "8/8/8/8/8/8/8/8" : o.data;
+    var board = parseFen(fen);
+    var caption = o.caption ? '<div class="chess-caption">' + inlineMd(escapeHtml(o.caption)) + "</div>" : "";
+    return presetBlock("chess chess-position", caption + (board ? chessBoardSvg(board) : codeMessage(w.badFen)));
+  }
+
+  function renderScoresheet() {
+    var w = words(CHESS_TEXT);
+    function field(label) {
+      return '<span class="ss-field"><span class="ss-label">' + escapeHtml(label) + '</span><span class="ss-line"></span></span>';
+    }
+    function table(from) {
+      var t = '<table class="ss-table"><tr><th></th><th>' + escapeHtml(w.white) + "</th><th>" + escapeHtml(w.black) + "</th></tr>";
+      for (var n = from; n < from + 20; n++) t += "<tr><td>" + n + "</td><td></td><td></td></tr>";
+      return t + "</table>";
+    }
+    return presetBlock("scoresheet",
+      '<div class="chess-title">' + escapeHtml(w.sheet) + "</div>" +
+      '<div class="ss-fields">' + field(w.white) + field(w.black) + field(w.event) + field(w.round) + field(w.date) + field(w.result) + "</div>" +
+      '<div class="ss-tables">' + table(1) + table(21) + "</div>");
+  }
+
   var DIRECTIVES = {
     hours: function (arg) {
       return renderTracker("hours", arg);
@@ -2026,6 +2171,9 @@
     ice: renderIce,
     crossword: renderCrossword,
     filword: renderFilword,
+    opening: renderOpening,
+    chess: renderChessBoard,
+    scoresheet: renderScoresheet,
     eisenhower: renderEisenhower,
     decision: renderDecision,
     gratitude: renderGratitude,
@@ -2057,6 +2205,21 @@
     filword: function () {
       var n = Math.min(Math.max(parseInt(document.getElementById("filword-num").value, 10) || 1, 1), puzzleList("filword").length);
       return "{{filword " + n + (document.getElementById("filword-part").value === "answers" ? " answers" : "") + "}}";
+    },
+    opening: function () {
+      return "{{opening " + document.getElementById("opening-num").value +
+        (document.getElementById("opening-part").value === "ideas" ? " ideas" : "") +
+        (document.getElementById("opening-notation").value === "long" ? " long" : "") + "}}";
+    },
+    chess: function () {
+      var kind = document.getElementById("chess-kind").value;
+      var fen = document.getElementById("chess-fen").value.trim().split(/\s+/)[0];
+      var caption = document.getElementById("chess-caption").value.replace(/[|\s]+/g, " ").trim();
+      var what = kind === "fen" ? fen : kind === "empty" ? "empty" : caption ? "start" : "";
+      return "{{chess" + (what ? " " + what : "") + (caption ? " | " + caption : "") + "}}";
+    },
+    scoresheet: function () {
+      return "{{scoresheet}}";
     },
     ice: function () {
       function val(id) {
@@ -2174,9 +2337,10 @@
     document.getElementById("mandala-options").hidden = key !== "mandala";
     document.getElementById("sudoku-options").hidden = key !== "sudoku";
     document.getElementById("yatzy-options").hidden = key !== "yatzy";
-    ["paper", "maze", "expenses", "code", "ice", "crossword", "filword"].forEach(function (k) {
+    ["paper", "maze", "expenses", "code", "ice", "crossword", "filword", "opening", "chess"].forEach(function (k) {
       document.getElementById(k + "-options").hidden = key !== k;
     });
+    document.getElementById("chess-fen").hidden = document.getElementById("chess-kind").value !== "fen";
     document.getElementById("ice-relation-other").hidden = document.getElementById("ice-relation").value !== "other";
     ["allergy", "conditions"].forEach(function (k) {
       document.getElementById("ice-" + k + "-text").hidden = document.getElementById("ice-" + k).value !== "yes";
@@ -2541,6 +2705,19 @@
       document.getElementById("paper-kind").value = dm[1].toLowerCase();
       document.getElementById("paper-step").value = paperStep(dm[1].toLowerCase(), dm[2]);
     }
+    if (key === "opening") {
+      var oo = parseOpeningArgs(dm[2]);
+      document.getElementById("opening-num").value = String(oo.n);
+      document.getElementById("opening-part").value = oo.part;
+      document.getElementById("opening-notation").value = oo.notation;
+    }
+    if (key === "chess") {
+      var co2 = parseCodeArgs(dm[2]);
+      var ck = co2.data.toLowerCase();
+      document.getElementById("chess-kind").value = !ck || ck === "start" ? "start" : ck === "empty" ? "empty" : "fen";
+      document.getElementById("chess-fen").value = ck && ck !== "start" && ck !== "empty" ? co2.data : "";
+      document.getElementById("chess-caption").value = co2.caption;
+    }
     if (key === "crossword" || key === "filword") {
       var po = parsePuzzleArgs(dm[2]);
       document.getElementById(key + "-num").value = String(po.n);
@@ -2800,12 +2977,28 @@
     });
   }
 
+  // The openings menu shows names in the site language, so it is rebuilt
+  // after every language switch (keeping the choice).
+  function fillOpeningMenu() {
+    var sel = document.getElementById("opening-num");
+    var keep = sel.value || "1";
+    sel.innerHTML = "";
+    chessData().openings.forEach(function (op, i) {
+      var opt = document.createElement("option");
+      opt.value = String(i + 1);
+      opt.textContent = i + 1 + ". " + openingName(op);
+      sel.appendChild(opt);
+    });
+    sel.value = keep;
+  }
+
   function setLanguage(lang) {
     siteLang = LANGS.indexOf(lang) !== -1 ? lang : "en";
     document.documentElement.lang = siteLang;
     document.getElementById("site-lang").value = siteLang;
     writePref("lang", siteLang);
     translateStatic();
+    fillOpeningMenu();
     document.querySelectorAll(".help-body").forEach(function (el) {
       el.hidden = el.dataset.lang !== siteLang;
     });
@@ -3140,6 +3333,16 @@
     });
     ["code-data", "code-caption", "ice-name", "ice-contact", "ice-relation-other", "ice-phone",
       "ice-allergy-text", "ice-conditions-text"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", applyPresetToCell);
+    });
+    ["opening-num", "opening-part", "opening-notation"].forEach(function (id) {
+      document.getElementById(id).addEventListener("change", applyPresetToCell);
+    });
+    document.getElementById("chess-kind").addEventListener("change", function () {
+      syncPresetOptions();
+      applyPresetToCell();
+    });
+    ["chess-fen", "chess-caption"].forEach(function (id) {
       document.getElementById(id).addEventListener("input", applyPresetToCell);
     });
     // The crossword menu lists what web/puzzles-ru.js has, with themes;

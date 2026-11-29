@@ -119,6 +119,9 @@ saved by Export MD, loaded by Import MD and can be edited by hand:
 | In case of emergency | `{{ice}}`, or filled in from the panel: `{{ice name=... \| contact=... \| relation=friend \| phone=... \| blood=B+ \| allergy=no \| conditions=... \| organs=yes \| date=2026-11-29}}`; empty fields stay lines or tick boxes, the signature is by hand; blood type prints as "B (III) Rh+" |
 | Crossword (Russian) | `{{crossword 7}}` grid, `{{crossword 7 clues}}` clues for the facing page, `{{crossword 7 answers}}` (printed upside down); 50 ready-made, built by `tools/puzzles/make_puzzles.py` |
 | Word search (Russian) | `{{filword 7}}`, `{{filword 7 answers}}` (upside down); 50 ready-made |
+| Chess opening | `{{opening 1}}` diagram and moves, `{{opening 1 ideas}}` ideas for the facing page; add `long` for full notation (Ng1-f3); 10 openings, built by `tools/chess/make_chess.py` |
+| Chess board | `{{chess}}` starting position, `{{chess empty}}`, `{{chess FEN \| Caption}}` |
+| Chess score sheet | `{{scoresheet}}` (players, event, round, date, result, 40 moves) |
 | Mandala to color | `{{mandala 483920}}` (the number seeds the pattern; **New mandala** picks a new one; the title shows it) |
 | 100 hours | `{{hours 2026-11-25 14:30 squares marks hints}}` |
 | 100 days | `{{days 2026-11-25 circles marks}}` |
@@ -248,3 +251,9 @@ Windows editors (pre-2019 Notepad, many CSV/text exports) in the system's
 legacy codepage, which otherwise corrupts accented Latin letters (é, ë,
 etc.) into `�`. Files you export yourself (Export MD) are always written as
 UTF-8.
+
+## Credits
+
+Chess pieces: the cburnett set by Colin M.L. Burnett, from
+[Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces),
+licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
