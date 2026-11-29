@@ -105,7 +105,7 @@ saved by Export MD, loaded by Import MD and can be edited by hand:
 | Preset | Directive |
 |---|---|
 | Calendar | `{{calendar 2026-11 month mon}}`: view `month`, `3months` (previous, this, next), `week` (`2026-11-25`, any day of it; a row per day) or `year` (`2026`); `mon` / `sun` = first day of the week (default: the browser's locale); no date = today |
-| Paper | `{{grid}}` (5mm), `{{lines}}` (7mm), `{{dots}}` (5mm), `{{iso}}` (isometric), `{{hex}}` (hexagons): one menu entry, the kind picked in a second menu |
+| Paper | `{{grid}}`, `{{lines}}`, `{{dots}}`, `{{iso}}` (isometric grid), `{{isodots}}` (isometric dots), `{{hex}}` (honeycomb); an optional step in mm, e.g. `{{grid 4}}` (defaults: 5, 7, 5, 6, 6, 7 mm) |
 | Checklist | `{{checklist}}` |
 | Eisenhower matrix | `{{eisenhower}}` (urgent / important: do now, schedule, delegate, drop) |
 | Decision | `{{decision}}` or `{{decision Move to Berlin}}` (a "Decision" line or the given title, then pros and cons columns) |
@@ -115,6 +115,8 @@ saved by Export MD, loaded by Import MD and can be edited by hand:
 | Wheel of life | `{{wheel Health, Career, Money, ...}}` (3+ comma-separated areas) |
 | Sudoku | `{{sudoku 483920 medium 4}}` (seed; `easy` / `medium` / `hard`; 1, 2, 4 or 6 per page; always one solution) |
 | Yatzy score sheet | `{{yatzy 4}}` (1-6 players; each row has a small scoring hint) |
+| QR code / barcode | `{{barcode 4006381333931 \| Shop}}` (EAN-13 / EAN-8 / UPC-A with a valid check digit, otherwise Code 128), `{{qr any text or link \| Caption}}` |
+| In case of emergency | `{{ice}}`, or filled in from the panel: `{{ice name=... \| contact=... \| relation=friend \| phone=... \| blood=B+ \| allergy=no \| conditions=... \| organs=yes \| date=2026-11-29}}`; empty fields stay lines or tick boxes, the signature is by hand; blood type prints as "B (III) Rh+" |
 | Mandala to color | `{{mandala 483920}}` (the number seeds the pattern; **New mandala** picks a new one; the title shows it) |
 | 100 hours | `{{hours 2026-11-25 14:30 squares marks hints}}` |
 | 100 days | `{{days 2026-11-25 circles marks}}` |

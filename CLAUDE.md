@@ -11,6 +11,9 @@ The owner writes in Russian; answer in Russian.
 - `index.html` (repo root): the editor page, with the help for all three
   languages (`<article class="help-body" data-lang="en|ru|eo">`). The site
   is served from the root, so the address bar stays at the domain.
+- The "What's new" tab (`#tab-changes`, also in all three languages) is
+  the changelog; the footer shows the site version (`.site-version`,
+  `YYYY.MM.DD`) and links to it.
 - `web/app.js`: all logic, one ES5 IIFE (no modules, no build).
 - `web/i18n.js`: interface translations, `window.FOLDLET_I18N.ru` and
   `.eo`, keyed by the English text. English lives in the HTML and in
@@ -36,7 +39,7 @@ The owner writes in Russian; answer in Russian.
   (`DIRECTIVE_RE`). `DIRECTIVES[name]` renders it; `PRESETS[key]` builds
   the line from the panel; `DIRECTIVE_PRESET` maps directive names to a
   menu key when they differ (grid/dots/lines/iso/hex -> paper,
-  hours/days -> tracker, gratitude -> journal). `syncPresetSelect`
+  hours/days -> tracker, gratitude -> journal, qr/barcode -> code). `syncPresetSelect`
   shows the selected page's preset and its options in the panel.
 - Seeded presets (mandala, sudoku, maze) use `seededRandom(seed)`, so the
   same line always draws the same thing; the "New ..." buttons pick a new
@@ -56,6 +59,9 @@ The owner writes in Russian; answer in Russian.
   `web/editor.css`, `web/i18n.js` and `web/app.js` with `?v=YYYY-MM-DD-N`.
   Change all four whenever any of those files change, or browsers mix a
   new page with old cached scripts (GitHub Pages caches for 10 minutes).
+- **Changelog and version.** For changes users will notice, add a line
+  to the top entry of "What's new" in all three languages (or a new
+  entry dated today) and set the footer version to that date.
 - **New interface text** goes in English in the HTML/app.js, with ru and
   eo entries in `web/i18n.js`. New help text goes into all three help
   articles. New presets also get a row in each help table and in README.
@@ -90,10 +96,12 @@ There is no test suite; check changes in headless Chrome
 ## Hosting
 
 - GitHub Pages from `master`, folder `/`, custom domain
-  https://foldlet.0at.ru (HTTPS enforced). The old
-  alexey2020.github.io/foldbook address redirects there.
-- DNS for 0at.ru is on Cloudflare: `foldlet` is a CNAME to
-  `alexey2020.github.io`, DNS only (grey cloud), which GitHub needs for
+  https://foldlet.app (HTTPS enforced). The old
+  alexey2020.github.io/foldbook address redirects there, and so does the
+  previous domain foldlet.0at.ru (a Cloudflare redirect rule).
+- DNS for foldlet.app is on Cloudflare: the apex has GitHub Pages' A/AAAA
+  records, `www` is a CNAME to `alexey2020.github.io`, DNS only (grey
+  cloud), which GitHub needs for
   its certificate.
 - Visit stats: GoatCounter, alexey2020.goatcounter.com.
 

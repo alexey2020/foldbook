@@ -46,8 +46,8 @@
     "11": "{{wheel}}",
     "12": "{{mandala 777}}",
     "13": "{{yatzy 4}}",
-    "14": "{{grid}}",
-    "15": "{{dots}}",
+    "14": "{{qr https://foldlet.app | Foldlet}}",
+    "15": "{{ice}}",
     "16": "{{hex}}"
   };
 
@@ -315,24 +315,36 @@
     return presetBlock("calendar cal-view-" + o.view, inner);
   }
 
-  function renderGrid() {
+  // --- Paper rulings. Each takes a step in mm ({{grid 4}}); without one,
+  // or with one out of range, the default below.
+  var PAPER_STEP = { grid: 5, lines: 7, dots: 5, iso: 6, isodots: 6, hex: 7 };
+
+  function paperStep(kind, arg) {
+    var v = parseFloat(String(arg || "").replace(",", "."));
+    return v >= 2 && v <= 30 ? v : PAPER_STEP[kind];
+  }
+
+  function renderGrid(arg) {
+    var s = paperStep("grid", arg);
     var lines = "";
-    for (var y = 0; y <= 105; y += 5) lines += hLine(y + 0.1);
-    for (var x = 0; x <= 75; x += 5) lines += vLine(x + 0.1);
+    for (var y = 0; y <= 105; y += s) lines += hLine(+(y + 0.1).toFixed(2));
+    for (var x = 0; x <= 75; x += s) lines += vLine(+(x + 0.1).toFixed(2));
     return presetBlock("grid", rulingSvg('<g stroke="' + RULE_COLOR + '" stroke-width="0.2mm">' + lines + "</g>"));
   }
 
-  function renderDots() {
+  function renderDots(arg) {
+    var s = paperStep("dots", arg);
     var dots = "";
-    for (var y = 2.5; y < 105; y += 5) {
-      for (var x = 2.5; x < 75; x += 5) dots += '<circle cx="' + x + 'mm" cy="' + y + 'mm" r="0.3mm"/>';
+    for (var y = s / 2; y < 105; y += s) {
+      for (var x = s / 2; x < 75; x += s) dots += '<circle cx="' + x.toFixed(2) + 'mm" cy="' + y.toFixed(2) + 'mm" r="0.3mm"/>';
     }
     return presetBlock("dots", rulingSvg('<g fill="#8a8a8a">' + dots + "</g>"));
   }
 
-  function renderLines() {
+  function renderLines(arg) {
+    var s = paperStep("lines", arg);
     var lines = "";
-    for (var y = 7; y <= 105; y += 7) lines += hLine(y - 0.1);
+    for (var y = s; y <= 105; y += s) lines += hLine(+(y - 0.1).toFixed(2));
     return presetBlock("lines", rulingSvg('<g stroke="' + RULE_COLOR + '" stroke-width="0.2mm">' + lines + "</g>"));
   }
 
@@ -1097,9 +1109,10 @@
     return rulingSvg('<svg width="75mm" height="105mm" viewBox="0 0 75 105" overflow="visible">' + inner + "</svg>");
   }
 
-  // Triangles of side 6 mm: vertical lines plus two families at +/-30 deg.
-  function renderIso() {
-    var a = 6;
+  // Triangles with the given side (6 mm by default): vertical lines plus
+  // two families at +/-30 deg.
+  function renderIso(arg) {
+    var a = paperStep("iso", arg);
     var dx = a * Math.sqrt(3) / 2;
     var rise = 75 * Math.tan(Math.PI / 6);
     var d = "";
@@ -1111,10 +1124,24 @@
     return presetBlock("iso", mmSvg('<path d="' + d + '" fill="none" stroke="' + RULE_COLOR + '" stroke-width="0.2"/>'));
   }
 
-  // Pointy-top hexagons, 4 mm side.
-  function renderHex() {
-    var r = 4;
-    var w = Math.sqrt(3) * r;
+  // The corners of the same triangles, as dots.
+  function renderIsoDots(arg) {
+    var a = paperStep("isodots", arg);
+    var dx = a * Math.sqrt(3) / 2;
+    var dots = "";
+    for (var col = 0; col * dx <= 75; col++) {
+      for (var y = col % 2 ? a / 2 : 0; y <= 105; y += a) {
+        dots += '<circle cx="' + (col * dx).toFixed(2) + '" cy="' + y.toFixed(2) + '" r="0.35"/>';
+      }
+    }
+    return presetBlock("isodots", mmSvg('<g fill="#8a8a8a">' + dots + "</g>"));
+  }
+
+  // Honeycomb: pointy-top hexagons; the step is a cell's width (7 mm by
+  // default).
+  function renderHex(arg) {
+    var w = paperStep("hex", arg);
+    var r = w / Math.sqrt(3);
     var d = "";
     for (var row = 0; row * 1.5 * r <= 105 + r; row++) {
       for (var col = -1; col * w <= 75 + w; col++) {
@@ -1339,6 +1366,520 @@
       '<div class="exp-hint">' + escapeHtml(w.hint) + "</div>");
   }
 
+  // --- QR codes and barcodes for loyalty cards: {{qr TEXT | caption}} and
+  // {{barcode 4006381333931 | caption}}. Both are drawn as SVG rectangles,
+  // with no library: QR in byte mode with error correction level M
+  // (versions 1-20, up to ~660 bytes), barcodes as EAN-13 / UPC-A / EAN-8
+  // when the digits carry a valid check digit, otherwise Code 128.
+  var CODE_TEXT = {
+    en: { empty: "Type the card number or text in the panel.", tooLong: "Too long to fit on the page.",
+      bad: "Code 128 takes only Latin letters, digits and ASCII signs." },
+    ru: { empty: "Введите номер карты или текст в панели.", tooLong: "Слишком длинно, не помещается на странице.",
+      bad: "Code 128 понимает только латиницу, цифры и знаки ASCII." },
+    eo: { empty: "Tajpu la kartonumeron aŭ tekston en la panelo.", tooLong: "Tro longa por la paĝo.",
+      bad: "Code 128 akceptas nur latinajn literojn, ciferojn kaj ASCII-signojn." },
+  };
+
+  // "DATA | caption": the caption is after the first " | ".
+  function parseCodeArgs(arg) {
+    var s = (arg || "").trim();
+    var i = s.indexOf(" | ");
+    return i === -1 ? { data: s, caption: "" } : { data: s.slice(0, i).trim(), caption: s.slice(i + 3).trim() };
+  }
+
+  // [EC codewords per block, blocks in group 1, data codewords each, blocks
+  // in group 2, data codewords each] for level M, versions 1-20.
+  var QR_M = [null,
+    [10, 1, 16], [16, 1, 28], [26, 1, 44], [18, 2, 32], [24, 2, 43], [16, 4, 27], [18, 4, 31],
+    [22, 2, 38, 2, 39], [22, 3, 36, 2, 37], [26, 4, 43, 1, 44], [30, 1, 50, 4, 51], [22, 6, 36, 2, 37],
+    [22, 8, 37, 1, 38], [24, 4, 40, 5, 41], [24, 5, 41, 5, 42], [28, 7, 45, 3, 46], [28, 10, 46, 1, 47],
+    [26, 9, 43, 4, 44], [26, 3, 44, 11, 45], [26, 3, 41, 13, 42]];
+
+  function gfMul(x, y) {
+    var z = 0;
+    for (var i = 7; i >= 0; i--) {
+      z = (z << 1) ^ ((z >>> 7) * 0x11d);
+      z ^= ((y >>> i) & 1) * x;
+    }
+    return z & 0xff;
+  }
+
+  function rsDivisor(degree) {
+    var r = [];
+    for (var i = 0; i < degree - 1; i++) r.push(0);
+    r.push(1);
+    var root = 1;
+    for (i = 0; i < degree; i++) {
+      for (var j = 0; j < r.length; j++) {
+        r[j] = gfMul(r[j], root);
+        if (j + 1 < r.length) r[j] ^= r[j + 1];
+      }
+      root = gfMul(root, 2);
+    }
+    return r;
+  }
+
+  function rsRemainder(data, divisor) {
+    var r = divisor.map(function () { return 0; });
+    data.forEach(function (b) {
+      var f = b ^ r.shift();
+      r.push(0);
+      divisor.forEach(function (c, i) { r[i] ^= gfMul(c, f); });
+    });
+    return r;
+  }
+
+  function qrAlignment(ver) {
+    if (ver === 1) return [];
+    var n = Math.floor(ver / 7) + 2;
+    var step = Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2;
+    var out = [6];
+    for (var pos = ver * 4 + 10; out.length < n; pos -= step) out.splice(1, 0, pos);
+    return out;
+  }
+
+  // The module matrix (true = dark) for the text, or null if too long.
+  function qrMatrix(text) {
+    var bytes = [];
+    var utf8 = unescape(encodeURIComponent(text));
+    for (var i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+    var ver, spec, capacity;
+    for (ver = 1; ver <= 20; ver++) {
+      spec = QR_M[ver];
+      capacity = spec[1] * spec[2] + (spec[3] || 0) * (spec[4] || 0);
+      if (4 + (ver < 10 ? 8 : 16) + bytes.length * 8 <= capacity * 8) break;
+    }
+    if (ver > 20) return null;
+
+    // Bits: byte mode, length, the bytes, terminator, padding.
+    var bits = [];
+    function put(val, len) {
+      for (var k = len - 1; k >= 0; k--) bits.push((val >>> k) & 1);
+    }
+    put(4, 4);
+    put(bytes.length, ver < 10 ? 8 : 16);
+    bytes.forEach(function (b) { put(b, 8); });
+    put(0, Math.min(4, capacity * 8 - bits.length));
+    put(0, (8 - bits.length % 8) % 8);
+    for (var pad = 0xec; bits.length < capacity * 8; pad ^= 0xec ^ 0x11) put(pad, 8);
+    var data = [];
+    for (i = 0; i < bits.length; i += 8) {
+      var v = 0;
+      for (var b = 0; b < 8; b++) v = (v << 1) | bits[i + b];
+      data.push(v);
+    }
+
+    // Split into blocks, add error correction, interleave.
+    var blocks = [];
+    var divisor = rsDivisor(spec[0]);
+    var at = 0;
+    [[spec[1], spec[2]], [spec[3] || 0, spec[4] || 0]].forEach(function (g) {
+      for (var n = 0; n < g[0]; n++) {
+        var d = data.slice(at, at + g[1]);
+        at += g[1];
+        blocks.push({ data: d, ec: rsRemainder(d, divisor) });
+      }
+    });
+    var codewords = [];
+    var maxData = spec[4] || spec[2];
+    for (i = 0; i < maxData; i++) {
+      blocks.forEach(function (bl) { if (i < bl.data.length) codewords.push(bl.data[i]); });
+    }
+    for (i = 0; i < spec[0]; i++) {
+      blocks.forEach(function (bl) { codewords.push(bl.ec[i]); });
+    }
+
+    var size = ver * 4 + 17;
+    var mod = [], fn = [];
+    for (i = 0; i < size; i++) {
+      mod.push([]);
+      fn.push([]);
+      for (var j = 0; j < size; j++) {
+        mod[i].push(false);
+        fn[i].push(false);
+      }
+    }
+    function set(x, y, dark) {
+      mod[y][x] = dark;
+      fn[y][x] = true;
+    }
+    // Timing lines, then finders (with separators) and alignment patterns.
+    for (i = 0; i < size; i++) {
+      set(6, i, i % 2 === 0);
+      set(i, 6, i % 2 === 0);
+    }
+    [[3, 3], [size - 4, 3], [3, size - 4]].forEach(function (c) {
+      for (var dy = -4; dy <= 4; dy++) {
+        for (var dx = -4; dx <= 4; dx++) {
+          var x = c[0] + dx, y = c[1] + dy;
+          var dist = Math.max(Math.abs(dx), Math.abs(dy));
+          if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, dist !== 2 && dist !== 4);
+        }
+      }
+    });
+    var al = qrAlignment(ver);
+    al.forEach(function (ax, ai) {
+      al.forEach(function (ay, aj) {
+        if ((ai === 0 && aj === 0) || (ai === 0 && aj === al.length - 1) || (ai === al.length - 1 && aj === 0)) return;
+        for (var dy = -2; dy <= 2; dy++) {
+          for (var dx = -2; dx <= 2; dx++) set(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+        }
+      });
+    });
+    function drawFormat(mask) {
+      var d = mask; // level M is 00
+      var rem = d;
+      for (var k = 0; k < 10; k++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      var f = ((d << 10) | rem) ^ 0x5412;
+      function bit(n) { return ((f >>> n) & 1) === 1; }
+      for (k = 0; k <= 5; k++) set(8, k, bit(k));
+      set(8, 7, bit(6));
+      set(8, 8, bit(7));
+      set(7, 8, bit(8));
+      for (k = 9; k < 15; k++) set(14 - k, 8, bit(k));
+      for (k = 0; k < 8; k++) set(size - 1 - k, 8, bit(k));
+      for (k = 8; k < 15; k++) set(8, size - 15 + k, bit(k));
+      set(8, size - 8, true);
+    }
+    drawFormat(0); // reserve the area
+    if (ver >= 7) {
+      var rem = ver;
+      for (i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+      var vb = (ver << 12) | rem;
+      for (i = 0; i < 18; i++) {
+        var on = ((vb >>> i) & 1) === 1;
+        var a = size - 11 + (i % 3), c = Math.floor(i / 3);
+        set(a, c, on);
+        set(c, a, on);
+      }
+    }
+    // Data in the zigzag, two columns at a time, from the bottom right.
+    var idx = 0;
+    for (var right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var vert = 0; vert < size; vert++) {
+        for (j = 0; j < 2; j++) {
+          var x = right - j;
+          var y = ((right + 1) & 2) === 0 ? size - 1 - vert : vert;
+          if (!fn[y][x] && idx < codewords.length * 8) {
+            mod[y][x] = ((codewords[idx >>> 3] >>> (7 - (idx & 7))) & 1) === 1;
+            idx++;
+          }
+        }
+      }
+    }
+
+    var MASKS = [
+      function (x, y) { return (x + y) % 2 === 0; },
+      function (x, y) { return y % 2 === 0; },
+      function (x) { return x % 3 === 0; },
+      function (x, y) { return (x + y) % 3 === 0; },
+      function (x, y) { return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; },
+      function (x, y) { return (x * y) % 2 + (x * y) % 3 === 0; },
+      function (x, y) { return ((x * y) % 2 + (x * y) % 3) % 2 === 0; },
+      function (x, y) { return ((x + y) % 2 + (x * y) % 3) % 2 === 0; },
+    ];
+    function applyMask(m) {
+      for (var y = 0; y < size; y++) {
+        for (var x = 0; x < size; x++) if (!fn[y][x] && MASKS[m](x, y)) mod[y][x] = !mod[y][x];
+      }
+    }
+    // The standard penalty score; the mask with the lowest one wins.
+    function penalty() {
+      var score = 0, dark = 0;
+      function lines(get) {
+        for (var a = 0; a < size; a++) {
+          var run = 1, row = "";
+          for (var b = 0; b < size; b++) {
+            var v = get(a, b);
+            row += v ? "1" : "0";
+            if (b > 0) {
+              if (v === get(a, b - 1)) {
+                run++;
+                if (run === 5) score += 3;
+                else if (run > 5) score++;
+              } else run = 1;
+            }
+          }
+          var pat = /(?=(00001011101|10111010000))/g, m;
+          while ((m = pat.exec(row))) {
+            score += 40;
+            pat.lastIndex++;
+          }
+        }
+      }
+      lines(function (y, x) { return mod[y][x]; });
+      lines(function (x, y) { return mod[y][x]; });
+      for (var y = 0; y < size; y++) {
+        for (var x = 0; x < size; x++) {
+          if (mod[y][x]) dark++;
+          if (x < size - 1 && y < size - 1) {
+            var v = mod[y][x];
+            if (v === mod[y][x + 1] && v === mod[y + 1][x] && v === mod[y + 1][x + 1]) score += 3;
+          }
+        }
+      }
+      score += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+      return score;
+    }
+    var best = 0, bestScore = Infinity;
+    for (var m = 0; m < 8; m++) {
+      applyMask(m);
+      drawFormat(m);
+      var s = penalty();
+      if (s < bestScore) {
+        bestScore = s;
+        best = m;
+      }
+      applyMask(m);
+    }
+    applyMask(best);
+    drawFormat(best);
+    return mod;
+  }
+
+  // Dark modules as one path: a run of dark modules in a row is one
+  // rectangle.
+  function modulesPath(rows, x0, y0) {
+    var d = "";
+    rows.forEach(function (row, y) {
+      for (var x = 0; x < row.length; x++) {
+        if (!row[x]) continue;
+        var start = x;
+        while (x + 1 < row.length && row[x + 1]) x++;
+        d += "M" + (x0 + start) + " " + (y0 + y) + "h" + (x - start + 1) + "v1h-" + (x - start + 1) + "z";
+      }
+    });
+    return d;
+  }
+
+  // --- Barcodes. EAN digits as L-code bit strings; R is the complement of
+  // L, G the reverse of R.
+  var EAN_L = ["0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011"];
+  var EAN_PARITY = ["LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG", "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL"];
+
+  function eanR(d) {
+    return EAN_L[d].replace(/./g, function (c) { return c === "1" ? "0" : "1"; });
+  }
+
+  function eanCheckOk(digits) {
+    var sum = 0;
+    for (var i = digits.length - 2, w = 3; i >= 0; i--, w = 4 - w) sum += +digits[i] * w;
+    return (10 - (sum % 10)) % 10 === +digits[digits.length - 1];
+  }
+
+  // UPC-A is EAN-13 with a leading 0: the bars are the same.
+  function eanBits(digits) {
+    if (digits.length === 12) digits = "0" + digits;
+    var bits = "101";
+    if (digits.length === 8) {
+      for (var i = 0; i < 4; i++) bits += EAN_L[+digits[i]];
+      bits += "01010";
+      for (i = 4; i < 8; i++) bits += eanR(+digits[i]);
+    } else {
+      var parity = EAN_PARITY[+digits[0]];
+      for (i = 1; i <= 6; i++) {
+        bits += parity[i - 1] === "L" ? EAN_L[+digits[i]] : eanR(+digits[i]).split("").reverse().join("");
+      }
+      bits += "01010";
+      for (i = 7; i <= 12; i++) bits += eanR(+digits[i]);
+    }
+    return bits + "101";
+  }
+
+  // Code 128 bar/space widths for values 0-106 (106 = stop).
+  var C128 = ("212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 " +
+    "122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 " +
+    "322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 " +
+    "132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 " +
+    "332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 " +
+    "142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 " +
+    "212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 " +
+    "211214 211232 2331112").split(" ");
+
+  // Code sets B (printable ASCII) and C (digit pairs), switching to C for
+  // runs of 4+ digits. Returns the bit string, or null for other characters.
+  function code128Bits(text) {
+    if (!/^[\x20-\x7e]+$/.test(text)) return null;
+    var vals = [];
+    var set = "";
+    var i = 0;
+    function digitRun(from) {
+      var n = 0;
+      while (from + n < text.length && /\d/.test(text[from + n])) n++;
+      return n;
+    }
+    while (i < text.length) {
+      // 4+ digits go in C as pairs; an odd run leaves its first digit to B.
+      var run = digitRun(i);
+      if (run >= 4 && run % 2 === 0) {
+        if (!set) vals.push(105);
+        else vals.push(99);
+        set = "C";
+        while (digitRun(i) >= 2) {
+          vals.push(+text.substr(i, 2));
+          i += 2;
+        }
+        continue;
+      }
+      if (!set) vals.push(104);
+      else if (set !== "B") vals.push(100);
+      set = "B";
+      vals.push(text.charCodeAt(i) - 32);
+      i++;
+    }
+    var sum = vals[0];
+    for (i = 1; i < vals.length; i++) sum += vals[i] * i;
+    vals.push(sum % 103, 106);
+    var bits = "";
+    vals.forEach(function (v) {
+      var w = C128[v];
+      for (var k = 0; k < w.length; k++) bits += new Array(+w[k] + 1).join(k % 2 ? "0" : "1");
+    });
+    return bits;
+  }
+
+  function codeMessage(text) {
+    return '<div class="code-message">' + escapeHtml(text) + "</div>";
+  }
+
+  function codeCaption(caption) {
+    return caption ? '<div class="code-caption">' + inlineMd(escapeHtml(caption)) + "</div>" : "";
+  }
+
+  function renderBarcode(arg) {
+    var w = words(CODE_TEXT);
+    var o = parseCodeArgs(arg);
+    if (!o.data) return presetBlock("code", codeCaption(o.caption) + codeMessage(w.empty));
+    var digits = o.data.replace(/\s+/g, "");
+    var ean = /^(\d{8}|\d{12,13})$/.test(digits) && eanCheckOk(digits);
+    var bits = ean ? eanBits(digits) : code128Bits(o.data);
+    if (!bits) return presetBlock("code", codeCaption(o.caption) + codeMessage(w.bad));
+    var quiet = ean ? 11 : 10;
+    var total = bits.length + 2 * quiet;
+    // Module width: up to 0.5 mm, and the code at most 64 mm wide; narrower
+    // than 0.19 mm phone cameras and scanners struggle to read.
+    var m = Math.min(0.5, 64 / total);
+    if (m < 0.19) return presetBlock("code", codeCaption(o.caption) + codeMessage(w.tooLong));
+    var row = [];
+    for (var i = 0; i < bits.length; i++) row.push(bits[i] === "1");
+    var svg = '<svg class="code-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + ' 1" preserveAspectRatio="none" ' +
+      'style="width:' + (total * m).toFixed(2) + 'mm;height:20mm" shape-rendering="crispEdges">' +
+      '<path fill="#000" d="' + modulesPath([row], quiet, 0) + '"/></svg>';
+    return presetBlock("code", codeCaption(o.caption) + svg + '<div class="code-text">' + escapeHtml(ean ? digits : o.data) + "</div>");
+  }
+
+  function renderQr(arg) {
+    var w = words(CODE_TEXT);
+    var o = parseCodeArgs(arg);
+    if (!o.data) return presetBlock("code", codeCaption(o.caption) + codeMessage(w.empty));
+    var mod = qrMatrix(o.data);
+    if (!mod) return presetBlock("code", codeCaption(o.caption) + codeMessage(w.tooLong));
+    var n = mod.length + 8; // 4-module quiet zone around
+    var svg = '<svg class="code-svg code-qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + n + " " + n + '" shape-rendering="crispEdges">' +
+      '<path fill="#000" d="' + modulesPath(mod, 4, 4) + '"/></svg>';
+    var shown = o.data.length <= 80 ? '<div class="code-text code-text-qr">' + escapeHtml(o.data) + "</div>" : "";
+    return presetBlock("code", codeCaption(o.caption) + svg + shown);
+  }
+
+  // --- In case of emergency: an ICE card. Anything given in the directive
+  // is printed; anything left out stays a blank line or tick boxes to fill
+  // in by hand. Only the signature is always by hand.
+  //   {{ice name=Anna Ivanova | contact=Oleg Ivanov | relation=relative |
+  //     phone=+7 900 000-00-00 | blood=B+ | allergy=penicillin |
+  //     conditions=no | organs=yes | date=2026-11-29}}
+  // allergy / conditions: "no", "yes", or the details (meaning yes).
+  // organs: "yes" (consent) or "no" (refuse). {{ice B+}} also works.
+  var ICE_TEXT = {
+    en: { title: "In case of emergency", owner: "Name", contact: "Emergency contact", relation: "Relation",
+      phone: "Contact's phone", blood: "Blood type", allergy: "Allergies", conditions: "Contraindications",
+      organs: "Organ donation after death", consent: "I consent", refuse: "I refuse", no: "None", yes: "Yes:",
+      sign: "Signature", date: "Date",
+      relations: { friend: "friend", relative: "relative", colleague: "colleague", partner: "partner" } },
+    ru: { title: "На экстренный случай", owner: "Владелец", contact: "Кому сообщить", relation: "Кем приходится",
+      phone: "Телефон", blood: "Группа крови", allergy: "Аллергия", conditions: "Противопоказания",
+      organs: "Донорство органов после смерти", consent: "Согласен(на)", refuse: "Запрещаю", no: "Нет", yes: "Есть:",
+      sign: "Подпись", date: "Дата",
+      relations: { friend: "друг", relative: "родственник", colleague: "коллега", partner: "партнёр" } },
+    eo: { title: "Okaze de krizo", owner: "Nomo", contact: "Kontaktpersono", relation: "Rilato",
+      phone: "Telefono", blood: "Sangogrupo", allergy: "Alergioj", conditions: "Kontraŭindikoj",
+      organs: "Organdonaco post morto", consent: "Mi konsentas", refuse: "Mi rifuzas", no: "Ne", yes: "Jes:",
+      sign: "Subskribo", date: "Dato",
+      relations: { friend: "amiko", relative: "parenco", colleague: "kolego", partner: "partnero" } },
+  };
+
+  var ICE_KEYS = ["name", "contact", "relation", "phone", "blood", "allergy", "conditions", "organs", "date"];
+
+  // Blood type as "B+" or "AB-": ABO letter (0 or O), then the Rh sign.
+  // Printed in both notations, the ABO letter and the Roman group number:
+  // "B (III) Rh+".
+  var BLOOD_GROUPS = { "0": "0 (I)", A: "A (II)", B: "B (III)", AB: "AB (IV)" };
+
+  function parseBlood(arg) {
+    var m = /^(0|O|AB|A|B)\s*([+\-−])$/i.exec((arg || "").trim());
+    if (!m) return "";
+    var g = m[1].toUpperCase() === "O" ? "0" : m[1].toUpperCase();
+    return g + (m[2] === "+" ? "+" : "-");
+  }
+
+  function parseIceArgs(arg) {
+    var o = {};
+    ICE_KEYS.forEach(function (k) { o[k] = ""; });
+    (arg || "").split("|").forEach(function (part) {
+      var m = /^\s*([a-z]+)\s*=\s*(.*?)\s*$/i.exec(part);
+      if (m && ICE_KEYS.indexOf(m[1].toLowerCase()) !== -1) o[m[1].toLowerCase()] = m[2];
+      else if (parseBlood(part)) o.blood = part.trim();
+    });
+    o.blood = parseBlood(o.blood);
+    return o;
+  }
+
+  function renderIce(arg) {
+    var w = words(ICE_TEXT);
+    var o = parseIceArgs(arg);
+    function box(label, checked) {
+      return '<span class="ice-opt"><span class="check-box' + (checked ? " checked" : "") + '"></span>' + escapeHtml(label) + "</span>";
+    }
+    // A row: the label on the left, the value (or a blank line) on the right.
+    function row(label, value, cls) {
+      return '<div class="ice-row' + (cls ? " " + cls : "") + '"><div class="ice-label">' + escapeHtml(label) + "</div>" +
+        '<div class="ice-value">' + value + "</div></div>";
+    }
+    function text(v) {
+      return v ? '<span class="ice-filled">' + escapeHtml(v) + "</span>" : "";
+    }
+    // "no" / "yes" / details: the boxes, ticked when known, then the details.
+    function yesNo(v) {
+      var lv = v.toLowerCase();
+      var no = lv === "no", yes = !!v && !no;
+      var details = yes && lv !== "yes" ? v : "";
+      return '<div class="ice-opts">' + box(w.no, no) + box(w.yes, yes) + "</div>" +
+        (no ? "" : '<div class="ice-detail">' + text(details) + "</div>");
+    }
+    var relation = o.relation ? w.relations[o.relation.toLowerCase()] || o.relation : "";
+    var blood = o.blood ? text(BLOOD_GROUPS[o.blood.slice(0, -1)] + " Rh" + (o.blood.slice(-1) === "+" ? "+" : "−")) : "";
+    var organs = o.organs.toLowerCase();
+    var date = "";
+    var dm = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(o.date);
+    if (dm) {
+      date = uiLang() === "en"
+        ? new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(new Date(+dm[1], +dm[2] - 1, +dm[3]))
+        : pad2(+dm[3]) + "." + pad2(+dm[2]) + "." + dm[1];
+    }
+    else date = o.date;
+    return presetBlock("ice",
+      '<div class="ice-title">' + escapeHtml(w.title) + ' <span class="ice-tag">ICE</span></div>' +
+      row(w.owner, text(o.name)) +
+      row(w.contact, text(o.contact)) +
+      row(w.relation, text(relation)) +
+      row(w.phone, text(o.phone)) +
+      row(w.blood, blood) +
+      row(w.allergy, yesNo(o.allergy), "ice-row-boxes") +
+      row(w.conditions, yesNo(o.conditions), "ice-row-boxes") +
+      row(w.organs, '<div class="ice-opts">' + box(w.consent, organs === "yes") + box(w.refuse, organs === "no") + "</div>", "ice-row-boxes") +
+      '<div class="ice-sign">' + row(w.date, text(date)) + row(w.sign, "") + "</div>");
+  }
+
   var DIRECTIVES = {
     hours: function (arg) {
       return renderTracker("hours", arg);
@@ -1357,6 +1898,10 @@
     yatzy: renderYatzy,
     iso: renderIso,
     hex: renderHex,
+    isodots: renderIsoDots,
+    qr: renderQr,
+    barcode: renderBarcode,
+    ice: renderIce,
     eisenhower: renderEisenhower,
     decision: renderDecision,
     gratitude: renderGratitude,
@@ -1372,7 +1917,37 @@
     },
     // One menu entry for all the rulings; the kind is the directive name.
     paper: function () {
-      return "{{" + document.getElementById("paper-kind").value + "}}";
+      var kind = document.getElementById("paper-kind").value;
+      var step = paperStep(kind, document.getElementById("paper-step").value);
+      return "{{" + kind + (step !== PAPER_STEP[kind] ? " " + step : "") + "}}";
+    },
+    code: function () {
+      var data = document.getElementById("code-data").value.replace(/\s+/g, " ").trim();
+      var caption = document.getElementById("code-caption").value.replace(/\s+/g, " ").trim();
+      return "{{" + document.getElementById("code-kind").value + (data ? " " + data : "") + (caption ? " | " + caption : "") + "}}";
+    },
+    ice: function () {
+      function val(id) {
+        return document.getElementById(id).value.replace(/[|\s]+/g, " ").trim();
+      }
+      // A yes/no menu with details: "no", the details, or "yes".
+      function yesNo(id) {
+        var v = val(id);
+        return v === "yes" ? val(id + "-text") || "yes" : v;
+      }
+      var o = {
+        name: val("ice-name"),
+        contact: val("ice-contact"),
+        relation: val("ice-relation") === "other" ? val("ice-relation-other") : val("ice-relation"),
+        phone: val("ice-phone"),
+        blood: val("ice-blood"),
+        allergy: yesNo("ice-allergy"),
+        conditions: yesNo("ice-conditions"),
+        organs: val("ice-organs"),
+        date: val("ice-date"),
+      };
+      var parts = ICE_KEYS.filter(function (k) { return o[k]; }).map(function (k) { return k + "=" + o[k]; });
+      return "{{ice" + (parts.length ? " " + parts.join(" | ") : "") + "}}";
     },
     eisenhower: function () {
       return "{{eisenhower}}";
@@ -1467,8 +2042,12 @@
     document.getElementById("mandala-options").hidden = key !== "mandala";
     document.getElementById("sudoku-options").hidden = key !== "sudoku";
     document.getElementById("yatzy-options").hidden = key !== "yatzy";
-    ["paper", "maze", "expenses"].forEach(function (k) {
+    ["paper", "maze", "expenses", "code", "ice"].forEach(function (k) {
       document.getElementById(k + "-options").hidden = key !== k;
+    });
+    document.getElementById("ice-relation-other").hidden = document.getElementById("ice-relation").value !== "other";
+    ["allergy", "conditions"].forEach(function (k) {
+      document.getElementById("ice-" + k + "-text").hidden = document.getElementById("ice-" + k).value !== "yes";
     });
     syncApplyButton();
     document.getElementById("calendar-options").hidden = key !== "calendar";
@@ -1791,7 +2370,8 @@
   // picking any other entry is a change, and so applies.
   var DIRECTIVE_PRESET = {
     hours: "tracker", days: "tracker",
-    grid: "paper", dots: "paper", lines: "paper", iso: "paper", hex: "paper",
+    grid: "paper", dots: "paper", lines: "paper", iso: "paper", isodots: "paper", hex: "paper",
+    qr: "code", barcode: "code",
     gratitude: "journal",
   };
 
@@ -1825,7 +2405,33 @@
       document.getElementById("yatzy-players").value = String(parseYatzyPlayers(DIRECTIVE_RE.exec(text.trim())[2]));
     }
     var dm = DIRECTIVE_RE.exec(text.trim());
-    if (key === "paper") document.getElementById("paper-kind").value = dm[1].toLowerCase();
+    if (key === "paper") {
+      document.getElementById("paper-kind").value = dm[1].toLowerCase();
+      document.getElementById("paper-step").value = paperStep(dm[1].toLowerCase(), dm[2]);
+    }
+    if (key === "ice") {
+      var ice = parseIceArgs(dm[2]);
+      ["name", "contact", "phone", "blood"].forEach(function (k) {
+        document.getElementById("ice-" + k).value = ice[k];
+      });
+      var rel = ice.relation.toLowerCase();
+      var known = ["friend", "relative", "colleague", "partner"].indexOf(rel) !== -1;
+      document.getElementById("ice-relation").value = !rel ? "" : known ? rel : "other";
+      document.getElementById("ice-relation-other").value = known ? "" : ice.relation;
+      ["allergy", "conditions"].forEach(function (k) {
+        var v = ice[k], lv = v.toLowerCase();
+        document.getElementById("ice-" + k).value = !v ? "" : lv === "no" ? "no" : "yes";
+        document.getElementById("ice-" + k + "-text").value = !v || lv === "no" || lv === "yes" ? "" : v;
+      });
+      document.getElementById("ice-organs").value = /^(yes|no)$/i.test(ice.organs) ? ice.organs.toLowerCase() : "";
+      document.getElementById("ice-date").value = /^\d{4}-\d{2}-\d{2}$/.test(ice.date) ? ice.date : "";
+    }
+    if (key === "code") {
+      var co = parseCodeArgs(dm[2]);
+      document.getElementById("code-kind").value = dm[1].toLowerCase();
+      document.getElementById("code-data").value = co.data;
+      document.getElementById("code-caption").value = co.caption;
+    }
     if (key === "maze") document.getElementById("maze-size").value = parseMazeArgs(dm[2]).size;
     if (key === "expenses") document.getElementById("expenses-people").value = String(parseExpensesArgs(dm[2]).count);
     syncPresetOptions();
@@ -2007,6 +2613,7 @@
     });
     document.getElementById("tab-editor").hidden = name !== "editor";
     document.getElementById("tab-help").hidden = name !== "help";
+    document.getElementById("tab-changes").hidden = name !== "changes";
   }
 
   function readPref(key) {
@@ -2033,7 +2640,7 @@
   var DYNAMIC_TEXT = { "preset-target": 1, "btn-apply-preset": 1, "tracker-marks-text": 1 };
 
   function translateStatic() {
-    document.querySelectorAll(".topbar, .panel, .sheet-label").forEach(function (root) {
+    document.querySelectorAll(".topbar, .panel, .sheet-label, .site-footer").forEach(function (root) {
       var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       var node;
       while ((node = walker.nextNode())) {
@@ -2045,10 +2652,10 @@
         var key = node.enText.trim();
         node.nodeValue = node.enText.replace(key, t(key));
       }
-      root.querySelectorAll("[title], [aria-label]").forEach(function (el) {
-        ["title", "aria-label"].forEach(function (attr) {
+      root.querySelectorAll("[title], [aria-label], [placeholder]").forEach(function (el) {
+        ["title", "aria-label", "placeholder"].forEach(function (attr) {
           if (!el.hasAttribute(attr)) return;
-          var prop = attr === "title" ? "enTitle" : "enAria";
+          var prop = { title: "enTitle", "aria-label": "enAria", placeholder: "enPlaceholder" }[attr];
           if (el[prop] === undefined) el[prop] = el.getAttribute(attr);
           el.setAttribute(attr, t(el[prop]));
         });
@@ -2075,6 +2682,14 @@
     document.querySelectorAll(".tab").forEach(function (tab) {
       tab.addEventListener("click", function () {
         showTab(tab.dataset.tab);
+      });
+    });
+    // Links that open a tab, like "What's new" in the footer.
+    document.querySelectorAll("[data-show-tab]").forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        e.preventDefault();
+        showTab(link.dataset.showTab);
+        window.scrollTo(0, 0);
       });
     });
 
@@ -2377,8 +2992,23 @@
     document.getElementById("btn-new-mandala").addEventListener("click", applyPresetToCell);
     document.getElementById("btn-new-sudoku").addEventListener("click", applyPresetToCell);
     document.getElementById("btn-new-maze").addEventListener("click", applyPresetToCell);
-    ["sudoku-level", "sudoku-count", "yatzy-players", "paper-kind", "maze-size", "expenses-people"].forEach(function (id) {
+    ["sudoku-level", "sudoku-count", "yatzy-players", "paper-step", "maze-size", "expenses-people", "code-kind", "ice-blood", "ice-date"].forEach(function (id) {
       document.getElementById(id).addEventListener("change", applyPresetToCell);
+    });
+    ["ice-relation", "ice-allergy", "ice-conditions", "ice-organs"].forEach(function (id) {
+      document.getElementById(id).addEventListener("change", function () {
+        syncPresetOptions();
+        applyPresetToCell();
+      });
+    });
+    ["code-data", "code-caption", "ice-name", "ice-contact", "ice-relation-other", "ice-phone",
+      "ice-allergy-text", "ice-conditions-text"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", applyPresetToCell);
+    });
+    // A new ruling starts from its own default step.
+    document.getElementById("paper-kind").addEventListener("change", function (e) {
+      document.getElementById("paper-step").value = PAPER_STEP[e.target.value];
+      applyPresetToCell();
     });
     var today = new Date();
     setCalendarInputs(today.getFullYear(), today.getMonth(), today.getDate());

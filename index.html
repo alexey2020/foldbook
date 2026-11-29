@@ -8,8 +8,8 @@
 <!-- ?v=... makes browsers fetch these files again after an update instead
      of mixing a new page with old cached scripts. Bump it whenever
      layout.css or anything in web/ changes. -->
-<link rel="stylesheet" href="layout.css?v=2026-11-28-4">
-<link rel="stylesheet" href="web/editor.css?v=2026-11-28-4">
+<link rel="stylesheet" href="layout.css?v=2026-11-29-3">
+<link rel="stylesheet" href="web/editor.css?v=2026-11-29-3">
 <!-- Visit statistics (GoatCounter: no cookies, no personal data). It
      doesn't count opens from a local file or localhost. -->
 <script data-goatcounter="https://alexey2020.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -26,6 +26,7 @@
     <nav class="tabs" role="tablist">
       <button class="tab active" type="button" role="tab" data-tab="editor" aria-selected="true">Editor</button>
       <button class="tab" type="button" role="tab" data-tab="help" aria-selected="false">Help</button>
+      <button class="tab" type="button" role="tab" data-tab="changes" aria-selected="false">What's new</button>
     </nav>
     <div class="actions">
       <button id="btn-demo" class="btn btn-ghost" type="button">Load demo</button>
@@ -91,6 +92,8 @@
             <option value="journal">Journal</option>
             <option value="tracker">100 hours / days</option>
             <option value="expenses">Shared expenses</option>
+            <option value="code">QR code / barcode</option>
+            <option value="ice">In case of emergency</option>
             <option value="wheel">Wheel of life</option>
             <option value="mandala">Mandala to color</option>
             <option value="maze">Maze</option>
@@ -143,13 +146,68 @@
           <button id="btn-new-sudoku" class="btn btn-block" type="button">New sudoku</button>
         </div>
         <div class="options" id="paper-options" hidden>
-          <select id="paper-kind" aria-label="Ruling">
-            <option value="grid">Grid, 5 mm</option>
-            <option value="lines">Lined, 7 mm</option>
-            <option value="dots">Dot grid, 5 mm</option>
-            <option value="iso">Isometric grid</option>
-            <option value="hex">Hex grid</option>
+          <div class="row">
+            <select id="paper-kind" aria-label="Ruling">
+              <option value="grid">Grid</option>
+              <option value="lines">Lined</option>
+              <option value="dots">Dot grid</option>
+              <option value="iso">Isometric grid</option>
+              <option value="isodots">Isometric dots</option>
+              <option value="hex">Honeycomb</option>
+            </select>
+            <label class="step-label" title="Step, mm"><input id="paper-step" type="number" min="2" max="30" step="0.5" value="5" aria-label="Step, mm"> <span>mm</span></label>
+          </div>
+        </div>
+        <div class="options" id="code-options" hidden>
+          <select id="code-kind" aria-label="Code type">
+            <option value="barcode">Barcode</option>
+            <option value="qr">QR code</option>
           </select>
+          <input id="code-data" type="text" placeholder="Card number or text" aria-label="Card number or text">
+          <input id="code-caption" type="text" placeholder="Caption, e.g. the shop" aria-label="Caption">
+        </div>
+        <div class="options" id="ice-options" hidden>
+          <input id="ice-name" type="text" placeholder="Owner's name" aria-label="Owner's name">
+          <input id="ice-contact" type="text" placeholder="Contact's name" aria-label="Contact's name">
+          <select id="ice-relation" aria-label="Relation">
+            <option value="">Relation: fill in by hand</option>
+            <option value="friend">Friend</option>
+            <option value="relative">Relative</option>
+            <option value="colleague">Colleague</option>
+            <option value="partner">Partner</option>
+            <option value="other">Other…</option>
+          </select>
+          <input id="ice-relation-other" type="text" placeholder="Who is it?" aria-label="Who is it?" hidden>
+          <input id="ice-phone" type="tel" placeholder="Contact's phone" aria-label="Contact's phone">
+          <select id="ice-blood" aria-label="Blood type">
+            <option value="">Blood type: fill in by hand</option>
+            <option value="0+">0 (I) Rh+</option>
+            <option value="A+">A (II) Rh+</option>
+            <option value="B+">B (III) Rh+</option>
+            <option value="AB+">AB (IV) Rh+</option>
+            <option value="0-">0 (I) Rh−</option>
+            <option value="A-">A (II) Rh−</option>
+            <option value="B-">B (III) Rh−</option>
+            <option value="AB-">AB (IV) Rh−</option>
+          </select>
+          <select id="ice-allergy" aria-label="Allergies">
+            <option value="">Allergies: fill in by hand</option>
+            <option value="no">No allergies</option>
+            <option value="yes">Allergies: yes</option>
+          </select>
+          <input id="ice-allergy-text" type="text" placeholder="Which ones?" aria-label="Which ones?" hidden>
+          <select id="ice-conditions" aria-label="Contraindications">
+            <option value="">Contraindications: fill in by hand</option>
+            <option value="no">No contraindications</option>
+            <option value="yes">Contraindications: yes</option>
+          </select>
+          <input id="ice-conditions-text" type="text" placeholder="Which ones?" aria-label="Which ones?" hidden>
+          <select id="ice-organs" aria-label="Organ donation">
+            <option value="">Organ donation: fill in by hand</option>
+            <option value="yes">Organ donation: I consent</option>
+            <option value="no">Organ donation: I refuse</option>
+          </select>
+          <label class="field-label">Date <input id="ice-date" type="date" aria-label="Date"></label>
         </div>
         <div class="options" id="maze-options" hidden>
           <select id="maze-size" aria-label="Maze size">
@@ -316,7 +374,8 @@
   <section id="tab-help" class="tab-panel help no-print" hidden>
     <article class="help-body" lang="ru" data-lang="ru" hidden>
       <h1>Как пользоваться Foldlet</h1>
-      <p class="lead">Foldlet превращает один лист A4 в карманную книжечку: 8 маленьких страниц на одной стороне, 16 — если печатать с двух сторон. Всё работает прямо в браузере, ничего никуда не отправляется.</p>
+      <p class="lead">С помощью Foldlet можно подготовить и распечатать карманный блокнот: и для записей, и для справочной информации, которую удобно держать под рукой, например расписания, списки, телефоны или коды карт лояльности.</p>
+      <p>Foldlet превращает один лист A4 в карманную книжечку: 8 маленьких страниц на одной стороне, 16 — если печатать с двух сторон. Всё работает прямо в браузере, ничего никуда не отправляется.</p>
 
       <h2>Быстрый старт</h2>
       <ol>
@@ -370,7 +429,7 @@
       <table>
         <tr><th>Шаблон</th><th>Строка</th></tr>
         <tr><td>Календарь</td><td><code>{{calendar 2026-11 month mon}}</code>. Вид: <code>month</code> (месяц), <code>3months</code> (прошлый, этот и следующий), <code>week</code> (неделя, по строке на день; дата — любой её день, <code>2026-11-25</code>), <code>year</code> (год, <code>2026</code>). <code>mon</code> или <code>sun</code> — с какого дня начинается неделя. Без даты — сегодня</td></tr>
-        <tr><td>Разлиновка</td><td><code>{{grid}}</code> клетка 5 мм, <code>{{lines}}</code> линейка 7 мм, <code>{{dots}}</code> точки 5 мм, <code>{{iso}}</code> изометрическая сетка, <code>{{hex}}</code> шестиугольники. В панели это один пункт, вид выбирается вторым списком</td></tr>
+        <tr><td>Разлиновка</td><td><code>{{grid}}</code> клетка, <code>{{lines}}</code> линейка, <code>{{dots}}</code> точки, <code>{{iso}}</code> изометрическая сетка, <code>{{isodots}}</code> изометрические точки, <code>{{hex}}</code> соты. Шаг в миллиметрах можно задать числом: <code>{{grid 4}}</code>; без него клетка и точки 5 мм, линейка 7 мм, изометрия 6 мм, соты 7 мм. В панели это один пункт: вид и шаг выбираются под ним</td></tr>
         <tr><td>Чек-лист</td><td><code>{{checklist}}</code></td></tr>
         <tr><td>Матрица Эйзенхауэра</td><td><code>{{eisenhower}}</code> — четыре квадрата «срочно / важно»: сделать сейчас, запланировать, поручить другим, отказаться</td></tr>
         <tr><td>Решение</td><td><code>{{decision}}</code> — сверху строка «Решение», под ней два столбца: плюсы и минусы. Можно сразу вписать, что решаете: <code>{{decision Переезд в Берлин}}</code></td></tr>
@@ -380,6 +439,8 @@
         <tr><td>Колесо баланса</td><td><code>{{wheel Здоровье, Работа, Деньги, ...}}</code></td></tr>
         <tr><td>Судоку</td><td><code>{{sudoku 483920 medium 4}}</code> — номер-seed, уровень (<code>easy</code>, <code>medium</code>, <code>hard</code>) и сколько штук на странице (1, 2, 4 или 6). У каждой ровно одно решение. Кнопка <b>Новое судоку</b> даёт новые</td></tr>
         <tr><td>Yatzy</td><td><code>{{yatzy 4}}</code> — бланк для записи очков, 1–6 игроков; у каждой строки мелко подсказано, как она считается</td></tr>
+        <tr><td>QR-код / штрих-код</td><td><code>{{barcode 4600000000000 | Магазин}}</code> — штрих-код карты лояльности с подписью: EAN-13, EAN-8 и UPC-A, если цифры сходятся с контрольной, иначе Code 128. <code>{{qr https://foldlet.app | Подпись}}</code> — QR-код для любого текста или ссылки. Печатайте в масштабе 100%, чтобы код читался сканером</td></tr>
+        <tr><td>На экстренный случай</td><td><code>{{ice}}</code> — карточка ICE: владелец, кому сообщить и телефон, группа крови, аллергия, противопоказания, согласие или запрет на донорство органов, дата и подпись. Всё, кроме подписи, можно заполнить в панели: тогда это печатается на карточке, а пустое остаётся линией или квадратиками для ручки. Группа крови печатается сразу в двух обозначениях: «B (III) Rh+»</td></tr>
         <tr><td>Мандала-раскраска</td><td><code>{{mandala 483920}}</code> — число задаёт рисунок: кнопка <b>Новая мандала</b> рисует новую, а понравившуюся можно сохранить, оставив число</td></tr>
         <tr><td>100 часов</td><td><code>{{hours 2026-11-25 14:30 squares marks hints}}</code></td></tr>
         <tr><td>100 дней</td><td><code>{{days 2026-11-25 circles marks hints}}</code></td></tr>
@@ -425,7 +486,8 @@
 
     <article class="help-body" lang="en" data-lang="en">
       <h1>How to use Foldlet</h1>
-      <p class="lead">Foldlet turns one A4 sheet into a pocket booklet: 8 small pages on one side, 16 if you print on both sides. Everything runs in your browser; nothing is uploaded anywhere.</p>
+      <p class="lead">With Foldlet you can make and print a pocket notebook: for notes, or for reference information you want to keep at hand, such as timetables, lists, phone numbers or loyalty card codes.</p>
+      <p>Foldlet turns one A4 sheet into a pocket booklet: 8 small pages on one side, 16 if you print on both sides. Everything runs in your browser; nothing is uploaded anywhere.</p>
 
       <h2>Quick start</h2>
       <ol>
@@ -479,7 +541,7 @@
       <table>
         <tr><th>Preset</th><th>Line</th></tr>
         <tr><td>Calendar</td><td><code>{{calendar 2026-11 month mon}}</code>. View: <code>month</code>, <code>3months</code> (previous, this and next), <code>week</code> (a row per day; the date is any day of it, <code>2026-11-25</code>), <code>year</code> (<code>2026</code>). <code>mon</code> or <code>sun</code>: the first day of the week. No date = today</td></tr>
-        <tr><td>Paper</td><td><code>{{grid}}</code> grid 5 mm, <code>{{lines}}</code> lined 7 mm, <code>{{dots}}</code> dots 5 mm, <code>{{iso}}</code> isometric grid, <code>{{hex}}</code> hex grid. One entry in the panel; pick the kind in the second menu</td></tr>
+        <tr><td>Paper</td><td><code>{{grid}}</code> grid, <code>{{lines}}</code> lined, <code>{{dots}}</code> dots, <code>{{iso}}</code> isometric grid, <code>{{isodots}}</code> isometric dots, <code>{{hex}}</code> honeycomb. Add a step in mm as a number: <code>{{grid 4}}</code>; without it grid and dots are 5 mm, lined 7 mm, isometric 6 mm, honeycomb 7 mm. One entry in the panel; pick the kind and step below it</td></tr>
         <tr><td>Checklist</td><td><code>{{checklist}}</code></td></tr>
         <tr><td>Eisenhower matrix</td><td><code>{{eisenhower}}</code>: four boxes by urgent / important: do now, schedule, delegate, drop</td></tr>
         <tr><td>Decision</td><td><code>{{decision}}</code>: a "Decision" line on top, then two columns, pros and cons. You can name it right away: <code>{{decision Move to Berlin}}</code></td></tr>
@@ -489,6 +551,8 @@
         <tr><td>Wheel of life</td><td><code>{{wheel Health, Career, Money, ...}}</code></td></tr>
         <tr><td>Sudoku</td><td><code>{{sudoku 483920 medium 4}}</code>: a seed number, the level (<code>easy</code>, <code>medium</code>, <code>hard</code>) and how many per page (1, 2, 4 or 6). Each has exactly one solution. <b>New sudoku</b> makes new ones</td></tr>
         <tr><td>Yatzy</td><td><code>{{yatzy 4}}</code>: a score sheet for 1–6 players; each row has a small hint on how it scores</td></tr>
+        <tr><td>QR code / barcode</td><td><code>{{barcode 4006381333931 | Shop}}</code>: a loyalty card barcode with a caption: EAN-13, EAN-8 or UPC-A when the digits have a valid check digit, otherwise Code 128. <code>{{qr https://foldlet.app | Caption}}</code>: a QR code for any text or link. Print at 100% scale so scanners can read it</td></tr>
+        <tr><td>In case of emergency</td><td><code>{{ice}}</code>: an ICE card: owner, emergency contact and phone, blood type, allergies, contraindications, consent to or refusal of organ donation, date and signature. Everything but the signature can be filled in in the panel and is then printed; what you leave empty stays a line or tick boxes for a pen. The blood type prints in both notations: "B (III) Rh+"</td></tr>
         <tr><td>Mandala to color</td><td><code>{{mandala 483920}}</code>: the number sets the pattern. <b>New mandala</b> draws a new one; keep the number to keep one you like</td></tr>
         <tr><td>100 hours</td><td><code>{{hours 2026-11-25 14:30 squares marks hints}}</code></td></tr>
         <tr><td>100 days</td><td><code>{{days 2026-11-25 circles marks hints}}</code></td></tr>
@@ -534,7 +598,8 @@
 
     <article class="help-body" lang="eo" data-lang="eo" hidden>
       <h1>Kiel uzi Foldlet</h1>
-      <p class="lead">Foldlet faras el unu A4-folio poŝan libreton: 8 malgrandajn paĝojn sur unu flanko, 16 se vi presas sur ambaŭ flankoj. Ĉio funkcias en via retumilo; nenio estas sendata ien ajn.</p>
+      <p class="lead">Per Foldlet vi povas prepari kaj presi poŝan notlibron: por notoj aŭ por informoj, kiujn vi volas havi ĉe mano, ekzemple horarojn, listojn, telefonnumerojn aŭ kodojn de lojalecaj kartoj.</p>
+      <p>Foldlet faras el unu A4-folio poŝan libreton: 8 malgrandajn paĝojn sur unu flanko, 16 se vi presas sur ambaŭ flankoj. Ĉio funkcias en via retumilo; nenio estas sendata ien ajn.</p>
 
       <h2>Rapida komenco</h2>
       <ol>
@@ -588,7 +653,7 @@
       <table>
         <tr><th>Ŝablono</th><th>Linio</th></tr>
         <tr><td>Kalendaro</td><td><code>{{calendar 2026-11 month mon}}</code>. Vido: <code>month</code> (monato), <code>3months</code> (la antaŭa, ĉi tiu kaj la sekva), <code>week</code> (semajno, po linio por tago; la dato estas iu ajn tago de ĝi, <code>2026-11-25</code>), <code>year</code> (jaro, <code>2026</code>). <code>mon</code> aŭ <code>sun</code>: la unua tago de la semajno. Sen dato: hodiaŭ</td></tr>
-        <tr><td>Liniigo</td><td><code>{{grid}}</code> krado 5 mm, <code>{{lines}}</code> linioj 7 mm, <code>{{dots}}</code> punktoj 5 mm, <code>{{iso}}</code> izometria krado, <code>{{hex}}</code> sesangula krado. En la panelo ĝi estas unu ero; la specon elektu en la dua menuo</td></tr>
+        <tr><td>Liniigo</td><td><code>{{grid}}</code> krado, <code>{{lines}}</code> linioj, <code>{{dots}}</code> punktoj, <code>{{iso}}</code> izometria krado, <code>{{isodots}}</code> izometriaj punktoj, <code>{{hex}}</code> vaksĉelaro. La paŝon en milimetroj donu kiel nombron: <code>{{grid 4}}</code>; sen ĝi krado kaj punktoj estas 5 mm, linioj 7 mm, izometrio 6 mm, vaksĉelaro 7 mm. En la panelo ĝi estas unu ero; la specon kaj paŝon elektu sub ĝi</td></tr>
         <tr><td>Kontrollisto</td><td><code>{{checklist}}</code></td></tr>
         <tr><td>Matrico de Eisenhower</td><td><code>{{eisenhower}}</code>: kvar kestoj laŭ urĝa / grava: fari tuj, plani, delegi, forlasi</td></tr>
         <tr><td>Decido</td><td><code>{{decision}}</code>: supre linio «Decido», sub ĝi du kolumnoj: por kaj kontraŭ. Vi povas tuj skribi, kion vi decidas: <code>{{decision Translokiĝo al Berlino}}</code></td></tr>
@@ -598,6 +663,8 @@
         <tr><td>Rado de la vivo</td><td><code>{{wheel Sano, Kariero, Mono, ...}}</code></td></tr>
         <tr><td>Sudoko</td><td><code>{{sudoku 483920 medium 4}}</code>: semo-numero, la nivelo (<code>easy</code>, <code>medium</code>, <code>hard</code>) kaj kiom po paĝo (1, 2, 4 aŭ 6). Ĉiu havas ekzakte unu solvon. <b>Nova sudoko</b> faras novajn</td></tr>
         <tr><td>Yatzy</td><td><code>{{yatzy 4}}</code>: poentfolio por 1–6 ludantoj; ĉiu linio havas etan sugeston, kiel ĝi kalkuliĝas</td></tr>
+        <tr><td>QR-kodo / strikodo</td><td><code>{{barcode 4006381333931 | Butiko}}</code>: strikodo de lojaleca karto kun subskribo: EAN-13, EAN-8 aŭ UPC-A, se la ciferoj havas ĝustan kontrolciferon, alie Code 128. <code>{{qr https://foldlet.app | Subskribo}}</code>: QR-kodo por ajna teksto aŭ ligilo. Presu je 100 %, por ke skaniloj povu legi ĝin</td></tr>
+        <tr><td>Okaze de krizo</td><td><code>{{ice}}</code>: ICE-karto: posedanto, kontaktpersono kaj telefono, sangogrupo, alergioj, kontraŭindikoj, konsento aŭ rifuzo pri organdonaco, dato kaj subskribo. Ĉion krom la subskribo eblas plenigi en la panelo, kaj tiam ĝi presiĝas; kion vi lasas malplena, restas linio aŭ markeskvadratoj por plumo. La sangogrupo presiĝas en ambaŭ notacioj: «B (III) Rh+»</td></tr>
         <tr><td>Kolorigebla mandalo</td><td><code>{{mandala 483920}}</code>: la numero difinas la desegnon. <b>Nova mandalo</b> desegnas novan; konservu la numeron por konservi tiun, kiu plaĉas al vi</td></tr>
         <tr><td>100 horoj</td><td><code>{{hours 2026-11-25 14:30 squares marks hints}}</code></td></tr>
         <tr><td>100 tagoj</td><td><code>{{days 2026-11-25 circles marks hints}}</code></td></tr>
@@ -643,7 +710,116 @@
 
   </section>
 
-<script src="web/i18n.js?v=2026-11-28-4"></script>
-<script src="web/app.js?v=2026-11-28-4"></script>
+  <section id="tab-changes" class="tab-panel help no-print" hidden>
+    <article class="help-body changelog" lang="ru" data-lang="ru" hidden>
+      <h1>Что нового</h1>
+      <h2>2026.11.29</h2>
+      <ul>
+        <li>Новые шаблоны: QR-код / штрих-код для карт лояльности и карточка «На экстренный случай», которую можно заполнить прямо в панели.</li>
+        <li>Разлиновка: можно задать шаг в миллиметрах; новые изометрические точки; шестиугольники теперь называются сотами.</li>
+        <li>Версия сайта внизу страницы и этот список изменений.</li>
+        <li>Справка начинается с того, зачем нужен Foldlet.</li>
+        <li>Новый адрес: foldlet.app. Старые ссылки продолжают работать.</li>
+      </ul>
+      <h2>2026.11.28</h2>
+      <ul>
+        <li>Шаблоны: судоку, мандала, Yatzy, матрица Эйзенхауэра, решение, дневник благодарности, лабиринт, общие траты; разлиновки собраны в один пункт, добавлены изометрическая сетка и соты.</li>
+        <li>Календарь: месяц, 3 месяца, неделя или год; неделя с понедельника или с воскресенья.</li>
+        <li>Весь сайт на английском, русском и эсперанто.</li>
+        <li>Картинки, как складывать, в справке и на боковой панели.</li>
+        <li>Пример показывает разные шаблоны на каждой странице.</li>
+        <li>Свой адрес: foldlet.0at.ru.</li>
+      </ul>
+      <h2>2026.11.27</h2>
+      <ul>
+        <li>Новый редактор Foldlet: страницы по порядку чтения, цвета, таблицы, картинки, справка.</li>
+        <li>Трекер «100 часов / 100 дней».</li>
+      </ul>
+      <h2>2026.11.23</h2>
+      <ul>
+        <li>Первые шаблоны: календарь, клетка, точки, линейка, чек-лист, колесо баланса.</li>
+        <li>Исправления печати.</li>
+      </ul>
+      <h2>2026.09.18</h2>
+      <ul>
+        <li>Первая версия: один лист A4, восемь страниц, двусторонняя печать, простая разметка.</li>
+      </ul>
+    </article>
+    <article class="help-body changelog" lang="en" data-lang="en">
+      <h1>What's new</h1>
+      <h2>2026.11.29</h2>
+      <ul>
+        <li>New presets: QR code / barcode for loyalty cards, and an "In case of emergency" card you can fill in right in the panel.</li>
+        <li>Paper: set the step in mm; new isometric dots; hexagons are now called honeycomb.</li>
+        <li>The site version at the bottom of the page, and this list of changes.</li>
+        <li>The help starts with what Foldlet is for.</li>
+        <li>A new address: foldlet.app. Old links keep working.</li>
+      </ul>
+      <h2>2026.11.28</h2>
+      <ul>
+        <li>Presets: sudoku, mandala, Yatzy, Eisenhower matrix, decision, gratitude journal, maze, shared expenses; paper rulings in one menu with isometric and hex grids.</li>
+        <li>Calendar: month, 3 months, week or year; the week starts on Monday or Sunday.</li>
+        <li>The whole site in English, Russian and Esperanto.</li>
+        <li>Folding pictures in the help and the side panel.</li>
+        <li>The demo booklet shows a different preset on every page.</li>
+        <li>Its own address: foldlet.0at.ru.</li>
+      </ul>
+      <h2>2026.11.27</h2>
+      <ul>
+        <li>The new Foldlet editor: pages in reading order, colors, tables, pictures, help.</li>
+        <li>The 100 hours / 100 days tracker.</li>
+      </ul>
+      <h2>2026.11.23</h2>
+      <ul>
+        <li>First presets: calendar, grid, dots, lined paper, checklist, wheel of life.</li>
+        <li>Printing fixes.</li>
+      </ul>
+      <h2>2026.09.18</h2>
+      <ul>
+        <li>The first version: one A4 sheet, eight pages, double-sided printing, a markdown subset.</li>
+      </ul>
+    </article>
+    <article class="help-body changelog" lang="eo" data-lang="eo" hidden>
+      <h1>Kio novas</h1>
+      <h2>2026.11.29</h2>
+      <ul>
+        <li>Novaj ŝablonoj: QR-kodo / strikodo por lojalecaj kartoj kaj karto «Okaze de krizo», kiun eblas plenigi rekte en la panelo.</li>
+        <li>Liniigo: eblas doni la paŝon en milimetroj; novaj izometriaj punktoj; sesanguloj nun nomiĝas vaksĉelaro.</li>
+        <li>La versio de la retejo sube de la paĝo kaj ĉi tiu listo de ŝanĝoj.</li>
+        <li>La helpo komenciĝas per tio, por kio utilas Foldlet.</li>
+        <li>Nova adreso: foldlet.app. Malnovaj ligiloj plu funkcias.</li>
+      </ul>
+      <h2>2026.11.28</h2>
+      <ul>
+        <li>Ŝablonoj: sudoko, mandalo, Yatzy, matrico de Eisenhower, decido, taglibro de dankemo, labirinto, komunaj elspezoj; liniigoj en unu menuo kun izometria kaj sesangula kradoj.</li>
+        <li>Kalendaro: monato, 3 monatoj, semajno aŭ jaro; la semajno komenciĝas lunde aŭ dimanĉe.</li>
+        <li>La tuta retejo en la angla, la rusa kaj Esperanto.</li>
+        <li>Bildoj pri faldado en la helpo kaj en la flanka panelo.</li>
+        <li>La ekzemplo montras malsaman ŝablonon sur ĉiu paĝo.</li>
+        <li>Propra adreso: foldlet.0at.ru.</li>
+      </ul>
+      <h2>2026.11.27</h2>
+      <ul>
+        <li>La nova redaktilo Foldlet: paĝoj laŭ legordo, koloroj, tabeloj, bildoj, helpo.</li>
+        <li>La spurilo «100 horoj / 100 tagoj».</li>
+      </ul>
+      <h2>2026.11.23</h2>
+      <ul>
+        <li>Unuaj ŝablonoj: kalendaro, krado, punktoj, linioj, kontrollisto, rado de la vivo.</li>
+        <li>Riparoj de presado.</li>
+      </ul>
+      <h2>2026.09.18</h2>
+      <ul>
+        <li>La unua versio: unu A4-folio, ok paĝoj, dueflanka presado, simpla markado.</li>
+      </ul>
+    </article>
+  </section>
+
+  <footer class="site-footer no-print">
+    <span>Foldlet</span> <span class="site-version">2026.11.29</span> · <a href="#" data-show-tab="changes">What's new</a>
+  </footer>
+
+<script src="web/i18n.js?v=2026-11-29-3"></script>
+<script src="web/app.js?v=2026-11-29-3"></script>
 </body>
 </html>

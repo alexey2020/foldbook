@@ -155,7 +155,9 @@ body {
 .panel input[type="date"],
 .panel input[type="datetime-local"],
 .panel input[type="month"],
-.panel input[type="number"] {
+.panel input[type="number"],
+.panel input[type="text"],
+.panel input[type="tel"] {
   font: inherit;
   color: var(--ink);
   background: #fff;
@@ -658,4 +660,49 @@ textarea.cell-content {
   .cell-print {
     display: flex !important;
   }
+}
+
+/* Paper step: a small number field with "mm" after it. */
+.step-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.step-label input {
+  width: 64px;
+}
+
+/* Footer: the site version and a link to the list of changes. */
+.site-footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 16px 16px 24px;
+}
+
+.site-footer a {
+  color: inherit;
+}
+
+.changelog h2 {
+  font-variant-numeric: tabular-nums;
+}
+
+#paper-options .row {
+  flex-wrap: nowrap;
+}
+
+/* A small caption in front of a field, like "Date". */
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.field-label input {
+  flex: 1 1 auto;
+  min-width: 0;
 }
