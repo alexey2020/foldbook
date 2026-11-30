@@ -33,12 +33,19 @@ window.FOLDLET_I18N = {
     "Purple": "Фиолетовый",
     "Pink": "Розовый",
     "Gray": "Серый",
-    "Click a page to type on it. The buttons work on the page you're editing, or the last one you clicked.":
-      "Щёлкните по странице, чтобы писать на ней. Кнопки работают на открытой странице или на последней, по которой вы щёлкнули.",
+    "Click a page with your own text to type on it. The buttons work on the page you're editing, or the last one you clicked.":
+      "Щёлкните по странице со своим текстом, чтобы писать на ней. Кнопки работают на открытой странице или на последней, по которой вы щёлкнули.",
 
     // Preset panel
     "Preset": "Шаблон",
-    "No preset": "Без шаблона",
+    "Blank page": "Пустая страница",
+    "Edit as text": "Изменить как текст",
+    "Open this page's preset line to change it by hand": "Открыть строку шаблона этой страницы, чтобы поправить её вручную",
+    "What are you deciding? (optional)": "Что решаете? (необязательно)",
+    "Areas, comma-separated, at least 3": "Сферы через запятую, минимум 3",
+    "Areas": "Сферы",
+    "Names, comma-separated (optional)": "Имена через запятую (необязательно)",
+    "Names": "Имена",
     "Calendar": "Календарь",
     "Grid": "Клетка",
     "Dot grid": "Точки",
@@ -94,6 +101,17 @@ window.FOLDLET_I18N = {
     "Day marks": "Отметки дней",
     "Month marks": "Отметки месяцев",
     "Hints": "Подсказки",
+    "Already done": "Уже пройдено",
+    "Planning": "Планирование",
+    "Journals and trackers": "Дневники и трекеры",
+    "Cards and records": "Карточки и учёт",
+    "Puzzles and coloring": "Головоломки и раскраски",
+    "Games": "Игры",
+    "Up to now": "По сейчас",
+    "Up to today": "По сегодня",
+    "Cells to print pre-shaded, to carry a challenge over from an earlier booklet":
+      "Сколько клеток напечатать уже закрашенными, чтобы перенести челлендж из старого буклета",
+    "Count the cells from the start up to now": "Посчитать клетки от начала до текущего момента",
 
     // View panel and pages
     "View": "Вид",
@@ -235,12 +253,19 @@ window.FOLDLET_I18N = {
     "Purple": "Purpura",
     "Pink": "Rozkolora",
     "Gray": "Griza",
-    "Click a page to type on it. The buttons work on the page you're editing, or the last one you clicked.":
-      "Alklaku paĝon por tajpi sur ĝi. La butonoj agas sur la redaktata paĝo, aŭ sur la laste alklakita.",
+    "Click a page with your own text to type on it. The buttons work on the page you're editing, or the last one you clicked.":
+      "Alklaku paĝon kun propra teksto por tajpi sur ĝi. La butonoj agas sur la redaktata paĝo, aŭ sur la laste alklakita.",
 
     // Preset panel
     "Preset": "Ŝablono",
-    "No preset": "Sen ŝablono",
+    "Blank page": "Malplena paĝo",
+    "Edit as text": "Redakti kiel tekston",
+    "Open this page's preset line to change it by hand": "Malfermi la linion de ŝablono de ĉi tiu paĝo por ŝanĝi ĝin mane",
+    "What are you deciding? (optional)": "Kion vi decidas? (nedeviga)",
+    "Areas, comma-separated, at least 3": "Sferoj, apartigitaj per komoj, almenaŭ 3",
+    "Areas": "Sferoj",
+    "Names, comma-separated (optional)": "Nomoj, apartigitaj per komoj (nedeviga)",
+    "Names": "Nomoj",
     "Calendar": "Kalendaro",
     "Grid": "Krado",
     "Dot grid": "Punktoj",
@@ -296,6 +321,17 @@ window.FOLDLET_I18N = {
     "Day marks": "Tagaj markoj",
     "Month marks": "Monataj markoj",
     "Hints": "Sugestoj",
+    "Already done": "Jam farita",
+    "Planning": "Planado",
+    "Journals and trackers": "Taglibroj kaj spuriloj",
+    "Cards and records": "Kartoj kaj kontoj",
+    "Puzzles and coloring": "Enigmoj kaj kolorigaĵoj",
+    "Games": "Ludoj",
+    "Up to now": "Ĝis nun",
+    "Up to today": "Ĝis hodiaŭ",
+    "Cells to print pre-shaded, to carry a challenge over from an earlier booklet":
+      "Kiom da ĉeloj presi jam kolorigitaj, por transporti defion el pli frua libreto",
+    "Count the cells from the start up to now": "Kalkuli la ĉelojn de la komenco ĝis nun",
 
     // View panel and pages
     "View": "Vido",

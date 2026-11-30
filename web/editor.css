@@ -214,6 +214,10 @@ body {
   gap: 8px;
 }
 
+.panel-card[hidden] {
+  display: none;
+}
+
 .preset-target {
   color: var(--accent-dark);
 }
@@ -258,6 +262,28 @@ body {
   gap: 8px;
   padding-top: 4px;
   border-top: 1px dashed var(--line);
+}
+
+/* "Edit as text": a quiet link-style button under the preset options. */
+.link-btn {
+  align-self: flex-start;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  color: var(--accent-dark);
+}
+
+/* A preset page is selected by a click, not opened for typing. */
+.cell-print.preset-page {
+  cursor: pointer;
 }
 
 .options[hidden],
@@ -370,11 +396,11 @@ body.no-back .sheet-group.back {
   color: var(--muted);
 }
 
-/* Hiding the label frees its space for .cell-content via flex (see
-   layout.css: .cell-label is flex:0 0 auto, .cell-content flex:1 1 auto).
+/* Hiding the page numbers only hides the digits: the label keeps its
+   space, so no preset moves or rescales when the option is switched.
    Applies on screen and at print time alike. */
 body.hide-page-numbers .cell-label {
-  display: none;
+  visibility: hidden;
 }
 
 .sheet {
@@ -440,11 +466,11 @@ textarea.cell-content {
 
   /* The page presets and formatting buttons will act on. */
   .sheet .cell.selected {
-    box-shadow: 0 0 0 0.4mm var(--accent-soft), 0 0 0 0.7mm #f0b9a4, var(--shadow-page);
+    box-shadow: 0 0 0 0.5mm var(--accent), 0 0 0 1.1mm var(--accent-soft), var(--shadow-page);
   }
 
   .sheet .cell:has(.editing) {
-    box-shadow: 0 0 0 0.5mm var(--accent), var(--shadow-page);
+    box-shadow: 0 0 0 0.7mm var(--accent-dark), var(--shadow-page);
   }
 
   .sheet .cell.drop-target {
@@ -579,6 +605,12 @@ textarea.cell-content {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
+}
+
+/* Group headings inside the presets table. */
+.help-body tr.help-group th {
+  padding-top: 18px;
+  color: var(--ink);
 }
 
 .help-body pre {

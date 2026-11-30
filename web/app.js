@@ -412,6 +412,7 @@
     var half = R + 14;
     return presetBlock(
       "wheel",
+      '<div class="wheel-title">' + escapeHtml({ ru: "Колесо баланса", eo: "Rado de la vivo" }[uiLang()] || "Wheel of life") + "</div>" +
       '<svg class="preset-svg" xmlns="http://www.w3.org/2000/svg" viewBox="' + -half + " " + -half + " " + 2 * half + " " + 2 * half +
         '" preserveAspectRatio="xMidYMid meet">' + svg + "</svg>"
     );
@@ -879,6 +880,9 @@
   //   hints              in every cell, the moment to shade it in: for
   //                      hours the time that hour ends (15:30, 16:30, ...),
   //                      for days the day itself (25, 26, ...)
+  //   done N             the first N cells come pre-shaded in grey (the
+  //                      hints show through): for carrying a challenge
+  //                      over from an earlier booklet
   // hours: End = start + 100 real hours (so across a DST change the
   //        wall-clock end shifts by an hour, which is correct).
   // days:  day 1 is the start date, End is day 100 (start + 99 days).
@@ -895,10 +899,16 @@
   }
 
   function parseTrackerArgs(arg) {
-    var opts = { start: null, shape: "squares", marks: false, hints: false };
+    var opts = { start: null, shape: "squares", marks: false, hints: false, done: 0 };
     var date = null;
     var time = [0, 0];
-    (arg || "").split(/\s+/).forEach(function (tok) {
+    var toks = (arg || "").split(/\s+/);
+    toks.forEach(function (tok, k) {
+      if (tok.toLowerCase() === "done" && /^\d+$/.test(toks[k + 1] || "")) {
+        opts.done = Math.min(+toks[k + 1], 100);
+        toks[k + 1] = "";
+        return;
+      }
       var d = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(tok);
       var t = /^(\d{1,2}):(\d{2})$/.exec(tok);
       var word = tok.toLowerCase();
@@ -1001,6 +1011,7 @@
     var circles = o.shape === "circles";
     var cells = "";
     var marks = "";
+    var done = "";
     for (var i = 0; i < 100; i++) {
       var x = (i % 10) * S;
       var y = Math.floor(i / 10) * S;
@@ -1013,6 +1024,11 @@
         if (mark) {
           marks += '<line class="tracker-mark-line" x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="' + (y + S) + '"/>';
         }
+      }
+      if (i < o.done) {
+        done += circles
+          ? '<circle cx="' + (x + S / 2) + '" cy="' + (y + S / 2) + '" r="2.45"/>'
+          : '<rect x="' + x + '" y="' + y + '" width="' + S + '" height="' + S + '"/>';
       }
       var hint = o.hints && start ? unit.hint(start, i) : null;
       var cx = x + S / 2;
@@ -1041,7 +1057,8 @@
       '<div class="tracker-title">' + escapeHtml(txt[unitName]) + "</div>" +
         '<div class="tracker-fields">' + field(txt.start, start) + field(txt.end, end) + "</div>" +
         '<svg class="tracker-grid" xmlns="http://www.w3.org/2000/svg" viewBox="-0.3 -0.3 60.6 60.6"' +
-        ' preserveAspectRatio="xMidYMin meet"><g class="tracker-cells">' + cells + "</g>" + marks + "</svg>"
+        ' preserveAspectRatio="xMidYMin meet"><g class="tracker-cells">' + cells + "</g>" + marks +
+        (done ? '<g class="tracker-done">' + done + "</g>" : "") + "</svg>"
     );
   }
 
@@ -2118,7 +2135,7 @@
     }
     return presetBlock("chess chess-opening" + (o.notation === "long" ? " chess-long" : ""), title + chessBoardSvg(parseFen(op.fen)) +
       '<div class="chess-after">' + escapeHtml(w.after + " " + moveLabel(op.key - 1)) + "</div>" +
-      '<ol class="chess-moves">' + rows + "</ol>");
+      '<ol class="chess-moves" style="grid-template-rows:repeat(' + Math.ceil(op.moves.length / 4) + ',auto)">' + rows + "</ol>");
   }
 
   function renderChessBoard(arg) {
@@ -2248,7 +2265,8 @@
       return "{{eisenhower}}";
     },
     decision: function () {
-      return "{{decision}}";
+      var topic = panelText("decision-topic");
+      return "{{decision" + (topic ? " " + topic : "") + "}}";
     },
     journal: function () {
       return "{{gratitude}}";
@@ -2258,13 +2276,15 @@
       return "{{maze " + (100000 + Math.floor(Math.random() * 900000)) + " " + document.getElementById("maze-size").value + "}}";
     },
     expenses: function () {
-      return "{{expenses " + document.getElementById("expenses-people").value + "}}";
+      var names = panelList("expenses-names");
+      return "{{expenses " + (names.length >= 2 ? names.slice(0, 4).join(", ") : document.getElementById("expenses-people").value) + "}}";
     },
     checklist: function () {
       return "{{checklist}}";
     },
     wheel: function () {
-      return "{{wheel " + defaultWheelLabels().join(", ") + "}}";
+      var areas = panelList("wheel-areas");
+      return "{{wheel " + (areas.length ? areas : defaultWheelLabels()).join(", ") + "}}";
     },
     mandala: function () {
       // A new random seed each time: every Apply draws a new mandala.
@@ -2277,6 +2297,16 @@
     },
     tracker: trackerDirective,
   };
+
+  // A panel text field as it can go into a preset line (no braces, one line).
+  function panelText(id) {
+    return document.getElementById(id).value.replace(/[{}]/g, "").replace(/\s+/g, " ").trim();
+  }
+
+  // A comma-separated panel field as a list.
+  function panelList(id) {
+    return panelText(id).split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+  }
 
   // Builds {{calendar ...}} from the panel: the view, its period (a month,
   // a year or any day of the week) and the first day of the week.
@@ -2325,7 +2355,23 @@
     parts.push(document.getElementById("tracker-shape").value);
     if (document.getElementById("tracker-marks").checked) parts.push("marks");
     if (document.getElementById("tracker-hints").checked) parts.push("hints");
+    var done = Math.min(Math.max(parseInt(document.getElementById("tracker-done").value, 10) || 0, 0), 100);
+    if (done) parts.push("done", String(done));
     return "{{" + parts.join(" ") + "}}";
+  }
+
+  // "Up to now": the cells already over between the panel's start and now
+  // (hours: whole hours gone; days: days before today).
+  function trackerDoneByNow() {
+    var unit = document.getElementById("tracker-unit").value;
+    var v = document.getElementById(unit === "hours" ? "tracker-start-time" : "tracker-start-date").value;
+    var o = parseTrackerArgs(v.replace("T", " "));
+    if (!o.start) return 0;
+    var now = new Date();
+    var n = unit === "hours"
+      ? Math.floor((now - o.start) / 3600e3)
+      : Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - o.start) / 864e5);
+    return Math.min(Math.max(n, 0), 100);
   }
 
   // The tracker options row is shown only while the tracker preset is
@@ -2337,7 +2383,8 @@
     document.getElementById("mandala-options").hidden = key !== "mandala";
     document.getElementById("sudoku-options").hidden = key !== "sudoku";
     document.getElementById("yatzy-options").hidden = key !== "yatzy";
-    ["paper", "maze", "expenses", "code", "ice", "crossword", "filword", "opening", "chess"].forEach(function (k) {
+    document.getElementById("expenses-people").disabled = panelList("expenses-names").length >= 2;
+    ["paper", "maze", "expenses", "code", "ice", "crossword", "filword", "opening", "chess", "decision", "wheel"].forEach(function (k) {
       document.getElementById(k + "-options").hidden = key !== k;
     });
     document.getElementById("chess-fen").hidden = document.getElementById("chess-kind").value !== "fen";
@@ -2357,6 +2404,7 @@
     timeInput.hidden = !hours;
     dateInput.hidden = hours;
     document.getElementById("tracker-marks-text").textContent = t(hours ? "Day marks" : "Month marks");
+    document.getElementById("btn-tracker-now").textContent = t(hours ? "Up to now" : "Up to today");
     var now = new Date();
     var today = now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
     if (!timeInput.dataset.touched) timeInput.value = today + "T" + pad2(now.getHours()) + ":" + pad2(now.getMinutes());
@@ -2557,7 +2605,9 @@
   }
 
   function renderCell(side, name) {
-    printEl(side, name).innerHTML = renderMarkdownLite(cellEl(side, name).value);
+    var text = cellEl(side, name).value;
+    printEl(side, name).innerHTML = renderMarkdownLite(text);
+    printEl(side, name).classList.toggle("preset-page", !!presetPage(text));
   }
 
   function renderAllCells() {
@@ -2640,14 +2690,14 @@
     var slot = selectedSlot();
     var el = cellEl(slot.side, slot.name);
     if (clear && !el.value.trim()) return;
-    var onlyPreset = DIRECTIVE_RE.test(el.value.trim());
+    var onlyPreset = !!presetPage(el.value);
     var question = clear ? "Clear page {n}?" : "Replace the current text on page {n} with this preset?";
     if (el.value.trim() && !onlyPreset && document.getElementById("ask-replace").checked &&
         !confirm(t(question, PAGE_NUMBERS[slot.side][slot.name]))) {
       syncPresetSelect();
       return;
     }
-    el.value = clear ? "" : PRESETS[key]();
+    el.value = clear ? "" : withPageTitle(PRESETS[key]());
     renderCell(slot.side, slot.name);
     syncApplyButton();
   }
@@ -2660,6 +2710,10 @@
     var btn = document.getElementById("btn-apply-preset");
     btn.hidden = !key || presetKeyOf(cellEl(slot.side, slot.name).value) === key;
     btn.textContent = t("Apply to page {n}", PAGE_NUMBERS[slot.side][slot.name]);
+    var isPreset = !!presetPage(cellEl(slot.side, slot.name).value);
+    document.getElementById("btn-edit-text").hidden = !isPreset;
+    // Formatting only means something on a page of your own text.
+    document.getElementById("format-card").hidden = isPreset;
   }
 
   // Which preset (if any) the page's text is: the preset menu shows it, so
@@ -2672,35 +2726,64 @@
   };
 
   function presetKeyOf(text) {
-    var m = DIRECTIVE_RE.exec(text.trim());
-    if (!m) return "";
+    var pp = presetPage(text);
+    return pp ? pp.key : "";
+  }
+
+  // A preset page: a preset line alone, or with one line of text above it
+  // (a title, added through "Edit as text"). Such a page is set up in the
+  // panel; clicking it only selects it. Anything else is the user's own
+  // text and opens in the editor.
+  function presetPage(text) {
+    var lines = (text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    if (!lines.length || lines.length > 2) return null;
+    var m = DIRECTIVE_RE.exec(lines[lines.length - 1]);
+    if (!m) return null;
     var name = m[1].toLowerCase();
-    return DIRECTIVE_PRESET[name] || (PRESETS[name] ? name : "");
+    var key = DIRECTIVE_PRESET[name] || (PRESETS[name] ? name : "");
+    if (!key) return null;
+    var titleLine = lines.length === 2 ? lines[0] : "";
+    if (DIRECTIVE_RE.test(titleLine)) return null;
+    return { key: key, m: m, titleLine: titleLine };
+  }
+
+  // A new preset line for the selected page, keeping the title line above
+  // its old preset, if it had one.
+  function withPageTitle(line) {
+    var slot = selectedSlot();
+    var pp = presetPage(cellEl(slot.side, slot.name).value);
+    return pp && pp.titleLine ? pp.titleLine + "\n" + line : line;
   }
 
   function syncPresetSelect() {
     var slot = selectedSlot();
     var text = cellEl(slot.side, slot.name).value;
-    var key = presetKeyOf(text);
-    // A page with a preset shows it; a page without one keeps the current
-    // choice, so the same preset can go onto several pages in a row.
-    if (key) document.getElementById("preset-select").value = key;
+    var pp = presetPage(text);
+    var key = pp ? pp.key : "";
+    // The menu shows the page's own preset, or "Blank page".
+    document.getElementById("preset-select").value = key;
     // Show the page's own sudoku settings.
     if (key === "sudoku") {
-      var opts = parseSudokuArgs(DIRECTIVE_RE.exec(text.trim())[2]);
+      var opts = parseSudokuArgs(pp.m[2]);
       document.getElementById("sudoku-level").value = opts.level;
       document.getElementById("sudoku-count").value = String(opts.count);
     }
     if (key === "calendar") {
-      var cal = parseCalendarArgs(DIRECTIVE_RE.exec(text.trim())[2]);
+      var cal = parseCalendarArgs(pp.m[2]);
       document.getElementById("cal-view").value = cal.view;
       document.getElementById("cal-start").value = cal.start ? (cal.start === 7 ? "sun" : "mon") : localeWeekStart();
       setCalendarInputs(cal.year, cal.month, cal.day);
     }
     if (key === "yatzy") {
-      document.getElementById("yatzy-players").value = String(parseYatzyPlayers(DIRECTIVE_RE.exec(text.trim())[2]));
+      document.getElementById("yatzy-players").value = String(parseYatzyPlayers(pp.m[2]));
     }
-    var dm = DIRECTIVE_RE.exec(text.trim());
+    var dm = pp && pp.m;
+    if (key === "decision") document.getElementById("decision-topic").value = dm[2] || "";
+    if (key === "wheel") document.getElementById("wheel-areas").value = dm[2] || "";
+    if (key === "expenses") {
+      var eo = parseExpensesArgs(dm[2]);
+      document.getElementById("expenses-names").value = eo.names.join(", ");
+    }
     if (key === "paper") {
       document.getElementById("paper-kind").value = dm[1].toLowerCase();
       document.getElementById("paper-step").value = paperStep(dm[1].toLowerCase(), dm[2]);
@@ -2745,6 +2828,22 @@
       document.getElementById("code-kind").value = dm[1].toLowerCase();
       document.getElementById("code-data").value = co.data;
       document.getElementById("code-caption").value = co.caption;
+    }
+    if (key === "tracker") {
+      var tr = parseTrackerArgs(dm[2]);
+      var tu = dm[1].toLowerCase();
+      document.getElementById("tracker-unit").value = tu;
+      document.getElementById("tracker-shape").value = tr.shape;
+      document.getElementById("tracker-marks").checked = tr.marks;
+      document.getElementById("tracker-hints").checked = tr.hints;
+      document.getElementById("tracker-done").value = String(tr.done);
+      if (tr.start) {
+        var ts = tr.start;
+        var tday = ts.getFullYear() + "-" + pad2(ts.getMonth() + 1) + "-" + pad2(ts.getDate());
+        var tin = document.getElementById(tu === "hours" ? "tracker-start-time" : "tracker-start-date");
+        tin.value = tu === "hours" ? tday + "T" + pad2(ts.getHours()) + ":" + pad2(ts.getMinutes()) : tday;
+        tin.dataset.touched = "1";
+      }
     }
     if (key === "maze") document.getElementById("maze-size").value = parseMazeArgs(dm[2]).size;
     if (key === "expenses") document.getElementById("expenses-people").value = String(parseExpensesArgs(dm[2]).count);
@@ -2951,7 +3050,7 @@
   // English original, so switching back and forth always starts from it.
   // Text that app.js sets itself (the page in the Preset heading, the
   // Apply button, the marks label) is redone by its own code.
-  var DYNAMIC_TEXT = { "preset-target": 1, "btn-apply-preset": 1, "tracker-marks-text": 1 };
+  var DYNAMIC_TEXT = { "preset-target": 1, "btn-apply-preset": 1, "tracker-marks-text": 1, "btn-tracker-now": 1 };
 
   function translateStatic() {
     document.querySelectorAll(".topbar, .panel, .sheet-label, .site-footer").forEach(function (root) {
@@ -2966,10 +3065,10 @@
         var key = node.enText.trim();
         node.nodeValue = node.enText.replace(key, t(key));
       }
-      root.querySelectorAll("[title], [aria-label], [placeholder]").forEach(function (el) {
-        ["title", "aria-label", "placeholder"].forEach(function (attr) {
+      root.querySelectorAll("[title], [aria-label], [placeholder], optgroup[label]").forEach(function (el) {
+        ["title", "aria-label", "placeholder", "label"].forEach(function (attr) {
           if (!el.hasAttribute(attr)) return;
-          var prop = { title: "enTitle", "aria-label": "enAria", placeholder: "enPlaceholder" }[attr];
+          var prop = { title: "enTitle", "aria-label": "enAria", placeholder: "enPlaceholder", label: "enLabel" }[attr];
           if (el[prop] === undefined) el[prop] = el.getAttribute(attr);
           el.setAttribute(attr, t(el[prop]));
         });
@@ -3280,8 +3379,15 @@
       cellEl(slot.side, slot.name).addEventListener("blur", function () {
         exitEditMode(slot.side, slot.name);
       });
+      // A preset page is only selected: it's set up in the Preset panel
+      // ("Edit as text" there opens its line). Other pages open for typing.
       printEl(slot.side, slot.name).addEventListener("click", function () {
-        focusCellForEditing(slot.side, slot.name);
+        if (presetPage(cellEl(slot.side, slot.name).value)) {
+          selectPage(slot.side, slot.name);
+          syncPresetSelect();
+        } else {
+          focusCellForEditing(slot.side, slot.name);
+        }
       });
     });
 
@@ -3316,6 +3422,20 @@
     document.getElementById("preset-select").addEventListener("change", function () {
       syncPresetOptions();
       applyPresetToCell();
+      // "Blank page" opens the page for typing.
+      var slot = selectedSlot();
+      if (!document.getElementById("preset-select").value && !cellEl(slot.side, slot.name).value.trim()) {
+        focusCellForEditing(slot.side, slot.name);
+      }
+    });
+    document.getElementById("btn-edit-text").addEventListener("click", function () {
+      focusCellForEditing(selected.side, selected.name);
+    });
+    ["decision-topic", "wheel-areas", "expenses-names"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", function () {
+        syncPresetOptions();
+        applyPresetToCell();
+      });
     });
     selectPage(selected.side, selected.name);
     document.getElementById("btn-apply-preset").addEventListener("click", applyPresetToCell);
@@ -3385,7 +3505,12 @@
       });
     });
     // Tracker options re-apply the tracker as they change.
-    ["tracker-unit", "tracker-shape", "tracker-start-time", "tracker-start-date", "tracker-marks", "tracker-hints"].forEach(function (id) {
+    document.getElementById("tracker-done").addEventListener("input", applyPresetToCell);
+    document.getElementById("btn-tracker-now").addEventListener("click", function () {
+      document.getElementById("tracker-done").value = String(trackerDoneByNow());
+      applyPresetToCell();
+    });
+    ["tracker-unit", "tracker-shape", "tracker-start-time", "tracker-start-date", "tracker-marks", "tracker-hints", "tracker-done"].forEach(function (id) {
       document.getElementById(id).addEventListener("change", function () {
         syncPresetOptions();
         applyPresetToCell();

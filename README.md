@@ -38,10 +38,13 @@ build step, no network access.
 
 - A demo booklet loads automatically: a different preset on every page, so you can see what Foldlet can do right away.
 - Every page shows its **rendered** view by default (bold/italic/lists/
-  dividers as real formatting, not raw markdown). Click a page to edit its
-  raw text; click anywhere else (or another page) to render it again.
-- The **Format** panel's buttons (bold, italic, bullet list, numbered
-  list, divider, table, picture, colors) apply to the page being edited,
+  dividers as real formatting, not raw markdown). Click a page with your
+  own text to edit its raw text; click anywhere else (or another page) to
+  render it again. A page with a preset is only selected by a click: it's
+  set up in the Preset panel, and **Edit as text** there opens its line.
+- The **Format** panel (shown when the selected page has no preset):
+  its buttons (bold, italic, bullet list, numbered list, divider, table,
+  picture, colors) apply to the page being edited,
   or, if none is open, to the last page clicked. The list buttons toggle: pressed on
   lines that are already that kind of list, they turn them back into plain
   lines.
@@ -97,37 +100,43 @@ panel's heading), choose a **Preset**, and it fills that page with a ready-made 
 away; changing a preset's options updates the page too. A page with text
 of its own is replaced only after a confirmation (unless **Ask before a
 preset replaces text** in the View panel is unchecked); a page holding
-only a preset line is swapped without asking. **No preset** clears the page
-(same rule: it asks first if the page has text of its own). The chosen preset stays when you click a page
-without one; **Apply to page N** then puts it there too. A preset is just one directive line in the page's text, so it is
+only a preset line is swapped without asking. **Blank page** clears the page and opens it for typing
+(same rule: it asks first if the page has text of its own). The menu always shows the selected page's preset,
+or **Blank page** for a page without one. A preset is just one directive line in the page's text, so it is
 saved by Export MD, loaded by Import MD and can be edited by hand:
 
 | Preset | Directive |
 |---|---|
-| Calendar | `{{calendar 2026-11 month mon}}`: view `month`, `3months` (previous, this, next), `week` (`2026-11-25`, any day of it; a row per day) or `year` (`2026`); `mon` / `sun` = first day of the week (default: the browser's locale); no date = today |
 | Paper | `{{grid}}`, `{{lines}}`, `{{dots}}`, `{{iso}}` (isometric grid), `{{isodots}}` (isometric dots), `{{hex}}` (honeycomb); an optional step in mm, e.g. `{{grid 4}}` (defaults: 5, 7, 5, 6, 6, 7 mm) |
+| **Planning** | |
+| Calendar | `{{calendar 2026-11 month mon}}`: view `month`, `3months` (previous, this, next), `week` (`2026-11-25`, any day of it; a row per day) or `year` (`2026`); `mon` / `sun` = first day of the week (default: the browser's locale); no date = today |
 | Checklist | `{{checklist}}` |
 | Eisenhower matrix | `{{eisenhower}}` (urgent / important: do now, schedule, delegate, drop) |
 | Decision | `{{decision}}` or `{{decision Move to Berlin}}` (a "Decision" line or the given title, then pros and cons columns) |
+| **Journals and trackers** | |
 | Gratitude journal | `{{gratitude}}` (one day: date, grateful for, best moment, mood faces) |
-| Shared expenses | `{{expenses 3}}` or `{{expenses Anna, Boris, Vika}}` (2-4 people; what, amount, who paid, ticks for who shares; balance per person = paid − share) |
-| Maze | `{{maze 483920 medium}}` (seed; `small` / `medium` / `large`; a perfect maze, top-left in, bottom-right out) |
+| 100 hours | `{{hours 2026-11-25 14:30 squares marks hints}}` |
+| 100 days | `{{days 2026-11-25 circles marks}}` |
 | Wheel of life | `{{wheel Health, Career, Money, ...}}` (3+ comma-separated areas) |
-| Sudoku | `{{sudoku 483920 medium 4}}` (seed; `easy` / `medium` / `hard`; 1, 2, 4 or 6 per page; always one solution) |
-| Yatzy score sheet | `{{yatzy 4}}` (1-6 players; each row has a small scoring hint) |
+| **Cards and records** | |
 | QR code / barcode | `{{barcode 4006381333931 \| Shop}}` (EAN-13 / EAN-8 / UPC-A with a valid check digit, otherwise Code 128), `{{qr any text or link \| Caption}}` |
 | In case of emergency | `{{ice}}`, or filled in from the panel: `{{ice name=... \| contact=... \| relation=friend \| phone=... \| blood=B+ \| allergy=no \| conditions=... \| organs=yes \| date=2026-11-29}}`; empty fields stay lines or tick boxes, the signature is by hand; blood type prints as "B (III) Rh+" |
+| Shared expenses | `{{expenses 3}}` or `{{expenses Anna, Boris, Vika}}` (2-4 people; what, amount, who paid, ticks for who shares; balance per person = paid − share) |
+| **Puzzles and coloring** | |
 | Crossword (Russian) | `{{crossword 7}}` grid, `{{crossword 7 clues}}` clues for the facing page, `{{crossword 7 answers}}` (printed upside down); 50 ready-made, built by `tools/puzzles/make_puzzles.py` |
 | Word search (Russian) | `{{filword 7}}`, `{{filword 7 answers}}` (upside down); 50 ready-made |
+| Sudoku | `{{sudoku 483920 medium 4}}` (seed; `easy` / `medium` / `hard`; 1, 2, 4 or 6 per page; always one solution) |
+| Maze | `{{maze 483920 medium}}` (seed; `small` / `medium` / `large`; a perfect maze, top-left in, bottom-right out) |
+| Mandala to color | `{{mandala 483920}}` (the number seeds the pattern; **New mandala** picks a new one; the title shows it) |
+| **Games** | |
 | Chess opening | `{{opening 1}}` diagram and moves, `{{opening 1 ideas}}` ideas for the facing page; add `long` for full notation (Ng1-f3); 10 openings, built by `tools/chess/make_chess.py` |
 | Chess board | `{{chess}}` starting position, `{{chess empty}}`, `{{chess FEN \| Caption}}` |
 | Chess score sheet | `{{scoresheet}}` (players, event, round, date, result, 40 moves) |
-| Mandala to color | `{{mandala 483920}}` (the number seeds the pattern; **New mandala** picks a new one; the title shows it) |
-| 100 hours | `{{hours 2026-11-25 14:30 squares marks hints}}` |
-| 100 days | `{{days 2026-11-25 circles marks}}` |
+| Yatzy score sheet | `{{yatzy 4}}` (1-6 players; each row has a small scoring hint) |
 
 The block fills whatever height is left on the page, so text above it
-(e.g. a `**title**` line) works. Month and weekday names, preset titles
+works (add it with **Edit as text**). The panel has fields for a decision's topic, the wheel's areas and
+the names for shared expenses. Month and weekday names, preset titles
 and the wheel's default areas follow the site language; the default first
 day of the week follows the browser's locale.
 
@@ -147,6 +156,10 @@ words after `hours` / `days` can go in any order:
   hours it's the time that hour ends, in two rows (start 10:23 gives
   11/23, 12/23, ...); for days it's the day itself (start the 25th gives
   25, 26, ...). Either way the 100th cell's hint equals End.
+- `done N`: the first N cells print shaded in grey, with the hints
+  showing through, to carry a challenge over into a new booklet. In the
+  editor that's **Already done**; **Up to now** (hours) or **Up to today** (days) counts the cells from the
+  start to this moment.
 
 For hours, End is the start plus 100 real hours, so if the clocks change
 in between, the wall-clock End moves by an hour. For days, the start date

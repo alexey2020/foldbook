@@ -53,6 +53,12 @@ The owner writes in Russian; answer in Russian.
   menu key when they differ (grid/dots/lines/iso/hex -> paper,
   hours/days -> tracker, gratitude -> journal, qr/barcode -> code). `syncPresetSelect`
   shows the selected page's preset and its options in the panel.
+- A "preset page" (`presetPage(text)`) is a preset line alone or with one
+  title line above it (added through "Edit as text"; changing the preset
+  keeps it).
+  Clicking such a page only selects it; "Edit as text" in the panel opens
+  its textarea. Other pages open for typing. Every preset argument people
+  need should have a panel field, since the line is no longer in view.
 - Seeded presets (mandala, sudoku, maze) use `seededRandom(seed)`, so the
   same line always draws the same thing; the "New ..." buttons pick a new
   seed.

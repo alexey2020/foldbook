@@ -406,12 +406,14 @@ body {
 }
 
 /* Mandala to color: its title (with the seed), then the drawing. */
-.cell-content .preset-mandala {
+.cell-content .preset-mandala,
+.cell-content .preset-wheel {
   display: flex;
   flex-direction: column;
 }
 
-.cell-content .mandala-title {
+.cell-content .mandala-title,
+.cell-content .wheel-title {
   flex: 0 0 auto;
   font-weight: bold;
   font-size: 3.4mm;
@@ -419,7 +421,8 @@ body {
   margin-bottom: 2mm;
 }
 
-.cell-content .preset-mandala .preset-svg {
+.cell-content .preset-mandala .preset-svg,
+.cell-content .preset-wheel .preset-svg {
   flex: 1 1 auto;
   min-height: 0;
   height: auto;
@@ -859,6 +862,14 @@ body {
   stroke-width: 0.45;
 }
 
+/* Cells carried over from an earlier booklet ("done N"): see-through grey
+   on top, so the hints still show. */
+.cell-content .tracker-done {
+  fill: #000;
+  fill-opacity: 0.22;
+  stroke: none;
+}
+
 .cell-content .tracker-mark-line {
   stroke: #222;
   stroke-width: 0.7;
@@ -1225,13 +1236,17 @@ body {
   margin: 1mm 0 1.2mm;
 }
 
+/* Moves in two columns (filled top to bottom, the row count is set
+   inline), centred under the board. */
 .cell-content .chess-moves {
-  align-self: stretch;
+  align-self: center;
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: center;
   list-style: none;
   margin: 0;
   padding: 0;
-  columns: 2;
-  column-gap: 3mm;
+  column-gap: 6mm;
   font-family: Arial, Helvetica, sans-serif;
   font-size: 2.7mm;
   line-height: 1.35;
