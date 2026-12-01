@@ -221,6 +221,55 @@ body {
   margin: 0;
 }
 
+/* Checklist lines ("[ ] task", "[x] done"): an empty box to tick by hand. */
+.cell-content ul.md-check {
+  list-style: none;
+  padding-left: 0;
+}
+
+.cell-content .md-check li {
+  position: relative;
+  min-height: 1.3em;
+  padding-left: 1.35em;
+}
+
+.cell-content .md-box {
+  position: absolute;
+  left: 0;
+  top: 0.2em;
+  width: 0.85em;
+  height: 0.85em;
+  box-sizing: border-box;
+  border: 0.25mm solid currentColor;
+  border-radius: 0.12em;
+}
+
+.cell-content .md-box.done::after {
+  content: "";
+  position: absolute;
+  left: 0.22em;
+  top: 0.02em;
+  width: 0.22em;
+  height: 0.48em;
+  border: solid currentColor;
+  border-width: 0 0.25mm 0.25mm 0;
+  transform: rotate(45deg);
+}
+
+/* Page text size ({{size ...}} line, set from the Format panel). Presets
+   set their own sizes in mm, so only the page's own text changes. */
+.cell-inner.text-small .cell-content {
+  font-size: 2.1mm;
+}
+
+.cell-inner.text-large .cell-content {
+  font-size: 3.4mm;
+}
+
+.cell-inner.text-huge .cell-content {
+  font-size: 4.6mm;
+}
+
 /* Page presets ({{grid}}, {{calendar 2026-11}}, ... — see web/app.js). A
    preset fills whatever height is left below the page's text: the rendered
    page (.cell-print) is a flex column. */
@@ -1336,4 +1385,129 @@ body {
   width: 4mm;
   color: #777;
   text-align: right;
+}
+
+/* Music staff: staves spread evenly down the page. */
+.cell-content .preset-staff {
+  display: flex;
+  flex-direction: column;
+}
+
+.cell-content .staff-row {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+}
+
+.cell-content .staff-svg {
+  display: block;
+}
+
+/* Cornell notes: topic and date, cues beside notes, summary at the bottom. */
+.cell-content .preset-cornell {
+  display: flex;
+  flex-direction: column;
+}
+
+.cell-content .cn-topic {
+  flex: 1 1 auto;
+}
+
+.cell-content .jr-blank.cn-date {
+  flex: 0 0 14mm;
+}
+
+.cell-content .cn-main {
+  flex: 4 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  border-top: 0.4mm solid #444;
+}
+
+.cell-content .cn-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.cell-content .cn-cues {
+  border-right: 0.4mm solid #444;
+  padding-right: 1.5mm;
+}
+
+.cell-content .cn-notes {
+  padding-left: 1.5mm;
+}
+
+.cell-content .cn-label {
+  flex: 0 0 auto;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 2.2mm;
+  font-weight: bold;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding-top: 0.8mm;
+}
+
+.cell-content .cn-summary {
+  flex: 1.2 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 0.4mm solid #444;
+}
+
+.cell-content .cn-summary .cn-col {
+  flex: 1 1 auto;
+}
+
+/* Storyboard: numbered frames, two writing lines under each. */
+.cell-content .preset-storyboard {
+  display: flex;
+  flex-direction: column;
+}
+
+.cell-content .sb-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3mm;
+}
+
+.cell-content .sb-cols-2 .sb-grid {
+  grid-template-columns: 1fr 1fr;
+  column-gap: 2.5mm;
+}
+
+.cell-content .sb-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.cell-content .sb-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  border: 0.4mm solid #333;
+  border-radius: 0.6mm;
+}
+
+.cell-content .sb-num {
+  position: absolute;
+  top: 0.6mm;
+  left: 0.8mm;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 2.2mm;
+  font-weight: bold;
+  color: #777;
+}
+
+.cell-content .sb-line {
+  flex: 0 0 4mm;
+  border-bottom: 0.2mm solid #a5a5a5;
 }

@@ -1220,6 +1220,70 @@
       '<div class="dec-cols">' + column("+ " + w.pros, "dec-pros") + column("− " + w.cons, "dec-cons") + "</div>");
   }
 
+  // A count from a preset line, if it's one of the allowed values.
+  function countArg(arg, allowed, def) {
+    var n = parseInt(arg, 10);
+    return allowed.indexOf(n) !== -1 ? n : def;
+  }
+
+  // --- Music staff paper: {{staff 8}}, 6-12 five-line staves spread over
+  // the page, with a bar line at each end.
+  var STAFF_COUNTS = [6, 8, 10, 12];
+
+  function renderStaff(arg) {
+    var n = countArg(arg, STAFF_COUNTS, 8);
+    var gap = n >= 12 ? 1.3 : 1.5;
+    var h = +(gap * 4 + 0.2).toFixed(2);
+    var lines = "";
+    for (var i = 0; i < 5; i++) lines += hLine(+(0.1 + i * gap).toFixed(2));
+    lines += '<line x1="0.1mm" x2="0.1mm" y1="0" y2="100%"/><line x1="99.8%" x2="99.8%" y1="0" y2="100%"/>';
+    var svg = '<svg class="staff-svg" xmlns="http://www.w3.org/2000/svg" width="100%" height="' + h + 'mm">' +
+      '<g stroke="#555" stroke-width="0.2mm">' + lines + "</g></svg>";
+    return presetBlock("staff", new Array(n + 1).join('<div class="staff-row">' + svg + "</div>"));
+  }
+
+  // --- Cornell notes: topic and date, a narrow cue column beside the
+  // notes, and a summary at the bottom. {{cornell Photosynthesis}} names
+  // the topic.
+  var CORNELL_TEXT = {
+    en: { topic: "Topic", date: "Date", cues: "Cues", notes: "Notes", summary: "Summary" },
+    ru: { topic: "Тема", date: "Дата", cues: "Вопросы", notes: "Заметки", summary: "Итог" },
+    eo: { topic: "Temo", date: "Dato", cues: "Demandoj", notes: "Notoj", summary: "Resumo" },
+  };
+
+  function renderCornell(arg) {
+    var w = words(CORNELL_TEXT);
+    var topic = (arg || "").trim();
+    var lines = function (n) {
+      return '<div class="jr-lines">' + new Array(n + 1).join('<div class="jr-line"></div>') + "</div>";
+    };
+    var col = function (label, cls, n) {
+      return '<div class="cn-col ' + cls + '"><div class="cn-label">' + escapeHtml(label) + "</div>" + lines(n) + "</div>";
+    };
+    return presetBlock("cornell",
+      '<div class="jr-date cn-head">' +
+        (topic ? '<b class="cn-topic">' + inlineMd(escapeHtml(topic)) + "</b>" : "<b>" + escapeHtml(w.topic) + '</b><span class="jr-blank"></span>') +
+        escapeHtml(w.date) + '<span class="jr-blank cn-date"></span></div>' +
+      '<div class="cn-main">' + col(w.cues, "cn-cues", 14) + col(w.notes, "cn-notes", 14) + "</div>" +
+      '<div class="cn-summary">' + col(w.summary, "", 4) + "</div>");
+  }
+
+  // --- Storyboard: {{storyboard 3}}, numbered frames with two lines under
+  // each for what happens; 2-3 in a column, 4 or 6 in two columns.
+  var STORYBOARD_COUNTS = [2, 3, 4, 6];
+
+  function renderStoryboard(arg) {
+    var n = countArg(arg, STORYBOARD_COUNTS, 3);
+    var cols = n >= 4 ? 2 : 1;
+    var panels = "";
+    for (var i = 1; i <= n; i++) {
+      panels += '<div class="sb-panel"><div class="sb-frame"><span class="sb-num">' + i + "</span></div>" +
+        '<div class="sb-line"></div><div class="sb-line"></div></div>';
+    }
+    return presetBlock("storyboard sb-cols-" + cols,
+      '<div class="sb-grid" style="grid-template-rows:repeat(' + n / cols + ',1fr)">' + panels + "</div>");
+  }
+
   // --- Journal: a gratitude page for one day.
   var JOURNAL_TEXT = {
     en: { gratitude: "Gratitude journal", date: "Date", thanks: "I'm grateful for:", best: "Best moment of the day:", mood: "Mood:" },
@@ -2194,6 +2258,9 @@
     eisenhower: renderEisenhower,
     decision: renderDecision,
     gratitude: renderGratitude,
+    staff: renderStaff,
+    cornell: renderCornell,
+    storyboard: renderStoryboard,
     maze: renderMaze,
     expenses: renderExpenses,
   };
@@ -2270,6 +2337,16 @@
     },
     journal: function () {
       return "{{gratitude}}";
+    },
+    staff: function () {
+      return "{{staff " + document.getElementById("staff-count").value + "}}";
+    },
+    cornell: function () {
+      var topic = panelText("cornell-topic");
+      return "{{cornell" + (topic ? " " + topic : "") + "}}";
+    },
+    storyboard: function () {
+      return "{{storyboard " + document.getElementById("storyboard-count").value + "}}";
     },
     maze: function () {
       // A new seed each time, like the sudoku.
@@ -2384,7 +2461,7 @@
     document.getElementById("sudoku-options").hidden = key !== "sudoku";
     document.getElementById("yatzy-options").hidden = key !== "yatzy";
     document.getElementById("expenses-people").disabled = panelList("expenses-names").length >= 2;
-    ["paper", "maze", "expenses", "code", "ice", "crossword", "filword", "opening", "chess", "decision", "wheel"].forEach(function (k) {
+    ["paper", "maze", "expenses", "code", "ice", "crossword", "filword", "opening", "chess", "decision", "wheel", "staff", "cornell", "storyboard"].forEach(function (k) {
       document.getElementById(k + "-options").hidden = key !== k;
     });
     document.getElementById("chess-fen").hidden = document.getElementById("chess-kind").value !== "fen";
@@ -2478,6 +2555,10 @@
     return '<img class="md-img" src="' + escapeHtml(src).replace(/"/g, "&quot;") + '" alt="' + alt + '">';
   }
 
+  // A checklist line: "[ ] task", "[x] done", also "- [ ] task" and an
+  // empty "[ ]" (a box to fill in by hand).
+  var CHECK_LINE_RE = /^(?:[-*]\s+)?\[([ xX]?)\](?:\s+(.*))?$/;
+
   // Paragraphs, lists, tables, images and presets (no dividers).
   function renderBlocks(text) {
     var lines = text.split(/\r\n|\r|\n/);
@@ -2507,7 +2588,14 @@
     }
 
     function flushList() {
-      if (listBuffer.length) {
+      if (listBuffer.length && listType === "check") {
+        htmlParts.push('<ul class="md-check">' + listBuffer.map(function (item) {
+          return '<li><span class="md-box' + (item.done ? " done" : "") + '"></span>' +
+            inlineMd(escapeHtml(item.text)) + "</li>";
+        }).join("") + "</ul>");
+        listBuffer = [];
+        listType = null;
+      } else if (listBuffer.length) {
         var items = listBuffer
           .map(function (item) {
             return "<li>" + inlineMd(escapeHtml(item)) + "</li>";
@@ -2529,6 +2617,8 @@
         return;
       }
       flushTable();
+      // "{{size large}}" sets the page's text size (renderCell); it prints nothing.
+      if (directive && directive[1].toLowerCase() === "size") return;
       if (directive && DIRECTIVES[directive[1].toLowerCase()]) {
         flushList();
         flushPara();
@@ -2543,9 +2633,17 @@
         htmlParts.push(image);
         return;
       }
+      var checkMatch = CHECK_LINE_RE.exec(line);
       var ulMatch = /^[-*]\s+(.*)$/.exec(line);
       var olMatch = /^\d+\.\s+(.*)$/.exec(line);
-      if (ulMatch) {
+      if (checkMatch) {
+        flushPara();
+        if (listType !== "check") {
+          flushList();
+          listType = "check";
+        }
+        listBuffer.push({ done: /x/i.test(checkMatch[1]), text: checkMatch[2] || "" });
+      } else if (ulMatch) {
         flushPara();
         if (listType !== "ul") {
           flushList();
@@ -2608,6 +2706,42 @@
     var text = cellEl(side, name).value;
     printEl(side, name).innerHTML = renderMarkdownLite(text);
     printEl(side, name).classList.toggle("preset-page", !!presetPage(text));
+    syncTextSize(side, name);
+  }
+
+  // --- Text size: a "{{size small|large|huge}}" line anywhere on the page
+  // (normal size has no line). It sets a class on the page, so the text
+  // being typed has the same size as the printed one; presets keep theirs.
+  var TEXT_SIZES = ["small", "large", "huge"];
+  var SIZE_LINE_RE = /^\s*\{\{\s*size(?:\s+([a-z]*))?\s*\}\}\s*$/i;
+
+  function textSizeOf(text) {
+    var size = "";
+    (text || "").split(/\r?\n/).forEach(function (l) {
+      var m = SIZE_LINE_RE.exec(l);
+      if (m && TEXT_SIZES.indexOf((m[1] || "").toLowerCase()) !== -1) size = m[1].toLowerCase();
+    });
+    return size;
+  }
+
+  function syncTextSize(side, name) {
+    var size = textSizeOf(cellEl(side, name).value);
+    var inner = cellEl(side, name).closest(".cell-inner");
+    TEXT_SIZES.forEach(function (s) {
+      inner.classList.toggle("text-" + s, s === size);
+    });
+  }
+
+  // The Format panel's size menu: replaces the page's size line (or
+  // removes it for "Normal"), putting the new one at the top.
+  function setTextSize(size) {
+    var slot = selectedSlot();
+    var ta = cellEl(slot.side, slot.name);
+    var rest = ta.value.split("\n").filter(function (l) {
+      return !SIZE_LINE_RE.test(l);
+    }).join("\n");
+    ta.value = (size ? "{{size " + size + "}}" + (rest ? "\n" : "") : "") + rest;
+    renderCell(slot.side, slot.name);
   }
 
   function renderAllCells() {
@@ -2714,6 +2848,7 @@
     document.getElementById("btn-edit-text").hidden = !isPreset;
     // Formatting only means something on a page of your own text.
     document.getElementById("format-card").hidden = isPreset;
+    document.getElementById("text-size").value = textSizeOf(cellEl(slot.side, slot.name).value);
   }
 
   // Which preset (if any) the page's text is: the preset menu shows it, so
@@ -2780,6 +2915,9 @@
     var dm = pp && pp.m;
     if (key === "decision") document.getElementById("decision-topic").value = dm[2] || "";
     if (key === "wheel") document.getElementById("wheel-areas").value = dm[2] || "";
+    if (key === "cornell") document.getElementById("cornell-topic").value = dm[2] || "";
+    if (key === "staff") document.getElementById("staff-count").value = String(countArg(dm[2], STAFF_COUNTS, 8));
+    if (key === "storyboard") document.getElementById("storyboard-count").value = String(countArg(dm[2], STORYBOARD_COUNTS, 3));
     if (key === "expenses") {
       var eo = parseExpensesArgs(dm[2]);
       document.getElementById("expenses-names").value = eo.names.join(", ");
@@ -2881,7 +3019,8 @@
     ta.setSelectionRange(selStart, selEnd);
   }
 
-  var LIST_PREFIX_RE = { ul: /^[-*]\s+/, ol: /^\d+\.\s+/ };
+  var LIST_PREFIX_RE = { ul: /^[-*]\s+(?!\[[ xX]?\](\s|$))/, ol: /^\d+\.\s+/, check: /^(?:[-*]\s+)?\[[ xX]?\](\s+|$)/ };
+  var LIST_MARKER = { ul: "- ", check: "[ ] " };
 
   // Turns every line touched by the selection into a list item, or, if they
   // already all are items of that kind, back into plain lines. Switching
@@ -2905,13 +3044,39 @@
     }) && lines.some(isItem);
     var n = 0;
     var out = lines.map(function (l) {
-      var bare = l.replace(LIST_PREFIX_RE.ul, "").replace(LIST_PREFIX_RE.ol, "");
+      var bare = l.replace(LIST_PREFIX_RE.check, "").replace(LIST_PREFIX_RE.ul, "").replace(LIST_PREFIX_RE.ol, "");
       if (allItems) return bare;
       if (l.trim() === "" && lines.length > 1) return l;
       n++;
-      return (kind === "ul" ? "- " : n + ". ") + bare;
+      return (LIST_MARKER[kind] || n + ". ") + bare;
     }).join("\n");
     replaceRange(ta, start, end, out, start, start + out.length);
+  }
+
+  // Enter at the end of a list line starts the next item: "- " again, the
+  // next number, or an empty box "[ ] ". Enter on an item with nothing
+  // after its marker ends the list instead (the marker is removed).
+  function continueList(e) {
+    var ta = e.target;
+    if (e.key !== "Enter" || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+    if (ta.selectionStart !== ta.selectionEnd) return;
+    var pos = ta.selectionStart;
+    var value = ta.value;
+    var lineStart = value.lastIndexOf("\n", pos - 1) + 1;
+    var lineEnd = value.indexOf("\n", pos);
+    if (lineEnd === -1) lineEnd = value.length;
+    // Only at the end of the line (trailing spaces don't count).
+    if (value.slice(pos, lineEnd).trim()) return;
+    var m = /^(\s*)(?:(\d+)\.\s+|([-*])\s+)?(\[[ xX]?\](?:\s+|$))?(.*)$/.exec(value.slice(lineStart, pos));
+    if (!m || !(m[2] || m[3] || m[4])) return;
+    e.preventDefault();
+    if (!m[5].trim()) {
+      replaceRange(ta, lineStart, lineEnd, "", lineStart, lineStart);
+      return;
+    }
+    var marker = m[1] + (m[2] ? parseInt(m[2], 10) + 1 + ". " : m[3] ? m[3] + " " : "") + (m[4] ? "[ ] " : "");
+    var caret = pos + 1 + marker.length;
+    replaceRange(ta, pos, lineEnd, "\n" + marker, caret, caret);
   }
 
   // Inserts `block` (one or more lines) on lines of its own at `pos`, and
@@ -3153,6 +3318,11 @@
       return cellEl(s.side, s.name);
     });
     textareas.forEach(function (ta) {
+      ta.addEventListener("keydown", continueList);
+      ta.addEventListener("input", function () {
+        var slot = slotOfCell(ta);
+        syncTextSize(slot.side, slot.name);
+      });
       ta.addEventListener("paste", function (e) {
         var files = imageFiles(e.clipboardData && e.clipboardData.files);
         if (!files.length) return;
@@ -3185,6 +3355,40 @@
         var pos = editing ? ta.selectionStart : ta.value.length;
         insertImages(ta, pos, files);
       });
+    });
+
+    document.getElementById("text-size").addEventListener("change", function (e) {
+      setTextSize(e.target.value);
+    });
+
+    // Del clears the selected page (a preset or your text) when no page is
+    // open for typing and focus isn't in a field. Ctrl+Z right after brings
+    // it back.
+    var lastCleared = null;
+    document.addEventListener("keydown", function (e) {
+      var tag = e.target.tagName;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || e.target.isContentEditable) return;
+      if (currentEditingSlot || document.getElementById("tab-editor").hidden) return;
+      var slot = selectedSlot();
+      var el = cellEl(slot.side, slot.name);
+      if (e.key === "Delete" && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        if (!el.value.trim()) return;
+        e.preventDefault();
+        var before = el.value;
+        document.getElementById("preset-select").value = "";
+        applyPresetToCell();
+        if (!el.value) lastCleared = { side: slot.side, name: slot.name, text: before };
+        syncPresetSelect();
+      } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.code === "KeyZ" && lastCleared) {
+        var c = lastCleared;
+        if (cellEl(c.side, c.name).value) return;
+        e.preventDefault();
+        cellEl(c.side, c.name).value = c.text;
+        lastCleared = null;
+        renderCell(c.side, c.name);
+        selectPage(c.side, c.name);
+        syncPresetSelect();
+      }
     });
 
     var zoom = document.getElementById("zoom-select");
@@ -3431,7 +3635,7 @@
     document.getElementById("btn-edit-text").addEventListener("click", function () {
       focusCellForEditing(selected.side, selected.name);
     });
-    ["decision-topic", "wheel-areas", "expenses-names"].forEach(function (id) {
+    ["decision-topic", "wheel-areas", "expenses-names", "cornell-topic"].forEach(function (id) {
       document.getElementById(id).addEventListener("input", function () {
         syncPresetOptions();
         applyPresetToCell();
@@ -3442,7 +3646,7 @@
     document.getElementById("btn-new-mandala").addEventListener("click", applyPresetToCell);
     document.getElementById("btn-new-sudoku").addEventListener("click", applyPresetToCell);
     document.getElementById("btn-new-maze").addEventListener("click", applyPresetToCell);
-    ["sudoku-level", "sudoku-count", "yatzy-players", "paper-step", "maze-size", "expenses-people", "code-kind", "ice-blood", "ice-date"].forEach(function (id) {
+    ["sudoku-level", "sudoku-count", "yatzy-players", "paper-step", "maze-size", "expenses-people", "code-kind", "ice-blood", "ice-date", "staff-count", "storyboard-count"].forEach(function (id) {
       document.getElementById(id).addEventListener("change", applyPresetToCell);
     });
     ["ice-relation", "ice-allergy", "ice-conditions", "ice-organs"].forEach(function (id) {

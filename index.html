@@ -8,8 +8,8 @@
 <!-- ?v=... makes browsers fetch these files again after an update instead
      of mixing a new page with old cached scripts. Bump it whenever
      layout.css or anything in web/ changes. -->
-<link rel="stylesheet" href="layout.css?v=2026-11-30-8">
-<link rel="stylesheet" href="web/editor.css?v=2026-11-30-8">
+<link rel="stylesheet" href="layout.css?v=2026-12-01-2">
+<link rel="stylesheet" href="web/editor.css?v=2026-12-01-2">
 <!-- Visit statistics (GoatCounter: no cookies, no personal data). It
      doesn't count opens from a local file or localhost. -->
 <script data-goatcounter="https://alexey2020.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -68,6 +68,11 @@
               <option value="ice">In case of emergency</option>
               <option value="expenses">Shared expenses</option>
             </optgroup>
+            <optgroup label="Study and creativity">
+              <option value="cornell">Cornell notes</option>
+              <option value="staff">Music staff</option>
+              <option value="storyboard">Storyboard</option>
+            </optgroup>
             <optgroup label="Puzzles and coloring">
               <option value="crossword">Crossword (in Russian)</option>
               <option value="filword">Word search (in Russian)</option>
@@ -85,6 +90,25 @@
         </div>
         <div class="options" id="decision-options" hidden>
           <input id="decision-topic" type="text" placeholder="What are you deciding? (optional)" aria-label="Decision">
+        </div>
+        <div class="options" id="cornell-options" hidden>
+          <input id="cornell-topic" type="text" placeholder="Topic (optional)" aria-label="Topic">
+        </div>
+        <div class="options" id="staff-options" hidden>
+          <select id="staff-count" aria-label="Staves">
+            <option value="6">6 staves</option>
+            <option value="8" selected>8 staves</option>
+            <option value="10">10 staves</option>
+            <option value="12">12 staves</option>
+          </select>
+        </div>
+        <div class="options" id="storyboard-options" hidden>
+          <select id="storyboard-count" aria-label="Frames">
+            <option value="2">2 frames</option>
+            <option value="3" selected>3 frames</option>
+            <option value="4">4 frames</option>
+            <option value="6">6 frames</option>
+          </select>
         </div>
         <div class="options" id="wheel-options" hidden>
           <input id="wheel-areas" type="text" placeholder="Areas, comma-separated, at least 3" aria-label="Areas">
@@ -289,6 +313,9 @@
           <button class="fmt" type="button" data-keep-edit data-list="ol" title="Numbered list (1. item)">
             <svg viewBox="0 0 16 16" aria-hidden="true"><text x="0.5" y="5.6">1</text><text x="0.5" y="13.6">2</text><path d="M6.5 4h7M6.5 12h7"/></svg>
           </button>
+          <button class="fmt" type="button" data-keep-edit data-list="check" title="Checklist ([ ] item)">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.2" width="3.6" height="3.6" rx="0.4" fill="none"/><rect x="1.5" y="10.2" width="3.6" height="3.6" rx="0.4" fill="none"/><path d="M7.5 4h6M7.5 12h6"/></svg>
+          </button>
           <button class="fmt" type="button" data-keep-edit data-insert="divider" title="Divider (---): splits the page into equal parts">
             <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="1.5" width="12" height="13" rx="1"/><path d="M2 8h12" stroke-dasharray="2 1.5"/></svg>
           </button>
@@ -308,6 +335,15 @@
           <button class="swatch ink-purple" type="button" data-keep-edit data-color="purple" title="Purple"></button>
           <button class="swatch ink-pink" type="button" data-keep-edit data-color="pink" title="Pink"></button>
           <button class="swatch ink-gray" type="button" data-keep-edit data-color="gray" title="Gray"></button>
+        </div>
+        <div class="row">
+          <label for="text-size">Text size</label>
+          <select id="text-size">
+            <option value="small">Small</option>
+            <option value="">Normal</option>
+            <option value="large">Large</option>
+            <option value="huge">Huge</option>
+          </select>
         </div>
         <p class="panel-hint">Click a page with your own text to type on it. The buttons work on the page you're editing, or the last one you clicked.</p>
       </section>
@@ -466,12 +502,15 @@
         <tr><td><code>*курсив*</code> или <code>_курсив_</code></td><td><i>курсив</i></td></tr>
         <tr><td><code>- пункт</code></td><td>маркированный список</td></tr>
         <tr><td><code>1. пункт</code></td><td>нумерованный список</td></tr>
+        <tr><td><code>[ ] пункт</code>, <code>[x] пункт</code></td><td>чеклист: пустой или отмеченный квадратик</td></tr>
         <tr><td><code>---</code> отдельной строкой</td><td>делит страницу на равные по высоте части</td></tr>
         <tr><td><code>{red}текст{/red}</code></td><td><span class="ink-red">цветной текст</span></td></tr>
         <tr><td><code>| a | b |</code></td><td>таблица (см. ниже)</td></tr>
         <tr><td><code>![подпись][img-1]</code></td><td>картинка (см. ниже)</td></tr>
       </table>
       <p>Цвета: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. Цвет действует в пределах одной строки и сочетается с жирным: <code>**{blue}Заголовок{/blue}**</code>. Кнопки панели <b>Оформление</b> делают всё то же самое: <b>B</b> и <i>I</i> оборачивают выделенный текст, кнопки списков превращают выделенные строки в маркированный или нумерованный список (повторное нажатие убирает его), кнопка разделителя вставляет строку <code>---</code>, кнопки таблицы и картинки вставляют таблицу и картинку, цветные кружки красят выделенное. Кнопки работают со страницей, которую вы сейчас редактируете, а если ни одна не открыта — с последней, по которой вы щёлкнули.</p>
+      <p><b>Enter</b> в конце пункта списка или чеклиста начинает следующий пункт (у нумерованного — со следующим номером); Enter на пустом пункте заканчивает список. <b>Размер текста</b> в панели «Оформление» меняет размер всего текста страницы (в тексте страницы это строка <code>{{size large}}</code>; бывают <code>small</code>, <code>large</code>, <code>huge</code>). Шаблоны свой размер не меняют.</p>
+      <p>Клавиша <b>Del</b> очищает выбранную страницу — и шаблон, и текст, если страница не открыта для набора. <b>Ctrl+Z</b> сразу после этого возвращает её.</p>
 
       <h2>Таблицы</h2>
       <p>Каждая строка таблицы начинается с <code>|</code>, ячейки разделяются <code>|</code>. Если вторая строка состоит из чёрточек (<code>|---|---|</code>), первая становится шапкой. Двоеточия в строке чёрточек выравнивают колонку: <code>:---</code> влево, <code>:---:</code> по центру, <code>---:</code> вправо. В ячейках работают жирный, курсив и цвета. Кнопка таблицы в панели вставляет заготовку.</p>
@@ -508,6 +547,10 @@
         <tr><td>QR-код / штрих-код</td><td><code>{{barcode 4600000000000 | Магазин}}</code> — штрих-код карты лояльности с подписью: EAN-13, EAN-8 и UPC-A, если цифры сходятся с контрольной, иначе Code 128. <code>{{qr https://foldlet.app | Подпись}}</code> — QR-код для любого текста или ссылки. Печатайте в масштабе 100%, чтобы код читался сканером</td></tr>
         <tr><td>На экстренный случай</td><td><code>{{ice}}</code> — карточка ICE: владелец, кому сообщить и телефон, группа крови, аллергия, противопоказания, согласие или запрет на донорство органов, дата и подпись. Всё, кроме подписи, можно заполнить в панели: тогда это печатается на карточке, а пустое остаётся линией или квадратиками для ручки. Группа крови печатается сразу в двух обозначениях: «B (III) Rh+»</td></tr>
         <tr><td>Общие траты</td><td><code>{{expenses 3}}</code> или <code>{{expenses Аня, Боря, Вика}}</code> — 2–4 человека. В каждой строке: что, сумма, кто платил и галочки у тех, кто делит трату. Внизу итог по каждому: заплатил − доля</td></tr>
+        <tr class="help-group"><th colspan="2">Учёба и творчество</th></tr>
+        <tr><td>Конспект Корнелла</td><td><code>{{cornell}}</code> — тема и дата, слева узкий столбец для вопросов и ключевых слов, справа заметки, внизу итог в двух-трёх фразах. Тему можно вписать сразу: <code>{{cornell Фотосинтез}}</code></td></tr>
+        <tr><td>Нотный стан</td><td><code>{{staff 8}}</code> — нотная бумага: 6, 8, 10 или 12 станов по пять линеек на странице</td></tr>
+        <tr><td>Раскадровка</td><td><code>{{storyboard 3}}</code> — пронумерованные кадры, под каждым две строки для описания: 2 или 3 в столбик, 4 или 6 в два столбца</td></tr>
         <tr class="help-group"><th colspan="2">Головоломки и раскраски</th></tr>
         <tr><td>Кроссворд</td><td>50 готовых кроссвордов на русском и шуточный № 51 «По мотивам поэзии Пушкина»: <code>{{crossword 7}}</code> — сетка, <code>{{crossword 7 clues}}</code> — вопросы, <code>{{crossword 7 answers}}</code> — ответы (печатаются вверх ногами, чтобы не подсмотреть случайно). Вопросы удобно поставить на соседнюю страницу разворота: 2 и 3, 4 и 5, 6 и 7. Ответы — на отдельную страницу, например последнюю</td></tr>
         <tr><td>Филворд</td><td>50 готовых филвордов на русском: <code>{{filword 7}}</code> — сетка букв и список слов, которые нужно найти (по горизонтали, вертикали и диагонали); <code>{{filword 7 answers}}</code> — ответы, тоже вверх ногами</td></tr>
@@ -589,12 +632,15 @@
         <tr><td><code>*italic*</code> or <code>_italic_</code></td><td><i>italic</i></td></tr>
         <tr><td><code>- item</code></td><td>a bullet list</td></tr>
         <tr><td><code>1. item</code></td><td>a numbered list</td></tr>
+        <tr><td><code>[ ] item</code>, <code>[x] item</code></td><td>a checklist: an empty or a ticked box</td></tr>
         <tr><td><code>---</code> on its own line</td><td>splits the page into equal-height parts</td></tr>
         <tr><td><code>{red}text{/red}</code></td><td><span class="ink-red">colored text</span></td></tr>
         <tr><td><code>| a | b |</code></td><td>a table (see below)</td></tr>
         <tr><td><code>![caption][img-1]</code></td><td>a picture (see below)</td></tr>
       </table>
       <p>Colors: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. A color works within one line and combines with bold: <code>**{blue}Title{/blue}**</code>. The <b>Format</b> panel's buttons do all of this for you: <b>B</b> and <i>I</i> wrap the selected text, the list buttons turn the selected lines into a bullet or numbered list (press again to undo it), the divider button inserts a <code>---</code> line, the table and picture buttons insert a table or a picture, and the color dots color the selection. They work on the page you're editing, or, if none is open, on the last page you clicked.</p>
+      <p><b>Enter</b> at the end of a list or checklist item starts the next item (a numbered list counts on); Enter on an empty item ends the list. <b>Text size</b> in the Format panel sets the size of all the text on the page (in the page text it is a <code>{{size large}}</code> line; the sizes are <code>small</code>, <code>large</code>, <code>huge</code>). Presets keep their own size.</p>
+      <p><b>Del</b> clears the selected page, a preset or text, when no page is open for typing. <b>Ctrl+Z</b> right after brings it back.</p>
 
       <h2>Tables</h2>
       <p>Every table line starts with <code>|</code>, with <code>|</code> between cells. If the second line is dashes (<code>|---|---|</code>), the first line becomes the header. Colons in the dash line align a column: <code>:---</code> left, <code>:---:</code> center, <code>---:</code> right. Bold, italic and colors work inside cells. The table button in the panel inserts a starter table.</p>
@@ -631,6 +677,10 @@
         <tr><td>QR code / barcode</td><td><code>{{barcode 4006381333931 | Shop}}</code>: a loyalty card barcode with a caption: EAN-13, EAN-8 or UPC-A when the digits have a valid check digit, otherwise Code 128. <code>{{qr https://foldlet.app | Caption}}</code>: a QR code for any text or link. Print at 100% scale so scanners can read it</td></tr>
         <tr><td>In case of emergency</td><td><code>{{ice}}</code>: an ICE card: owner, emergency contact and phone, blood type, allergies, contraindications, consent to or refusal of organ donation, date and signature. Everything but the signature can be filled in in the panel and is then printed; what you leave empty stays a line or tick boxes for a pen. The blood type prints in both notations: "B (III) Rh+"</td></tr>
         <tr><td>Shared expenses</td><td><code>{{expenses 3}}</code> or <code>{{expenses Anna, Boris, Vika}}</code>: 2–4 people. Each row: what, amount, who paid, and ticks for who shares it. Below, a balance per person: paid − share</td></tr>
+        <tr class="help-group"><th colspan="2">Study and creativity</th></tr>
+        <tr><td>Cornell notes</td><td><code>{{cornell}}</code>: topic and date, a narrow column on the left for questions and key words, notes on the right, and a two-three sentence summary at the bottom. Name the topic right away: <code>{{cornell Photosynthesis}}</code></td></tr>
+        <tr><td>Music staff</td><td><code>{{staff 8}}</code>: music paper with 6, 8, 10 or 12 five-line staves on the page</td></tr>
+        <tr><td>Storyboard</td><td><code>{{storyboard 3}}</code>: numbered frames with two lines under each to describe the shot: 2 or 3 in a column, 4 or 6 in two columns</td></tr>
         <tr class="help-group"><th colspan="2">Puzzles and coloring</th></tr>
         <tr><td>Crossword</td><td>50 ready-made crosswords in Russian, plus a joke one, No. 51, "after Pushkin": <code>{{crossword 7}}</code> the grid, <code>{{crossword 7 clues}}</code> the clues, <code>{{crossword 7 answers}}</code> the answers (printed upside down, so nobody reads them by accident). Put the clues on the facing page of a spread: 2 and 3, 4 and 5, 6 and 7; the answers on a page of their own, such as the last one</td></tr>
         <tr><td>Word search</td><td>50 ready-made word searches, in Russian: <code>{{filword 7}}</code> a grid of letters and the words to find (across, down and diagonally); <code>{{filword 7 answers}}</code> the answers, also upside down</td></tr>
@@ -712,12 +762,15 @@
         <tr><td><code>*kursiva*</code> aŭ <code>_kursiva_</code></td><td><i>kursiva</i></td></tr>
         <tr><td><code>- ero</code></td><td>bula listo</td></tr>
         <tr><td><code>1. ero</code></td><td>numerita listo</td></tr>
+        <tr><td><code>[ ] ero</code>, <code>[x] ero</code></td><td>kontrollisto: malplena aŭ markita kvadrato</td></tr>
         <tr><td><code>---</code> sur aparta linio</td><td>dividas la paĝon en egale altajn partojn</td></tr>
         <tr><td><code>{red}teksto{/red}</code></td><td><span class="ink-red">kolora teksto</span></td></tr>
         <tr><td><code>| a | b |</code></td><td>tabelo (vidu sube)</td></tr>
         <tr><td><code>![subskribo][img-1]</code></td><td>bildo (vidu sube)</td></tr>
       </table>
       <p>Koloroj: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. Koloro validas ene de unu linio kaj kombiniĝas kun grasa: <code>**{blue}Titolo{/blue}**</code>. La butonoj de la panelo <b>Formato</b> faras ĉion ĉi por vi: <b>B</b> kaj <i>I</i> ĉirkaŭas la elektitan tekston, la listaj butonoj faras el la elektitaj linioj bulan aŭ numeritan liston (premu denove por malfari ĝin), la dividila butono enmetas linion <code>---</code>, la tabela kaj la bilda butonoj enmetas tabelon aŭ bildon, kaj la koloraj punktoj kolorigas la elektitaĵon. Ili agas sur la redaktata paĝo aŭ, se neniu estas malfermita, sur la laste alklakita.</p>
+      <p><b>Enter</b> ĉe la fino de lista aŭ kontrollista ero komencas la sekvan eron (numerita listo kalkulas plu); Enter sur malplena ero finas la liston. <b>Tekstogrando</b> en la panelo Formato ŝanĝas la grandon de la tuta teksto de la paĝo (en la teksto de la paĝo ĝi estas linio <code>{{size large}}</code>; la grandoj estas <code>small</code>, <code>large</code>, <code>huge</code>). Ŝablonoj konservas sian grandon.</p>
+      <p><b>Del</b> malplenigas la elektitan paĝon, ŝablonon aŭ tekston, kiam neniu paĝo estas malfermita por tajpado. <b>Ctrl+Z</b> tuj poste redonas ĝin.</p>
 
       <h2>Tabeloj</h2>
       <p>Ĉiu linio de tabelo komenciĝas per <code>|</code>, kun <code>|</code> inter la ĉeloj. Se la dua linio konsistas el streketoj (<code>|---|---|</code>), la unua linio fariĝas kaplinio. Dupunktoj en la streketa linio ĝisrandigas kolumnon: <code>:---</code> maldekstren, <code>:---:</code> centren, <code>---:</code> dekstren. Grasa, kursiva kaj koloroj funkcias en la ĉeloj. La tabela butono en la panelo enmetas komencan tabelon.</p>
@@ -754,6 +807,10 @@
         <tr><td>QR-kodo / strikodo</td><td><code>{{barcode 4006381333931 | Butiko}}</code>: strikodo de lojaleca karto kun subskribo: EAN-13, EAN-8 aŭ UPC-A, se la ciferoj havas ĝustan kontrolciferon, alie Code 128. <code>{{qr https://foldlet.app | Subskribo}}</code>: QR-kodo por ajna teksto aŭ ligilo. Presu je 100 %, por ke skaniloj povu legi ĝin</td></tr>
         <tr><td>Okaze de krizo</td><td><code>{{ice}}</code>: ICE-karto: posedanto, kontaktpersono kaj telefono, sangogrupo, alergioj, kontraŭindikoj, konsento aŭ rifuzo pri organdonaco, dato kaj subskribo. Ĉion krom la subskribo eblas plenigi en la panelo, kaj tiam ĝi presiĝas; kion vi lasas malplena, restas linio aŭ markeskvadratoj por plumo. La sangogrupo presiĝas en ambaŭ notacioj: «B (III) Rh+»</td></tr>
         <tr><td>Komunaj elspezoj</td><td><code>{{expenses 3}}</code> aŭ <code>{{expenses Anna, Boris, Vika}}</code>: 2–4 homoj. En ĉiu linio: kio, sumo, kiu pagis kaj markoj por tiuj, kiuj dividas ĝin. Sube, saldo por ĉiu: pagis − parto</td></tr>
+        <tr class="help-group"><th colspan="2">Studo kaj kreado</th></tr>
+        <tr><td>Notoj de Cornell</td><td><code>{{cornell}}</code>: temo kaj dato, maldekstre mallarĝa kolumno por demandoj kaj ŝlosilvortoj, dekstre notoj, malsupre resumo en du-tri frazoj. Vi povas tuj skribi la temon: <code>{{cornell Fotosintezo}}</code></td></tr>
+        <tr><td>Muzika liniaro</td><td><code>{{staff 8}}</code>: muzika papero kun 6, 8, 10 aŭ 12 kvinliniaj liniaroj sur la paĝo</td></tr>
+        <tr><td>Rakonttabulo</td><td><code>{{storyboard 3}}</code>: numeritaj kadroj kun du linioj sub ĉiu por priskribi la scenon: 2 aŭ 3 en kolumno, 4 aŭ 6 en du kolumnoj</td></tr>
         <tr class="help-group"><th colspan="2">Enigmoj kaj kolorigaĵoj</th></tr>
         <tr><td>Krucvortenigmo</td><td>50 pretaj krucvortenigmoj en la rusa kaj ŝerca n-ro 51 «laŭ Puŝkin»: <code>{{crossword 7}}</code> la krado, <code>{{crossword 7 clues}}</code> la demandoj, <code>{{crossword 7 answers}}</code> la respondoj (presitaj renversite, por ke neniu legu ilin hazarde). Metu la demandojn sur la kontraŭan paĝon de duopaĝo: 2 kaj 3, 4 kaj 5, 6 kaj 7; la respondojn sur apartan paĝon, ekzemple la lastan</td></tr>
         <tr><td>Vortserĉo</td><td>50 pretaj vortserĉoj en la rusa: <code>{{filword 7}}</code> krado de literoj kaj la vortoj por trovi (horizontale, vertikale kaj diagonale); <code>{{filword 7 answers}}</code> la respondoj, ankaŭ renversitaj</td></tr>
@@ -811,6 +868,14 @@
   <section id="tab-changes" class="tab-panel help no-print" hidden>
     <article class="help-body changelog" lang="ru" data-lang="ru" hidden>
       <h1>Что нового</h1>
+      <h2>2026.12.01</h2>
+      <ul>
+        <li>Новые шаблоны в группе «Учёба и творчество»: конспект Корнелла, нотный стан и раскадровка.</li>
+        <li>Чеклисты: строка <code>[ ] дело</code> печатается с пустым квадратиком, <code>[x] дело</code> — с отмеченным. Для них есть кнопка в панели «Оформление».</li>
+        <li>Enter в конце пункта списка или чеклиста сам начинает следующий пункт.</li>
+        <li>Размер текста страницы: маленький, обычный, большой или очень большой.</li>
+        <li>Del очищает выбранную страницу, Ctrl+Z возвращает её.</li>
+      </ul>
       <h2>2026.11.30</h2>
       <ul>
         <li>Трекер «100 часов / 100 дней»: можно перенести начатый челлендж в новый буклет — уже пройденные клетки печатаются закрашенными серым («Уже пройдено» и кнопка «По сейчас» / «По сегодня»).</li>
@@ -855,6 +920,14 @@
     </article>
     <article class="help-body changelog" lang="en" data-lang="en">
       <h1>What's new</h1>
+      <h2>2026.12.01</h2>
+      <ul>
+        <li>New presets in a “Study and creativity” group: Cornell notes, music staff and storyboard.</li>
+        <li>Checklists: a <code>[ ] task</code> line prints with an empty box, <code>[x] task</code> with a ticked one. The Format panel has a button for them.</li>
+        <li>Enter at the end of a list or checklist item starts the next item for you.</li>
+        <li>Page text size: small, normal, large or huge.</li>
+        <li>Del clears the selected page; Ctrl+Z brings it back.</li>
+      </ul>
       <h2>2026.11.30</h2>
       <ul>
         <li>100 hours / 100 days tracker: carry a challenge over into a new booklet — the cells already done print shaded in grey ("Already done" and the "Up to now" / "Up to today" button).</li>
@@ -899,6 +972,14 @@
     </article>
     <article class="help-body changelog" lang="eo" data-lang="eo" hidden>
       <h1>Kio novas</h1>
+      <h2>2026.12.01</h2>
+      <ul>
+        <li>Novaj ŝablonoj en la grupo «Studo kaj kreado»: notoj de Cornell, muzika liniaro kaj rakonttabulo.</li>
+        <li>Kontrollistoj: linio <code>[ ] tasko</code> presiĝas kun malplena kvadrato, <code>[x] tasko</code> kun markita. La panelo Formato havas butonon por ili.</li>
+        <li>Enter ĉe la fino de lista aŭ kontrollista ero mem komencas la sekvan eron.</li>
+        <li>Tekstogrando de la paĝo: malgranda, normala, granda aŭ grandega.</li>
+        <li>Del malplenigas la elektitan paĝon; Ctrl+Z redonas ĝin.</li>
+      </ul>
       <h2>2026.11.30</h2>
       <ul>
         <li>Spurilo «100 horoj / 100 tagoj»: eblas transporti komencitan defion en novan libreton — la jam faritaj ĉeloj presiĝas grizaj («Jam farita» kaj la butono «Ĝis nun» / «Ĝis hodiaŭ»).</li>
@@ -944,12 +1025,12 @@
   </section>
 
   <footer class="site-footer no-print">
-    <span>Foldlet</span> <span class="site-version">2026.11.30</span> · <a href="#" data-show-tab="changes">What's new</a>
+    <span>Foldlet</span> <span class="site-version">2026.12.01</span> · <a href="#" data-show-tab="changes">What's new</a>
   </footer>
 
-<script src="web/puzzles-ru.js?v=2026-11-30-8"></script>
-<script src="web/chess.js?v=2026-11-30-8"></script>
-<script src="web/i18n.js?v=2026-11-30-8"></script>
-<script src="web/app.js?v=2026-11-30-8"></script>
+<script src="web/puzzles-ru.js?v=2026-12-01-2"></script>
+<script src="web/chess.js?v=2026-12-01-2"></script>
+<script src="web/i18n.js?v=2026-12-01-2"></script>
+<script src="web/app.js?v=2026-12-01-2"></script>
 </body>
 </html>

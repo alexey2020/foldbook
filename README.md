@@ -75,7 +75,14 @@ rendered at print time:
 
 - `**bold**`
 - `*italic*` or `_italic_`
-- `- item` / `* item` for a bullet list, `1. item` for a numbered list
+- `- item` / `* item` for a bullet list, `1. item` for a numbered list.
+  Enter at the end of an item starts the next one; Enter on an empty item
+  ends the list.
+- `[ ] task` / `[x] task` (also `- [ ] task`, or a bare `[ ]`): a checklist
+  line with an empty or ticked box to tick by hand.
+- `{{size small}}`, `{{size large}}` or `{{size huge}}` on its own line: the
+  text size for the whole page (the Format panel's Text size menu). Presets
+  keep their own size.
 - `{red}text{/red}`: colored text within one line. Colors: `red`,
   `orange`, `yellow`, `green`, `blue`, `purple`, `pink`, `gray`. Combines
   with bold/italic (`**{blue}Title{/blue}**`) and can nest.
@@ -122,6 +129,10 @@ saved by Export MD, loaded by Import MD and can be edited by hand:
 | QR code / barcode | `{{barcode 4006381333931 \| Shop}}` (EAN-13 / EAN-8 / UPC-A with a valid check digit, otherwise Code 128), `{{qr any text or link \| Caption}}` |
 | In case of emergency | `{{ice}}`, or filled in from the panel: `{{ice name=... \| contact=... \| relation=friend \| phone=... \| blood=B+ \| allergy=no \| conditions=... \| organs=yes \| date=2026-11-29}}`; empty fields stay lines or tick boxes, the signature is by hand; blood type prints as "B (III) Rh+" |
 | Shared expenses | `{{expenses 3}}` or `{{expenses Anna, Boris, Vika}}` (2-4 people; what, amount, who paid, ticks for who shares; balance per person = paid − share) |
+| **Study and creativity** | |
+| Cornell notes | `{{cornell}}` or `{{cornell Photosynthesis}}` (topic and date, a cue column beside the notes, a summary at the bottom) |
+| Music staff | `{{staff 8}}` (6, 8, 10 or 12 five-line staves) |
+| Storyboard | `{{storyboard 3}}` (numbered frames with two lines each; 2-3 in a column, 4 or 6 in two columns) |
 | **Puzzles and coloring** | |
 | Crossword (Russian) | `{{crossword 7}}` grid, `{{crossword 7 clues}}` clues for the facing page, `{{crossword 7 answers}}` (printed upside down); 50 ready-made, built by `tools/puzzles/make_puzzles.py` |
 | Word search (Russian) | `{{filword 7}}`, `{{filword 7 answers}}` (upside down); 50 ready-made |
@@ -135,7 +146,7 @@ saved by Export MD, loaded by Import MD and can be edited by hand:
 | Yatzy score sheet | `{{yatzy 4}}` (1-6 players; each row has a small scoring hint) |
 
 The block fills whatever height is left on the page, so text above it
-works (add it with **Edit as text**). The panel has fields for a decision's topic, the wheel's areas and
+works (add it with **Edit as text**). The panel has fields for a decision's or Cornell notes' topic, the wheel's areas and
 the names for shared expenses. Month and weekday names, preset titles
 and the wheel's default areas follow the site language; the default first
 day of the week follows the browser's locale.
