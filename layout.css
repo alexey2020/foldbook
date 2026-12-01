@@ -1536,3 +1536,65 @@ body {
   flex: 0 0 4mm;
   border-bottom: 0.2mm solid #a5a5a5;
 }
+
+/* Hidden poster ({{poster ...}} on pages 11, 12, 15, 16): each page shows
+   its quarter of one 148.5 x 210 mm picture, edge to edge over the whole
+   page (its number too); the top two quarters turned 180 degrees. */
+.cell-content .preset-poster {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  background: #fff;
+}
+
+.cell-content .preset-poster.poster-turned {
+  transform: rotate(180deg);
+}
+
+.cell-content .poster-art {
+  position: absolute;
+  width: 148.5mm;
+  height: 210mm;
+}
+
+.cell-content .poster-art img,
+.cell-content .poster-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cell-content .poster-note,
+.cell-content .poster-missing {
+  margin: auto;
+  padding: 3mm;
+  text-align: center;
+  font-family: system-ui, sans-serif;
+  font-size: 2.6mm;
+  color: #888;
+}
+
+.cell-content .poster-missing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cell-content .preset-poster-note {
+  display: flex;
+}
+
+/* {{turn}}: the printed page upside down (text being typed stays upright).
+   Turning the content and the number and swapping their order is the same
+   as turning the whole page. */
+.cell-inner.turned:not(.editing) {
+  flex-direction: column-reverse;
+}
+
+.cell-inner.turned:not(.editing) > .cell-print,
+.cell-inner.turned:not(.editing) > .cell-label {
+  transform: rotate(180deg);
+}

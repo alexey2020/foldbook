@@ -8,8 +8,8 @@
 <!-- ?v=... makes browsers fetch these files again after an update instead
      of mixing a new page with old cached scripts. Bump it whenever
      layout.css or anything in web/ changes. -->
-<link rel="stylesheet" href="layout.css?v=2026-12-01-7">
-<link rel="stylesheet" href="web/editor.css?v=2026-12-01-7">
+<link rel="stylesheet" href="layout.css?v=2026-12-01-11">
+<link rel="stylesheet" href="web/editor.css?v=2026-12-01-11">
 <!-- Visit statistics (GoatCounter: no cookies, no personal data). It
      doesn't count opens from a local file or localhost. -->
 <script data-goatcounter="https://alexey2020.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -79,6 +79,7 @@
               <option value="sudoku">Sudoku</option>
               <option value="maze">Maze</option>
               <option value="mandala">Mandala to color</option>
+              <option value="poster">Hidden poster</option>
             </optgroup>
             <optgroup label="Games">
               <option value="opening">Chess opening</option>
@@ -269,6 +270,18 @@
           </select>
           <input id="expenses-names" type="text" placeholder="Names, comma-separated (optional)" aria-label="Names">
         </div>
+        <div class="options" id="poster-options" hidden>
+          <select id="poster-kind" aria-label="Poster">
+            <option value="mandala">Big mandala</option>
+            <option value="maze">Big maze</option>
+            <option value="picture">Your picture</option>
+          </select>
+          <button id="btn-poster-picture" class="btn btn-block" type="button" hidden>Choose picture</button>
+          <label class="checkbox-label" id="poster-fit-label" hidden><input id="poster-fit" type="checkbox"> Show the whole picture</label>
+          <button id="btn-new-poster" class="btn btn-block" type="button">New pattern</button>
+          <input id="poster-file" type="file" accept="image/*" hidden>
+          <p class="panel-hint">One A5 picture on pages 11, 12, 15 and 16. Open the booklet at pages 4–5 and flip the near pages up to see it. On screen pages 11 and 16 look upside down: that's how they print.</p>
+        </div>
         <div class="options" id="mandala-options" hidden>
           <button id="btn-new-mandala" class="btn btn-block" type="button">New mandala</button>
         </div>
@@ -348,6 +361,7 @@
         <label class="checkbox-label"><input id="show-page-numbers" type="checkbox" checked> Show page numbers</label>
         <label class="checkbox-label"><input id="ask-replace" type="checkbox" checked> Ask before a preset replaces text</label>
         <label class="checkbox-label"><input id="show-back" type="checkbox" checked> Back side (pages 9–16)</label>
+        <label class="checkbox-label" title="Open the booklet at pages 4–5 and flip the near pages up: pages 11, 16, 12 and 15 make one A5 spread, and 11 and 16 face the other way."><input id="spread-turn" type="checkbox"> Pages 11 and 16 upside down (A5 spread)</label>
         <div class="row">
           <label for="zoom-select">Zoom</label>
           <select id="zoom-select">
@@ -487,6 +501,7 @@
         <li>На печатном листе страницы будут повёрнуты и идут не по порядку. Так и задумано: после складывания они встанут правильно.</li>
         <li><b>Номера страниц</b> прячет или показывает номера страниц; вёрстка страниц от этого не меняется.</li>
         <li>Снимите <b>Оборотная сторона (стр. 9–16)</b>, если нужна книжечка на 8 страниц: оборотная сторона пропадёт с экрана и из печати. Её текст не теряется и вернётся, если поставить галочку снова.</li>
+        <li><b>Страницы 11 и 16 вверх ногами (разворот A5)</b>: если раскрыть книжечку на страницах 4–5 и перекинуть ближние страницы наверх, страницы 11, 16, 12 и 15 складываются в прямоугольник A5, а 11 и 16 оказываются вверх ногами. Галочка печатает их перевёрнутыми, и весь разворот читается правильно. Она ставит на эти страницы строку <code>{{turn}}</code>; такую строку можно поставить и на любую другую страницу.</li>
         <li>Язык сайта выбирается в правом верхнем углу: English, Русский или Esperanto. Он меняет и слова, которые печатают шаблоны: названия месяцев, заголовки.</li>
       </ul>
 
@@ -553,6 +568,7 @@
         <tr><td>Судоку</td><td><code>{{sudoku 483920 medium 4}}</code> — номер-seed, уровень (<code>easy</code>, <code>medium</code>, <code>hard</code>) и сколько штук на странице (1, 2, 4 или 6). У каждой ровно одно решение. Кнопка <b>Новое судоку</b> даёт новые</td></tr>
         <tr><td>Лабиринт</td><td><code>{{maze 483920}}</code> — номер-seed. Кнопка <b>Новый лабиринт</b> рисует новый</td></tr>
         <tr><td>Мандала-раскраска</td><td><code>{{mandala 483920}}</code> — число задаёт рисунок, снаружи лепестки, лучи, фестоны или звезда: кнопка <b>Новая мандала</b> рисует новую, а понравившуюся можно сохранить, оставив число</td></tr>
+        <tr><td>Скрытый постер</td><td><code>{{poster mandala 483920}}</code>, <code>{{poster maze 483920}}</code> или <code>{{poster img-1}}</code> (<code>fit</code> — показать картинку целиком) — одна большая мандала, лабиринт или ваша картинка размера A5 на страницах 11, 12, 15 и 16. Шаблон сам ставит одну и ту же строку на все четыре страницы и переворачивает верхнюю половину. Постер виден, если раскрыть книжечку на страницах 4–5 и перекинуть ближние страницы наверх</td></tr>
         <tr class="help-group"><th colspan="2">Игры</th></tr>
         <tr><td>Шахматный дебют</td><td>10 дебютов, каждый на развороте: <code>{{opening 1}}</code> — диаграмма и ходы, <code>{{opening 1 ideas}}</code> — идеи белых и чёрных для соседней страницы. Нотация короткая (<code>Кf3</code>) или полная (<code>Кg1–f3</code>, добавьте <code>long</code>); буквы фигур — на языке сайта</td></tr>
         <tr><td>Шахматная доска</td><td><code>{{chess}}</code> — начальная позиция, <code>{{chess empty}}</code> — пустая доска, <code>{{chess FEN | Подпись}}</code> — любая позиция, например задача «мат в 2». FEN можно скопировать из Lichess или Chess.com</td></tr>
@@ -618,6 +634,7 @@
         <li>On the printed sheet the pages are rotated and out of order. That's expected; folding puts them in order.</li>
         <li><b>Show page numbers</b> hides or shows the page numbers; the page layout stays the same either way.</li>
         <li>Uncheck <b>Back side (pages 9–16)</b> for an 8-page booklet: the back side disappears from the screen and from printing. Its text is kept and comes back when you check the box again.</li>
+        <li><b>Pages 11 and 16 upside down (A5 spread)</b>: open the booklet at pages 4–5 and flip the near pages up, and pages 11, 16, 12 and 15 make one A5 rectangle, with 11 and 16 upside down. This box prints them turned, so the whole spread reads the right way up. It puts a <code>{{turn}}</code> line on those pages; you can put that line on any other page too.</li>
         <li>Pick the site language at the top right: English, Русский or Esperanto. It also sets the words presets print: month names, titles.</li>
       </ul>
 
@@ -684,6 +701,7 @@
         <tr><td>Sudoku</td><td><code>{{sudoku 483920 medium 4}}</code>: a seed number, the level (<code>easy</code>, <code>medium</code>, <code>hard</code>) and how many per page (1, 2, 4 or 6). Each has exactly one solution. <b>New sudoku</b> makes new ones</td></tr>
         <tr><td>Maze</td><td><code>{{maze 483920}}</code>: a seed number. <b>New maze</b> draws a new one</td></tr>
         <tr><td>Mandala to color</td><td><code>{{mandala 483920}}</code>: the number sets the pattern, with petals, rays, scallops or star points around the edge. <b>New mandala</b> draws a new one; keep the number to keep one you like</td></tr>
+        <tr><td>Hidden poster</td><td><code>{{poster mandala 483920}}</code>, <code>{{poster maze 483920}}</code> or <code>{{poster img-1}}</code> (<code>fit</code> shows the whole picture): one big A5 mandala, maze or picture of yours on pages 11, 12, 15 and 16. The preset puts the same line on all four pages and turns the top half. You see the poster when you open the booklet at pages 4–5 and flip the near pages up</td></tr>
         <tr class="help-group"><th colspan="2">Games</th></tr>
         <tr><td>Chess opening</td><td>10 openings, each on a spread: <code>{{opening 1}}</code> the diagram and moves, <code>{{opening 1 ideas}}</code> White's and Black's ideas for the facing page. Short notation (<code>Nf3</code>) or full (<code>Ng1-f3</code>, add <code>long</code>); piece letters follow the site language</td></tr>
         <tr><td>Chess board</td><td><code>{{chess}}</code> the starting position, <code>{{chess empty}}</code> an empty board, <code>{{chess FEN | Caption}}</code> any position, such as a "mate in 2" puzzle. Copy the FEN from Lichess or Chess.com</td></tr>
@@ -749,6 +767,7 @@
         <li>Sur la presita folio la paĝoj estas turnitaj kaj ne laŭorde. Tiel devas esti: la faldado metas ilin en ordon.</li>
         <li><b>Montri paĝnumerojn</b> kaŝas aŭ montras la paĝnumerojn; la aranĝo de la paĝoj restas la sama.</li>
         <li>Malmarku <b>Dorsa flanko (paĝoj 9–16)</b> por 8-paĝa libreto: la dorsa flanko malaperas de la ekrano kaj el la presado. Ĝia teksto restas kaj revenas, kiam vi remarkas la skatolon.</li>
+        <li><b>Paĝoj 11 kaj 16 inversaj (A5-duopaĝo)</b>: malfermu la libreton ĉe la paĝoj 4–5 kaj renversu la proksimajn paĝojn supren, kaj la paĝoj 11, 16, 12 kaj 15 faras unu A5-rektangulon, kun 11 kaj 16 inversaj. Ĉi tiu skatolo presas ilin turnitaj, do la tuta duopaĝo legiĝas ĝuste. Ĝi metas linion <code>{{turn}}</code> sur tiujn paĝojn; vi povas meti tiun linion ankaŭ sur alian paĝon.</li>
         <li>Elektu la lingvon de la retejo supre dekstre: English, Русский aŭ Esperanto. Ĝi ŝanĝas ankaŭ la vortojn, kiujn presas la ŝablonoj: nomojn de monatoj, titolojn.</li>
       </ul>
 
@@ -815,6 +834,7 @@
         <tr><td>Sudoko</td><td><code>{{sudoku 483920 medium 4}}</code>: semo-numero, la nivelo (<code>easy</code>, <code>medium</code>, <code>hard</code>) kaj kiom po paĝo (1, 2, 4 aŭ 6). Ĉiu havas ekzakte unu solvon. <b>Nova sudoko</b> faras novajn</td></tr>
         <tr><td>Labirinto</td><td><code>{{maze 483920}}</code>: semo-numero. <b>Nova labirinto</b> desegnas novan</td></tr>
         <tr><td>Kolorigebla mandalo</td><td><code>{{mandala 483920}}</code>: la numero difinas la desegnon, kun petaloj, radioj, festonoj aŭ stelpintoj ĉirkaŭ la rando. <b>Nova mandalo</b> desegnas novan; konservu la numeron por konservi tiun, kiu plaĉas al vi</td></tr>
+        <tr><td>Kaŝita afiŝo</td><td><code>{{poster mandala 483920}}</code>, <code>{{poster maze 483920}}</code> aŭ <code>{{poster img-1}}</code> (<code>fit</code> montras la tutan bildon): unu granda A5-mandalo, labirinto aŭ via bildo sur la paĝoj 11, 12, 15 kaj 16. La ŝablono metas la saman linion sur ĉiujn kvar paĝojn kaj turnas la supran duonon. Vi vidas la afiŝon, kiam vi malfermas la libreton ĉe la paĝoj 4–5 kaj renversas la proksimajn paĝojn supren</td></tr>
         <tr class="help-group"><th colspan="2">Ludoj</th></tr>
         <tr><td>Ŝakmalfermaĵo</td><td>10 malfermaĵoj, ĉiu sur duopaĝo: <code>{{opening 1}}</code> la diagramo kaj movoj, <code>{{opening 1 ideas}}</code> la ideoj de blanko kaj nigro por la kontraŭa paĝo. Mallonga notacio (<code>Ĉf3</code>) aŭ plena (<code>Ĉg1–f3</code>, aldonu <code>long</code>); la literoj de la pecoj sekvas la lingvon de la retejo</td></tr>
         <tr><td>Ŝaktabulo</td><td><code>{{chess}}</code> la komenca pozicio, <code>{{chess empty}}</code> malplena tabulo, <code>{{chess FEN | Subskribo}}</code> ajna pozicio, ekzemple problemo «mato en 2». Kopiu la FEN el Lichess aŭ Chess.com</td></tr>
@@ -877,6 +897,7 @@
         <li>Повторное нажатие <b>B</b> или <i>I</i> снимает стиль. Жирный и курсив теперь работают в выделенном списке: стиль ставится в каждой строке после номера. Кнопки списков больше не выделяют вставленный маркер, так что можно сразу печатать.</li>
         <li>У мандал снаружи лепестки, лучи, фестоны или звезда вместо окружности.</li>
         <li>Лабиринт теперь одного размера — большого.</li>
+        <li>Разворот A5 внутри книжечки: раскройте её на страницах 4–5 и перекиньте ближние страницы наверх. Шаблон <b>Скрытый постер</b> кладёт на страницы 11, 12, 15 и 16 одну большую мандалу, лабиринт или вашу картинку. Галочка <b>Страницы 11 и 16 вверх ногами</b> в панели «Вид» оставляет четыре отдельные страницы, но печатает 11 и 16 перевёрнутыми.</li>
       </ul>
       <h2>2026.11.30</h2>
       <ul>
@@ -933,6 +954,7 @@
         <li>Pressing <b>B</b> or <i>I</i> again takes the style off. Bold and italic now work on a selected list: each line gets the style after its number. The list buttons no longer select the marker they add, so you can type right away.</li>
         <li>Mandalas have petals, rays, scallops or star points around the edge instead of a circle.</li>
         <li>The maze comes in one size now, the large one.</li>
+        <li>An A5 spread inside the booklet: open it at pages 4–5 and flip the near pages up. The <b>Hidden poster</b> preset puts one big mandala, maze or picture of yours on pages 11, 12, 15 and 16. The View panel's <b>Pages 11 and 16 upside down</b> box keeps four separate pages but prints 11 and 16 turned.</li>
       </ul>
       <h2>2026.11.30</h2>
       <ul>
@@ -989,6 +1011,7 @@
         <li>Denova premo de <b>B</b> aŭ <i>I</i> forigas la stilon. Grasa kaj kursiva nun funkcias sur elektita listo: ĉiu linio ricevas la stilon post sia numero. La listaj butonoj ne plu elektas la aldonitan markon, do eblas tuj tajpi.</li>
         <li>Mandaloj havas petalojn, radiojn, festonojn aŭ stelpintojn ĉirkaŭ la rando anstataŭ cirklo.</li>
         <li>La labirinto nun havas unu grandecon, la grandan.</li>
+        <li>A5-duopaĝo en la libreto: malfermu ĝin ĉe la paĝoj 4–5 kaj renversu la proksimajn paĝojn supren. La ŝablono <b>Kaŝita afiŝo</b> metas unu grandan mandalon, labirinton aŭ vian bildon sur la paĝojn 11, 12, 15 kaj 16. La skatolo <b>Paĝoj 11 kaj 16 inversaj</b> en la panelo Vido tenas kvar apartajn paĝojn, sed presas 11 kaj 16 turnitaj.</li>
       </ul>
       <h2>2026.11.30</h2>
       <ul>
@@ -1038,9 +1061,9 @@
     <span>Foldlet</span> <span class="site-version">2026.12.01</span> · <a href="#" data-show-tab="changes">What's new</a>
   </footer>
 
-<script src="web/puzzles-ru.js?v=2026-12-01-7"></script>
-<script src="web/chess.js?v=2026-12-01-7"></script>
-<script src="web/i18n.js?v=2026-12-01-7"></script>
-<script src="web/app.js?v=2026-12-01-7"></script>
+<script src="web/puzzles-ru.js?v=2026-12-01-11"></script>
+<script src="web/chess.js?v=2026-12-01-11"></script>
+<script src="web/i18n.js?v=2026-12-01-11"></script>
+<script src="web/app.js?v=2026-12-01-11"></script>
 </body>
 </html>

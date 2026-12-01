@@ -58,6 +58,11 @@ build step, no network access.
 - **Back side (pages 9-16)** unchecked hides the back side on screen and
   leaves it out of printing (one A4 page). Its text is kept, and Export MD
   still saves it.
+- **Pages 11 and 16 upside down (A5 spread)**: opened at pages 4-5 with the
+  near pages flipped up, the booklet shows pages 11, 16 (top, upside down),
+  12 and 15 (bottom) as one A5 rectangle. The box puts a `{{turn}}` line on
+  pages 11 and 16, which prints a page turned 180 degrees (any page can have
+  one; it stays with the place when pages are swapped).
 - **Zoom** scales the on-screen pages.
 - The language menu at the top right switches the whole site between
   English (the default), Russian and Esperanto: the interface, the help and
@@ -144,6 +149,7 @@ saved by Export MD, loaded by Import MD and can be edited by hand:
 | Sudoku | `{{sudoku 483920 medium 4}}` (seed; `easy` / `medium` / `hard`; 1, 2, 4 or 6 per page; always one solution) |
 | Maze | `{{maze 483920}}` (seed; a perfect maze, top-left in, bottom-right out) |
 | Mandala to color | `{{mandala 483920}}` (the number seeds the pattern: rings inside, petals / rays / scallops / star points around the edge; **New mandala** picks a new one; the title shows it) |
+| Hidden poster | `{{poster mandala 483920}}`, `{{poster maze 483920}}`, `{{poster img-1}}` (`fit` = whole picture, else it fills): one A5 picture over pages 11, 12, 15 and 16, the same line on all four; each prints its quarter, 11 and 16 turned (see the A5 spread above). On other pages it shows a note |
 | **Games** | |
 | Chess opening | `{{opening 1}}` diagram and moves, `{{opening 1 ideas}}` ideas for the facing page; add `long` for full notation (Ng1-f3); 10 openings, built by `tools/chess/make_chess.py` |
 | Chess board | `{{chess}}` starting position, `{{chess empty}}`, `{{chess FEN \| Caption}}` |

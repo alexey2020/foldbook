@@ -184,6 +184,10 @@ body {
   accent-color: var(--accent);
 }
 
+.checkbox-label[hidden] {
+  display: none;
+}
+
 /* --- Workspace: tools panel + pages --- */
 
 .workspace {

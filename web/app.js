@@ -442,6 +442,17 @@
 
   function renderMandala(arg) {
     var seed = String(arg || "1").trim();
+    return presetBlock(
+      "mandala",
+      '<div class="mandala-title">' + ({ ru: "Мандала ", eo: "Mandalo " }[uiLang()] || "Mandala ") + escapeHtml(seed) + "</div>" +
+      '<svg class="preset-svg" xmlns="http://www.w3.org/2000/svg" viewBox="-98 -98 196 196" preserveAspectRatio="xMidYMid meet">' +
+        mandalaShapes(seed) + "</svg>"
+    );
+  }
+
+  // The mandala's drawing, centred on 0,0 with radius 96, for a 196-unit
+  // viewBox; the poster places it with a transform.
+  function mandalaShapes(seed) {
     var rand = seededRandom(seed);
     var pick = function (list) {
       return list[Math.floor(rand() * list.length)];
@@ -679,12 +690,7 @@
     for (i = 0; i < cn; i++) svg += petalPath(centre * 0.25, centre * 0.9, (2 * Math.PI * i) / cn, Math.PI / cn);
     svg += circle(centre * 0.25);
 
-    return presetBlock(
-      "mandala",
-      '<div class="mandala-title">' + ({ ru: "Мандала ", eo: "Mandalo " }[uiLang()] || "Mandala ") + escapeHtml(seed) + "</div>" +
-      '<svg class="preset-svg" xmlns="http://www.w3.org/2000/svg" viewBox="-98 -98 196 196" preserveAspectRatio="xMidYMid meet">' +
-        '<g fill="#fff" stroke="#222" stroke-width="0.7" stroke-linejoin="round">' + svg + "</g></svg>"
-    );
+    return '<g fill="#fff" stroke="#222" stroke-width="0.7" stroke-linejoin="round">' + svg + "</g>";
   }
 
   // --- Sudoku ---
@@ -1443,7 +1449,15 @@
     var cols = MAZE_COLS;
     var rows = MAZE_ROWS;
     // "-large" keeps the mazes the same as when large was one of three sizes.
-    var rand = seededRandom("maze-" + opts.seed + "-large");
+    var d = mazePath(seededRandom("maze-" + opts.seed + "-large"), cols, rows, 10);
+    return presetBlock("maze",
+      '<div class="maze-title">' + escapeHtml(words(MAZE_TEXT)) + " · " + escapeHtml(opts.seed) + "</div>" +
+      '<svg class="preset-svg" xmlns="http://www.w3.org/2000/svg" viewBox="-1.5 -1.5 ' + (cols * 10 + 3) + " " + (rows * 10 + 3) +
+      '" preserveAspectRatio="xMidYMin meet"><path d="' + d + '" fill="none" stroke="#222" stroke-width="1.2" stroke-linecap="square"/></svg>');
+  }
+
+  // The walls of a cols x rows maze as one SVG path, u units a cell.
+  function mazePath(rand, cols, rows, u) {
     // Walls: right[i] and down[i] for cell i (row-major).
     var right = [];
     var down = [];
@@ -1476,7 +1490,6 @@
       seen[n] = true;
       stack.push(n);
     }
-    var u = 10;
     // Outer border, leaving the entrance (top of the first cell) and the
     // exit (bottom of the last one) open.
     var d = "M" + u + " 0H" + cols * u + "V" + rows * u + "M" + (cols - 1) * u + " " + rows * u + "H0V0";
@@ -1486,10 +1499,83 @@
       if (right[c] && c % cols < cols - 1) d += "M" + (x + u) + " " + y + "V" + (y + u);
       if (down[c] && Math.floor(c / cols) < rows - 1) d += "M" + x + " " + (y + u) + "H" + (x + u);
     }
-    return presetBlock("maze",
-      '<div class="maze-title">' + escapeHtml(words(MAZE_TEXT)) + " · " + escapeHtml(opts.seed) + "</div>" +
-      '<svg class="preset-svg" xmlns="http://www.w3.org/2000/svg" viewBox="-1.5 -1.5 ' + (cols * u + 3) + " " + (rows * u + 3) +
-      '" preserveAspectRatio="xMidYMin meet"><path d="' + d + '" fill="none" stroke="#222" stroke-width="1.2" stroke-linecap="square"/></svg>');
+    return d;
+  }
+
+  // --- Hidden poster: {{poster mandala 4821}}, {{poster maze 4821}},
+  // {{poster img-1}} or {{poster img-1 fit}}. The same line goes on pages
+  // 11, 12, 15 and 16. Opened at the 4-5 (or 6-7) spread with the near
+  // pages flipped up, the booklet shows them as one A5 rectangle:
+  //     11 16   <- upside down
+  //     12 15
+  // Each page prints its quarter of one big picture (148.5 x 210 mm), and
+  // the top two print turned 180 degrees, so the unfolded poster reads the
+  // right way up. On any other page the line shows a short note instead.
+  var POSTER_PARTS = {
+    "11": { col: 0, row: 0, turned: true },
+    "16": { col: 1, row: 0, turned: true },
+    "12": { col: 0, row: 1, turned: false },
+    "15": { col: 1, row: 1, turned: false },
+  };
+  var POSTER_PAGES = ["11", "12", "15", "16"];
+  var POSTER_W = 148.5;
+  var POSTER_H = 210;
+
+  // The page being rendered: renderCell sets it, so {{poster}} knows which
+  // quarter to show.
+  var renderingSlot = null;
+
+  function parsePosterArgs(arg) {
+    var toks = (arg || "").trim().split(/\s+/).filter(Boolean);
+    var opts = { kind: "mandala", seed: "1", img: "", fit: false };
+    var first = (toks[0] || "").toLowerCase();
+    if (first === "mandala" || first === "maze") {
+      opts.kind = first;
+      opts.seed = toks[1] || "1";
+    } else if (toks.length) {
+      opts.kind = "picture";
+      opts.img = toks[0];
+      opts.fit = (toks[1] || "").toLowerCase() === "fit";
+    }
+    return opts;
+  }
+
+  // The whole poster, 148.5 x 210 mm.
+  function posterArt(opts) {
+    var svg = function (inner) {
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + POSTER_W + " " + POSTER_H + '">' + inner + "</svg>";
+    };
+    if (opts.kind === "picture") {
+      var src = imageSrc(opts.img);
+      if (!src) return '<div class="poster-missing">' + escapeHtml(t("Picture not found")) + "</div>";
+      return '<img src="' + escapeHtml(src).replace(/"/g, "&quot;") + '" alt="" style="object-fit:' + (opts.fit ? "contain" : "cover") + '">';
+    }
+    if (opts.kind === "maze") {
+      // 4.5 mm cells with a 6 mm margin: 30 x 44 cells.
+      var cols = 30, rows = 44, u = 4.5;
+      var x0 = (POSTER_W - cols * u) / 2, y0 = (POSTER_H - rows * u) / 2;
+      return svg('<path transform="translate(' + x0 + " " + y0 + ')" d="' + mazePath(seededRandom("poster-maze-" + opts.seed), cols, rows, u) +
+        '" fill="none" stroke="#222" stroke-width="0.45" stroke-linecap="square"/>');
+    }
+    // A big mandala in the middle and a small one in each corner.
+    var big = (POSTER_W - 8) / 196;
+    var small = 30 / 196;
+    var out = '<g transform="translate(' + POSTER_W / 2 + " " + POSTER_H / 2 + ") scale(" + big.toFixed(4) + ')">' + mandalaShapes(opts.seed) + "</g>";
+    [[19, 19], [POSTER_W - 19, 19], [19, POSTER_H - 19], [POSTER_W - 19, POSTER_H - 19]].forEach(function (c, i) {
+      out += '<g transform="translate(' + c[0] + " " + c[1] + ") scale(" + small.toFixed(4) + ')">' + mandalaShapes(opts.seed + "-" + (i + 1)) + "</g>";
+    });
+    return svg(out);
+  }
+
+  function renderPoster(arg) {
+    var page = renderingSlot ? String(PAGE_NUMBERS[renderingSlot.side][renderingSlot.name]) : "";
+    var part = POSTER_PARTS[page];
+    if (!part) {
+      return presetBlock("poster-note", '<div class="poster-note">' + escapeHtml(t("The poster goes on pages 11, 12, 15 and 16. Choose “Hidden poster” in the Preset panel to put it there.")) + "</div>");
+    }
+    return '<div class="preset preset-poster' + (part.turned ? " poster-turned" : "") + '">' +
+      '<div class="poster-art" style="left:' + (-part.col * POSTER_W / 2) + "mm;top:" + (-part.row * POSTER_H / 2) + 'mm">' +
+      posterArt(parsePosterArgs(arg)) + "</div></div>";
   }
 
   // --- Shared expenses, Splitwise-style: {{expenses 3}} or
@@ -2341,6 +2427,7 @@
     checklist: renderChecklist,
     wheel: renderWheel,
     mandala: renderMandala,
+    poster: renderPoster,
     sudoku: renderSudoku,
     yatzy: renderYatzy,
     iso: renderIso,
@@ -2446,6 +2533,14 @@
     },
     storyboard: function () {
       return "{{storyboard " + document.getElementById("storyboard-count").value + "}}";
+    },
+    poster: function () {
+      var kind = document.getElementById("poster-kind").value;
+      if (kind === "picture") {
+        return posterPicture ? "{{poster " + posterPicture + (document.getElementById("poster-fit").checked ? " fit" : "") + "}}" : "";
+      }
+      if (!posterSeed || posterSeed.kind !== kind) posterSeed = { kind: kind, seed: String(100000 + Math.floor(Math.random() * 900000)) };
+      return "{{poster " + kind + " " + posterSeed.seed + "}}";
     },
     maze: function () {
       // A new seed each time, like the sudoku.
@@ -2560,10 +2655,14 @@
     document.getElementById("sudoku-options").hidden = key !== "sudoku";
     document.getElementById("yatzy-options").hidden = key !== "yatzy";
     document.getElementById("expenses-people").disabled = panelList("expenses-names").length >= 2;
-    ["paper", "maze", "expenses", "code", "ice", "crossword", "filword", "opening", "chess", "decision", "wheel", "staff", "cornell", "storyboard"].forEach(function (k) {
+    ["paper", "maze", "poster", "expenses", "code", "ice", "crossword", "filword", "opening", "chess", "decision", "wheel", "staff", "cornell", "storyboard"].forEach(function (k) {
       document.getElementById(k + "-options").hidden = key !== k;
     });
     document.getElementById("chess-fen").hidden = document.getElementById("chess-kind").value !== "fen";
+    var posterPic = document.getElementById("poster-kind").value === "picture";
+    document.getElementById("btn-poster-picture").hidden = !posterPic;
+    document.getElementById("poster-fit-label").hidden = !posterPic;
+    document.getElementById("btn-new-poster").hidden = posterPic;
     document.getElementById("ice-relation-other").hidden = document.getElementById("ice-relation").value !== "other";
     ["allergy", "conditions"].forEach(function (k) {
       document.getElementById("ice-" + k + "-text").hidden = document.getElementById("ice-" + k).value !== "yes";
@@ -2716,8 +2815,9 @@
         return;
       }
       flushTable();
-      // "{{size large}}" sets the page's text size (renderCell); it prints nothing.
-      if (directive && directive[1].toLowerCase() === "size") return;
+      // "{{size large}}" sets the page's text size and "{{turn}}" turns the
+      // page upside down (renderCell); they print nothing.
+      if (directive && /^(size|turn)$/i.test(directive[1])) return;
       if (directive && DIRECTIVES[directive[1].toLowerCase()]) {
         flushList();
         flushPara();
@@ -2803,9 +2903,55 @@
 
   function renderCell(side, name) {
     var text = cellEl(side, name).value;
+    renderingSlot = { side: side, name: name };
     printEl(side, name).innerHTML = renderMarkdownLite(text);
+    renderingSlot = null;
     printEl(side, name).classList.toggle("preset-page", !!presetPage(text));
     syncTextSize(side, name);
+    syncTurn(side, name);
+  }
+
+  // --- Upside-down pages: a "{{turn}}" line turns the printed page 180
+  // degrees (the text being typed stays upright). It's for the A5 spread
+  // inside the booklet, where pages 11 and 16 face the other way: the View
+  // panel's checkbox puts the line on both. A poster page turns itself.
+  var TURN_LINE_RE = /^\s*\{\{\s*turn\s*\}\}\s*$/i;
+
+  function hasTurnLine(text) {
+    return (text || "").split(/\r?\n/).some(function (l) { return TURN_LINE_RE.test(l); });
+  }
+
+  function syncTurn(side, name) {
+    var text = cellEl(side, name).value;
+    cellEl(side, name).closest(".cell-inner").classList.toggle("turned", hasTurnLine(text) && presetKeyOf(text) !== "poster");
+    syncSpreadTurn();
+  }
+
+  var SPREAD_TURN_PAGES = ["11", "16"];
+
+  // The View panel's checkbox shows whether both pages are turned.
+  function syncSpreadTurn() {
+    var box = document.getElementById("spread-turn");
+    if (!box) return;
+    box.checked = SPREAD_TURN_PAGES.every(function (n) {
+      var slot = PAGE_TO_SLOT[n];
+      return hasTurnLine(cellEl(slot.side, slot.name).value);
+    });
+  }
+
+  // text with its {{turn}} line put at the top (on) or taken out.
+  function withTurn(text, on) {
+    var rest = text.split("\n").filter(function (l) { return !TURN_LINE_RE.test(l); }).join("\n");
+    return on ? "{{turn}}" + (rest ? "\n" : "") + rest : rest;
+  }
+
+  function setSpreadTurn(on) {
+    SPREAD_TURN_PAGES.forEach(function (n) {
+      var slot = PAGE_TO_SLOT[n];
+      var ta = cellEl(slot.side, slot.name);
+      ta.value = withTurn(ta.value, on);
+      renderCell(slot.side, slot.name);
+    });
   }
 
   // --- Text size: a "{{size small|large|huge}}" line anywhere on the page
@@ -2920,6 +3066,7 @@
     // "No preset" clears the page.
     var clear = key === "";
     if (!clear && !PRESETS[key]) return;
+    if (key === "poster") return applyPoster();
     var slot = selectedSlot();
     var el = cellEl(slot.side, slot.name);
     if (clear && !el.value.trim()) return;
@@ -2933,6 +3080,47 @@
     el.value = clear ? "" : withPageTitle(PRESETS[key]());
     renderCell(slot.side, slot.name);
     syncApplyButton();
+  }
+
+  // The poster's state in the panel: the picture it shows and the seed of
+  // its mandala or maze (kept while the page has that kind; "New pattern"
+  // drops it).
+  var posterPicture = "";
+  var posterSeed = null;
+
+  // Puts the same {{poster ...}} line on pages 11, 12, 15 and 16, turning on
+  // the back side if it was hidden. A picture poster with no picture yet
+  // asks for one first.
+  function applyPoster() {
+    var line = PRESETS.poster();
+    if (!line) {
+      document.getElementById("poster-file").click();
+      return;
+    }
+    var slots = POSTER_PAGES.map(function (n) { return PAGE_TO_SLOT[n]; });
+    var own = slots.filter(function (sl) {
+      var v = cellEl(sl.side, sl.name).value;
+      return v.trim() && !presetPage(v);
+    }).map(function (sl) { return PAGE_NUMBERS[sl.side][sl.name]; });
+    if (own.length && document.getElementById("ask-replace").checked &&
+        !confirm(t("Replace the text on pages {n} with the poster?", own.join(", ")))) {
+      syncPresetSelect();
+      return;
+    }
+    slots.forEach(function (sl) {
+      cellEl(sl.side, sl.name).value = line;
+      renderCell(sl.side, sl.name);
+    });
+    var showBack = document.getElementById("show-back");
+    if (!showBack.checked) {
+      showBack.checked = true;
+      showBack.dispatchEvent(new Event("change"));
+    }
+    if (POSTER_PAGES.indexOf(String(PAGE_NUMBERS[selected.side][selected.name])) === -1) {
+      var p12 = PAGE_TO_SLOT["12"];
+      selectPage(p12.side, p12.name);
+    }
+    syncPresetSelect();
   }
 
   // "Apply to page N" shows when a preset is chosen but the selected page
@@ -2969,7 +3157,9 @@
   // panel; clicking it only selects it. Anything else is the user's own
   // text and opens in the editor.
   function presetPage(text) {
-    var lines = (text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    var lines = (text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) {
+      return l && !SIZE_LINE_RE.test(l) && !TURN_LINE_RE.test(l);
+    });
     if (!lines.length || lines.length > 2) return null;
     var m = DIRECTIVE_RE.exec(lines[lines.length - 1]);
     if (!m) return null;
@@ -2985,8 +3175,9 @@
   // its old preset, if it had one.
   function withPageTitle(line) {
     var slot = selectedSlot();
-    var pp = presetPage(cellEl(slot.side, slot.name).value);
-    return pp && pp.titleLine ? pp.titleLine + "\n" + line : line;
+    var text = cellEl(slot.side, slot.name).value;
+    var pp = presetPage(text);
+    return withTurn(pp && pp.titleLine ? pp.titleLine + "\n" + line : line, hasTurnLine(text));
   }
 
   function syncPresetSelect() {
@@ -2996,6 +3187,16 @@
     var key = pp ? pp.key : "";
     // The menu shows the page's own preset, or "Blank page".
     document.getElementById("preset-select").value = key;
+    if (key === "poster") {
+      var po = parsePosterArgs(pp.m[2]);
+      document.getElementById("poster-kind").value = po.kind;
+      if (po.kind === "picture") {
+        posterPicture = po.img;
+        document.getElementById("poster-fit").checked = po.fit;
+      } else {
+        posterSeed = { kind: po.kind, seed: po.seed };
+      }
+    }
     // Show the page's own sudoku settings.
     if (key === "sudoku") {
       var opts = parseSudokuArgs(pp.m[2]);
@@ -3525,6 +3726,7 @@
       ta.addEventListener("input", function () {
         var slot = slotOfCell(ta);
         syncTextSize(slot.side, slot.name);
+        syncTurn(slot.side, slot.name);
       });
       ta.addEventListener("paste", function (e) {
         var files = imageFiles(e.clipboardData && e.clipboardData.files);
@@ -3606,9 +3808,12 @@
     // (hidden cards can't be dropped on).
     function swapPages(a, b) {
       var ta = cellEl(a.side, a.name), tb = cellEl(b.side, b.name);
-      var x = ta.value;
-      ta.value = tb.value;
-      tb.value = x;
+      // An upside-down page stays upside down: its {{turn}} line belongs to
+      // the place in the booklet, not to the content.
+      var turnA = hasTurnLine(ta.value), turnB = hasTurnLine(tb.value);
+      var x = withTurn(tb.value, turnA);
+      tb.value = withTurn(ta.value, turnB);
+      ta.value = x;
       renderCell(a.side, a.name);
       renderCell(b.side, b.name);
       selectPage(b.side, b.name);
@@ -3711,6 +3916,10 @@
           touch: e.pointerType !== "mouse", active: false, target: null };
         if (!drag.touch) {
           e.preventDefault(); // no text selection or native image drag
+          // That also keeps focus where it was, e.g. in the preset menu, and
+          // then Del would go to the menu instead of clearing the page.
+          var active = document.activeElement;
+          if (active && active !== document.body && !card.contains(active)) active.blur();
         } else {
           drag.timer = setTimeout(function () {
             if (!drag) return;
@@ -3783,8 +3992,8 @@
     // Pictures the pages refer to, as markdown reference definitions: any
     // markdown viewer shows them, and Import MD reads them back.
     var used = {};
-    text.replace(/\]\[(img-\d+)\]|\]\((img-\d+)\)/g, function (m, a, b) {
-      used[a || b] = true;
+    text.replace(/\]\[(img-\d+)\]|\]\((img-\d+)\)|\{\{\s*poster\s+(img-\d+)/g, function (m, a, b, c) {
+      used[a || b || c] = true;
     });
     var defs = Object.keys(used)
       .filter(function (id) {
@@ -4012,6 +4221,40 @@
     document.getElementById("btn-new-mandala").addEventListener("click", applyPresetToCell);
     document.getElementById("btn-new-sudoku").addEventListener("click", applyPresetToCell);
     document.getElementById("btn-new-maze").addEventListener("click", applyPresetToCell);
+    document.getElementById("poster-kind").addEventListener("change", function () {
+      syncPresetOptions();
+      applyPresetToCell();
+    });
+    document.getElementById("poster-fit").addEventListener("change", applyPresetToCell);
+    document.getElementById("btn-new-poster").addEventListener("click", function () {
+      posterSeed = null;
+      applyPresetToCell();
+    });
+    var posterFile = document.getElementById("poster-file");
+    document.getElementById("btn-poster-picture").addEventListener("click", function () {
+      posterFile.click();
+    });
+    posterFile.addEventListener("change", function () {
+      var file = posterFile.files && posterFile.files[0];
+      posterFile.value = "";
+      if (!file) return;
+      readImageFile(file, function (dataUrl) {
+        posterPicture = addImage(dataUrl);
+        document.getElementById("preset-select").value = "poster";
+        document.getElementById("poster-kind").value = "picture";
+        syncPresetOptions();
+        applyPresetToCell();
+      });
+    });
+    document.getElementById("spread-turn").addEventListener("change", function (e) {
+      setSpreadTurn(e.target.checked);
+      var showBack = document.getElementById("show-back");
+      if (e.target.checked && !showBack.checked) {
+        showBack.checked = true;
+        showBack.dispatchEvent(new Event("change"));
+      }
+      syncPresetSelect();
+    });
     ["sudoku-level", "sudoku-count", "yatzy-players", "paper-step", "expenses-people", "code-kind", "ice-blood", "ice-date", "staff-count", "storyboard-count"].forEach(function (id) {
       document.getElementById(id).addEventListener("change", applyPresetToCell);
     });
