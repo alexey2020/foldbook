@@ -478,6 +478,23 @@ textarea.cell-content {
     background: var(--accent-soft);
   }
 
+  /* Swapping pages by dragging one onto another. */
+  body.page-dragging,
+  body.page-dragging .sheet .cell {
+    cursor: grabbing;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .sheet .cell.drag-source {
+    opacity: 0.45;
+  }
+
+  .sheet .cell.swap-target {
+    box-shadow: 0 0 0 0.7mm var(--accent), 0 0 0 1.6mm var(--accent-soft), var(--shadow-page);
+    background: var(--accent-soft);
+  }
+
   .sheet .cell-inner {
     transform: translate(-50%, -50%);
   }
@@ -737,4 +754,22 @@ textarea.cell-content {
 .field-label input {
   flex: 1 1 auto;
   min-width: 0;
+}
+
+/* The label that follows the pointer while a page is dragged: "4 ⇄ 13". */
+.page-drag-ghost {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-dark);
+  color: #fff;
+  font: 600 13px/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.page-drag-ghost[hidden] {
+  display: none;
 }

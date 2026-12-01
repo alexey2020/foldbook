@@ -40,7 +40,7 @@
     "5": "{{days circles hints}}",
     "6": "{{gratitude}}",
     "7": "{{sudoku 314 easy 1}}",
-    "8": "{{maze 4242 medium}}",
+    "8": "{{maze 4242}}",
     "9": "{{lines}}",
     "10": "{{expenses 3}}",
     "11": "{{wheel}}",
@@ -459,10 +459,13 @@
       return '<circle r="' + f(r) + '"/>';
     };
 
-    // Ring boundaries: a centre disc, then 5-7 rings of varied width.
+    // Ring boundaries: a centre disc, then 4-6 rings of varied width inside
+    // Rin. Between Rin and R the outline: petals, rays, scallops or star
+    // points, never a plain circle.
     var R = 96;
+    var Rin = R * between(0.6, 0.7);
     var centre = between(6, 10);
-    var count = 5 + Math.floor(rand() * 3);
+    var count = 4 + Math.floor(rand() * 3);
     var weights = [];
     var sum = 0;
     for (var i = 0; i < count; i++) {
@@ -470,7 +473,7 @@
       sum += weights[i];
     }
     var edges = [centre];
-    for (i = 0; i < count; i++) edges.push(edges[i] + ((R - centre) * weights[i]) / sum);
+    for (i = 0; i < count; i++) edges.push(edges[i] + ((Rin - centre) * weights[i]) / sum);
 
     var base = pick([8, 10, 12, 16]);
     var svg = "";
@@ -556,6 +559,97 @@
       var top = r1 + (r1 - r0) * 0.12;
       return '<path d="M' + pt(r0, a - w) + "C" + pt(top, a - w) + " " + pt(top, a + w) + " " + pt(r0, a + w) + 'Z"/>';
     }
+
+    // The outline band, Rin..R. Shapes start a little inside Rin so the
+    // ring drawn next (its white circle) covers their bases.
+    var OUTLINES = {
+      // Lotus: a back row of petals peeking between the front ones, each
+      // front petal with a smaller one inside.
+      lotus: function (r0, r1, m) {
+        var out = "";
+        var w = Math.PI / m;
+        var b = r0 * 0.9;
+        for (var k = 0; k < m; k++) out += petalPath(b, r1 - (r1 - r0) * 0.18, (2 * k + 1) * w, w * 0.95);
+        for (k = 0; k < m; k++) {
+          var a = 2 * k * w;
+          out += petalPath(b, r1, a, w * 1.05);
+          out += petalPath(r0 + (r1 - r0) * 0.12, r1 - (r1 - r0) * 0.22, a, w * 0.5);
+        }
+        return out;
+      },
+      // Sun: long rays with a stripe inside, short rays between them.
+      rays: function (r0, r1, m) {
+        var out = "";
+        var w = Math.PI / m;
+        var b = r0 * 0.9;
+        var tri = function (rb, tip, a, hw) {
+          return '<path d="M' + pt(rb, a - hw) + "L" + pt(tip, a) + "L" + pt(rb, a + hw) + 'Z"/>';
+        };
+        for (var k = 0; k < m; k++) {
+          out += tri(b, r0 + (r1 - r0) * 0.55, (2 * k + 1) * w, w * 0.8);
+          out += tri(b, r1, 2 * k * w, w * 0.8);
+          out += tri(r0 + (r1 - r0) * 0.12, r1 - (r1 - r0) * 0.3, 2 * k * w, w * 0.3);
+        }
+        return out;
+      },
+      // Scallops: big rounded lobes, a smaller lobe and a bead inside each.
+      scallops: function (r0, r1, m) {
+        var out = "";
+        var w = Math.PI / m;
+        // lobePath bulges past its r1, so this lobe's edge ends near R.
+        var top = r1 + (r1 - r0) * 0.05;
+        for (var k = 0; k < m; k++) {
+          var a = 2 * k * w;
+          out += lobePath(r0 * 0.9, top, a, w);
+          out += lobePath(r0, r0 + (r1 - r0) * 0.5, a, w * 0.6);
+          var rb = r0 + (r1 - r0) * 0.6;
+          out += '<circle cx="' + f(rb * Math.cos(a)) + '" cy="' + f(rb * Math.sin(a)) + '" r="' + f(Math.min((r1 - r0) * 0.11, rb * w * 0.3)) + '"/>';
+        }
+        return out;
+      },
+      // Star: sharp points, a shorter star behind them, a stripe in each point.
+      star: function (r0, r1, m) {
+        var out = "";
+        var w = Math.PI / m;
+        var b = r0 * 0.9;
+        var star = function (tip, shift) {
+          var d = "";
+          for (var k = 0; k < m; k++) {
+            var a = 2 * k * w + shift;
+            d += (k ? "L" : "M") + pt(b, a - w) + "L" + pt(tip, a);
+          }
+          return '<path d="' + d + 'Z"/>';
+        };
+        out += star(r0 + (r1 - r0) * 0.6, w);
+        out += star(r1, 0);
+        for (var k = 0; k < m; k++) {
+          var a = 2 * k * w;
+          out += '<path d="M' + pt(r0 + (r1 - r0) * 0.1, a) + "L" + pt(r0 + (r1 - r0) * 0.35, a - w * 0.3) + "L" +
+            pt(r1 - (r1 - r0) * 0.25, a) + "L" + pt(r0 + (r1 - r0) * 0.35, a + w * 0.3) + 'Z"/>';
+        }
+        return out;
+      },
+      // Petals with a bead floating in each gap near the edge.
+      buds: function (r0, r1, m) {
+        var out = "";
+        var w = Math.PI / m;
+        var tip = r1 - (r1 - r0) * 0.1;
+        for (var k = 0; k < m; k++) {
+          var a = 2 * k * w;
+          out += petalPath(r0 * 0.9, tip, a, w * 0.9);
+          out += petalPath(r0 + (r1 - r0) * 0.15, tip - (r1 - r0) * 0.25, a, w * 0.4);
+          var rb = r0 + (r1 - r0) * 0.62;
+          var c = Math.min((r1 - r0) * 0.14, rb * w * 0.32);
+          var x = f(rb * Math.cos(a + w)), y = f(rb * Math.sin(a + w));
+          out += '<circle cx="' + x + '" cy="' + y + '" r="' + f(c) + '"/><circle cx="' + x + '" cy="' + y + '" r="' + f(c * 0.45) + '"/>';
+        }
+        return out;
+      },
+    };
+    var outline = pick(Object.keys(OUTLINES));
+    // Petals look best many and slim; points and rays fewer and bolder.
+    var pointy = outline === "rays" || outline === "star";
+    svg += OUTLINES[outline](Rin, R, pointy ? Math.max(base, 12) : base <= 10 ? base * 2 : base);
 
     var names = Object.keys(MOTIFS);
     var last = "";
@@ -817,7 +911,7 @@
       var lw = w.toLowerCase();
       if (SUDOKU_LEVELS.hasOwnProperty(lw)) opts.level = lw;
       else if (/^\d$/.test(w) && SUDOKU_COUNTS.indexOf(+w) !== -1) opts.count = +w;
-      else if (!seedSet) {
+      if (!seedSet) {
         opts.seed = w;
         seedSet = true;
       }
@@ -1320,19 +1414,23 @@
       '<div class="jr-label">' + escapeHtml(w.mood) + "</div>" + moodFaces());
   }
 
-  // --- Maze from a seed: {{maze 483920 medium}}. A depth-first "recursive
+  // --- Maze from a seed: {{maze 483920}}. A depth-first "recursive
   // backtracker" carves a perfect maze (exactly one path between any two
   // cells); the way in is at the top left, the way out at the bottom right.
-  var MAZE_SIZES = { small: [7, 10], medium: [11, 15], large: [15, 21] };
+  // There's one size, the large one: smaller mazes were too easy. Older
+  // pages may still say "small" or "medium"; those words are ignored.
+  var MAZE_COLS = 15;
+  var MAZE_ROWS = 21;
+  var MAZE_OLD_SIZES = ["small", "medium", "large"];
   var MAZE_TEXT = { en: "Maze", ru: "Лабиринт", eo: "Labirinto" };
 
   function parseMazeArgs(arg) {
-    var opts = { seed: "1", size: "medium" };
+    var opts = { seed: "1" };
     var seedSet = false;
     (arg || "").split(/\s+/).filter(Boolean).forEach(function (word) {
       var lw = word.toLowerCase();
-      if (MAZE_SIZES.hasOwnProperty(lw)) opts.size = lw;
-      else if (!seedSet) {
+      if (MAZE_OLD_SIZES.indexOf(lw) !== -1) return;
+      if (!seedSet) {
         opts.seed = word;
         seedSet = true;
       }
@@ -1342,9 +1440,10 @@
 
   function renderMaze(arg) {
     var opts = parseMazeArgs(arg);
-    var cols = MAZE_SIZES[opts.size][0];
-    var rows = MAZE_SIZES[opts.size][1];
-    var rand = seededRandom("maze-" + opts.seed + "-" + opts.size);
+    var cols = MAZE_COLS;
+    var rows = MAZE_ROWS;
+    // "-large" keeps the mazes the same as when large was one of three sizes.
+    var rand = seededRandom("maze-" + opts.seed + "-large");
     // Walls: right[i] and down[i] for cell i (row-major).
     var right = [];
     var down = [];
@@ -2350,7 +2449,7 @@
     },
     maze: function () {
       // A new seed each time, like the sudoku.
-      return "{{maze " + (100000 + Math.floor(Math.random() * 900000)) + " " + document.getElementById("maze-size").value + "}}";
+      return "{{maze " + (100000 + Math.floor(Math.random() * 900000)) + "}}";
     },
     expenses: function () {
       var names = panelList("expenses-names");
@@ -2983,21 +3082,118 @@
         tin.dataset.touched = "1";
       }
     }
-    if (key === "maze") document.getElementById("maze-size").value = parseMazeArgs(dm[2]).size;
     if (key === "expenses") document.getElementById("expenses-people").value = String(parseExpensesArgs(dm[2]).count);
     syncPresetOptions();
   }
 
   // --- Formatting buttons: wrap the selection in the page being edited
   // (or, if none is, the last page clicked), e.g. "**" ... "**" or
-  // "{red}" ... "{/red}". With nothing selected, insert an empty pair with
-  // the cursor inside it.
+  // "{red}" ... "{/red}". Pressing the button again on text that already
+  // has the style takes it off. Marks work within a line, so a selection
+  // over several lines (or a whole line with its list marker) is styled
+  // line by line, after each line's "1. " / "- " / "[ ] " marker. With
+  // nothing selected, insert an empty pair with the cursor inside it.
+
+  // What stays outside the marks at the start of a line: indent and a list
+  // or checklist marker.
+  var LINE_PREFIX_RE = /^\s*(?:(?:[-*]\s+)?\[[ xX]?\](?:\s+|$)|[-*]\s+|\d+\.\s+)?/;
+
+  // Is s already wrapped in open...close? "*" (italic) has to tell itself
+  // apart from "**" (bold): "***x***" is both.
+  function hasMarks(s, open, close) {
+    if (s.length < open.length + close.length + 1) return false;
+    if (open === "*" || open === "**") {
+      var lead = /^\*+/.exec(s), trail = /\*+$/.exec(s);
+      var ok = open === "*" ? function (n) { return n === 1 || n === 3; } : function (n) { return n === 2 || n === 3; };
+      return !!lead && !!trail && ok(lead[0].length) && ok(trail[0].length) && lead[0].length < s.length;
+    }
+    return s.slice(0, open.length) === open && s.slice(-close.length) === close;
+  }
+
+  // Is the text between a and b sitting inside open...close? For stars,
+  // the whole run of stars on each side counts ("**x**" isn't italic).
+  function marksAround(value, a, b, open, close) {
+    if (open === "*" || open === "**") {
+      var left = /\**$/.exec(value.slice(0, a))[0].length;
+      var right = /^\**/.exec(value.slice(b))[0].length;
+      var n = open.length;
+      return (left === n || left === 3) && (right === n || right === 3);
+    }
+    return value.slice(a - open.length, a) === open && value.slice(b, b + close.length) === close;
+  }
+
+  function stripMarks(s, open, close) {
+    return s.slice(open.length, s.length - close.length);
+  }
+
+  // Lines marks don't go into: tables, presets, pictures, dividers.
+  function unstyledLine(line) {
+    var t = line.trim();
+    return /^\|/.test(t) || DIRECTIVE_RE.test(t) || IMAGE_LINE_RE.test(t) || /^-{3,}$/.test(t);
+  }
+
   function wrapSelection(open, close) {
     var ta = editTarget();
+    var value = ta.value;
     var start = ta.selectionStart;
     var end = ta.selectionEnd;
-    var inner = start + open.length;
-    replaceRange(ta, start, end, open + ta.value.slice(start, end) + close, inner, inner + (end - start));
+    var lineStart = value.lastIndexOf("\n", start - 1) + 1;
+    var lineEndNl = value.indexOf("\n", start);
+    var lineEnd = lineEndNl === -1 ? value.length : lineEndNl;
+    var prefixLen = LINE_PREFIX_RE.exec(value.slice(lineStart, lineEnd))[0].length;
+    var multiLine = value.slice(start, end).replace(/\n$/, "").indexOf("\n") !== -1;
+
+    if (start === end) {
+      // Pressed twice with nothing typed in between: take the pair away.
+      if (value.slice(start - open.length, start) === open && value.slice(start, start + close.length) === close) {
+        replaceRange(ta, start - open.length, start + close.length, "", start - open.length, start - open.length);
+      } else {
+        var inner = start + open.length;
+        replaceRange(ta, start, end, open + close, inner, inner);
+      }
+      return;
+    }
+
+    if (!multiLine && start >= lineStart + prefixLen) {
+      // Part of one line. Spaces at the edges of the selection (a
+      // double-clicked word takes its space along) stay outside the marks.
+      var sel = value.slice(start, end);
+      var lead = sel.length - sel.replace(/^\s+/, "").length;
+      var core = sel.trim();
+      if (!core) return;
+      var a = start + lead, b = a + core.length;
+      if (hasMarks(core, open, close)) {
+        var bare = stripMarks(core, open, close);
+        replaceRange(ta, a, b, bare, a, a + bare.length);
+      } else if (marksAround(value, a, b, open, close)) {
+        // The selection is the text between the marks.
+        replaceRange(ta, a - open.length, b + close.length, core, a - open.length, b - open.length);
+      } else {
+        replaceRange(ta, a, b, open + core + close, a + open.length, b + open.length);
+      }
+      return;
+    }
+
+    // Whole lines, each styled on its own after its list marker.
+    var selEnd = end;
+    if (value.charAt(selEnd - 1) === "\n") selEnd--;
+    var endNl = value.indexOf("\n", selEnd);
+    var to = endNl === -1 ? value.length : endNl;
+    var lines = value.slice(lineStart, to).split("\n");
+    var parts = lines.map(function (l) {
+      var pre = LINE_PREFIX_RE.exec(l)[0];
+      var body = l.slice(pre.length).replace(/\s+$/, "");
+      return { pre: pre, body: body, tail: l.slice(pre.length + body.length), skip: !body || unstyledLine(l) };
+    });
+    var styled = parts.filter(function (p) { return !p.skip; });
+    if (!styled.length) return;
+    var off = styled.every(function (p) { return hasMarks(p.body, open, close); });
+    var out = parts.map(function (p) {
+      if (p.skip) return p.pre + p.body + p.tail;
+      var body = off ? stripMarks(p.body, open, close) : hasMarks(p.body, open, close) ? p.body : open + p.body + close;
+      return p.pre + body + p.tail;
+    }).join("\n");
+    replaceRange(ta, lineStart, to, out, lineStart, lineStart + out.length);
   }
 
   function editTarget() {
@@ -3050,7 +3246,14 @@
       n++;
       return (LIST_MARKER[kind] || n + ". ") + bare;
     }).join("\n");
-    replaceRange(ta, start, end, out, start, start + out.length);
+    // With nothing selected the cursor goes to the end of the line, ready
+    // for typing (a selected "- " would be typed over). A selection stays
+    // selected, so pressing again turns the list back.
+    if (ta.selectionStart === ta.selectionEnd) {
+      replaceRange(ta, start, end, out, start + out.length, start + out.length);
+    } else {
+      replaceRange(ta, start, end, out, start, start + out.length);
+    }
   }
 
   // Enter at the end of a list line starts the next item: "- " again, the
@@ -3363,8 +3566,8 @@
 
     // Del clears the selected page (a preset or your text) when no page is
     // open for typing and focus isn't in a field. Ctrl+Z right after brings
-    // it back.
-    var lastCleared = null;
+    // it back; it also undoes the last swap of two pages (see below).
+    var undoLast = null;
     document.addEventListener("keydown", function (e) {
       var tag = e.target.tagName;
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || e.target.isContentEditable) return;
@@ -3377,18 +3580,181 @@
         var before = el.value;
         document.getElementById("preset-select").value = "";
         applyPresetToCell();
-        if (!el.value) lastCleared = { side: slot.side, name: slot.name, text: before };
+        if (!el.value) {
+          undoLast = function () {
+            if (el.value) return false;
+            el.value = before;
+            renderCell(slot.side, slot.name);
+            selectPage(slot.side, slot.name);
+            return true;
+          };
+        }
         syncPresetSelect();
-      } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.code === "KeyZ" && lastCleared) {
-        var c = lastCleared;
-        if (cellEl(c.side, c.name).value) return;
+      } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.code === "KeyZ" && undoLast) {
+        var undo = undoLast;
+        undoLast = null;
+        if (!undo()) return;
         e.preventDefault();
-        cellEl(c.side, c.name).value = c.text;
-        lastCleared = null;
-        renderCell(c.side, c.name);
-        selectPage(c.side, c.name);
         syncPresetSelect();
       }
+    });
+
+    // Drag a page onto another one to swap their contents. A mouse drag
+    // starts after a few pixels of movement, so a plain click still selects
+    // or opens the page; on a touch screen hold the page first, so a swipe
+    // still scrolls. Pages 9-16 take part only while the back side is shown
+    // (hidden cards can't be dropped on).
+    function swapPages(a, b) {
+      var ta = cellEl(a.side, a.name), tb = cellEl(b.side, b.name);
+      var x = ta.value;
+      ta.value = tb.value;
+      tb.value = x;
+      renderCell(a.side, a.name);
+      renderCell(b.side, b.name);
+      selectPage(b.side, b.name);
+      syncPresetSelect();
+    }
+
+    function slotOfCard(card) {
+      return card ? slotOfCell(card.querySelector("textarea")) : null;
+    }
+
+    var drag = null;
+    var dragGhost = document.createElement("div");
+    dragGhost.className = "page-drag-ghost no-print";
+    dragGhost.hidden = true;
+    document.body.appendChild(dragGhost);
+
+    function cardAt(x, y) {
+      var hit = document.elementFromPoint(x, y);
+      var card = hit && hit.closest(".sheet .cell");
+      return card && card.offsetParent !== null ? card : null;
+    }
+
+    function startDrag() {
+      drag.active = true;
+      clearTimeout(drag.timer);
+      drag.card.classList.add("drag-source");
+      document.body.classList.add("page-dragging");
+      dragGhost.hidden = false;
+      try { drag.card.setPointerCapture(drag.pointerId); } catch (err) { /* already released */ }
+      requestAnimationFrame(autoScroll);
+    }
+
+    // Near the top or bottom edge of the window the page list scrolls, so
+    // a page can be carried to one far away (pages 1 -> 16).
+    function autoScroll() {
+      if (!drag || !drag.active) return;
+      var edge = 60, y = drag.lastY, dy = 0;
+      if (y < edge) dy = -Math.ceil((edge - y) / 4);
+      else if (y > window.innerHeight - edge) dy = Math.ceil((y - window.innerHeight + edge) / 4);
+      if (dy) {
+        window.scrollBy(0, dy);
+        moveDrag(drag.lastX, drag.lastY);
+      }
+      requestAnimationFrame(autoScroll);
+    }
+
+    function moveDrag(x, y) {
+      drag.lastX = x;
+      drag.lastY = y;
+      var target = cardAt(x, y);
+      if (target === drag.card) target = null;
+      if (target !== drag.target) {
+        if (drag.target) drag.target.classList.remove("swap-target");
+        if (target) target.classList.add("swap-target");
+        drag.target = target;
+      }
+      var from = PAGE_NUMBERS[drag.slot.side][drag.slot.name];
+      var to = target ? slotOfCard(target) : null;
+      dragGhost.textContent = to ? from + " \u21c4 " + PAGE_NUMBERS[to.side][to.name] : pageLabel(drag.slot);
+      dragGhost.style.left = x + 14 + "px";
+      dragGhost.style.top = y + 14 + "px";
+    }
+
+    function endDrag(drop) {
+      if (!drag) return;
+      clearTimeout(drag.timer);
+      var d = drag;
+      drag = null;
+      if (!d.active) return;
+      d.card.classList.remove("drag-source");
+      if (d.target) d.target.classList.remove("swap-target");
+      document.body.classList.remove("page-dragging");
+      dragGhost.hidden = true;
+      // The click that follows the drop must not open the page.
+      suppressClick = true;
+      setTimeout(function () { suppressClick = false; }, 0);
+      if (!drop || !d.target) return;
+      var a = d.slot, b = slotOfCard(d.target);
+      swapPages(a, b);
+      undoLast = function () {
+        swapPages(b, a);
+        selectPage(a.side, a.name);
+        return true;
+      };
+    }
+
+    var suppressClick = false;
+    document.addEventListener("click", function (e) {
+      if (suppressClick) {
+        e.stopPropagation();
+        e.preventDefault();
+        suppressClick = false;
+      }
+    }, true);
+
+    document.querySelectorAll(".sheet .cell").forEach(function (card) {
+      card.addEventListener("pointerdown", function (e) {
+        if (drag || e.button !== 0 || card.querySelector(".cell-inner.editing")) return;
+        drag = { card: card, slot: slotOfCard(card), pointerId: e.pointerId, x: e.clientX, y: e.clientY,
+          touch: e.pointerType !== "mouse", active: false, target: null };
+        if (!drag.touch) {
+          e.preventDefault(); // no text selection or native image drag
+        } else {
+          drag.timer = setTimeout(function () {
+            if (!drag) return;
+            startDrag();
+            moveDrag(drag.x, drag.y);
+          }, 400);
+        }
+      });
+      // Pictures on a page would start the browser's own drag.
+      card.addEventListener("dragstart", function (e) {
+        if (!card.querySelector(".cell-inner.editing")) e.preventDefault();
+      });
+    });
+    document.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.pointerId) return;
+      var far = Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 6;
+      if (!drag.active) {
+        if (!far) return;
+        if (drag.touch) { endDrag(false); return; } // moved before the hold: a scroll
+        startDrag();
+      }
+      e.preventDefault();
+      moveDrag(e.clientX, e.clientY);
+    });
+    document.addEventListener("pointerup", function (e) {
+      if (drag && e.pointerId === drag.pointerId) endDrag(true);
+    });
+    document.addEventListener("pointercancel", function (e) {
+      if (drag && e.pointerId === drag.pointerId) endDrag(false);
+    });
+    // While a page is held on a touch screen, the finger moves it instead
+    // of scrolling.
+    document.addEventListener("touchmove", function (e) {
+      if (drag && drag.active) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && drag && drag.active) {
+        e.preventDefault();
+        endDrag(false);
+      }
+    });
+    // A long press on touch screens opens the context menu otherwise.
+    document.addEventListener("contextmenu", function (e) {
+      if (drag) e.preventDefault();
     });
 
     var zoom = document.getElementById("zoom-select");
@@ -3646,7 +4012,7 @@
     document.getElementById("btn-new-mandala").addEventListener("click", applyPresetToCell);
     document.getElementById("btn-new-sudoku").addEventListener("click", applyPresetToCell);
     document.getElementById("btn-new-maze").addEventListener("click", applyPresetToCell);
-    ["sudoku-level", "sudoku-count", "yatzy-players", "paper-step", "maze-size", "expenses-people", "code-kind", "ice-blood", "ice-date", "staff-count", "storyboard-count"].forEach(function (id) {
+    ["sudoku-level", "sudoku-count", "yatzy-players", "paper-step", "expenses-people", "code-kind", "ice-blood", "ice-date", "staff-count", "storyboard-count"].forEach(function (id) {
       document.getElementById(id).addEventListener("change", applyPresetToCell);
     });
     ["ice-relation", "ice-allergy", "ice-conditions", "ice-organs"].forEach(function (id) {

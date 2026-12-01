@@ -8,8 +8,8 @@
 <!-- ?v=... makes browsers fetch these files again after an update instead
      of mixing a new page with old cached scripts. Bump it whenever
      layout.css or anything in web/ changes. -->
-<link rel="stylesheet" href="layout.css?v=2026-12-01-3">
-<link rel="stylesheet" href="web/editor.css?v=2026-12-01-3">
+<link rel="stylesheet" href="layout.css?v=2026-12-01-7">
+<link rel="stylesheet" href="web/editor.css?v=2026-12-01-7">
 <!-- Visit statistics (GoatCounter: no cookies, no personal data). It
      doesn't count opens from a local file or localhost. -->
 <script data-goatcounter="https://alexey2020.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -259,11 +259,6 @@
           <input id="chess-caption" type="text" placeholder="Caption, e.g. White to mate in 2" aria-label="Caption">
         </div>
         <div class="options" id="maze-options" hidden>
-          <select id="maze-size" aria-label="Maze size">
-            <option value="small">Small</option>
-            <option value="medium" selected>Medium</option>
-            <option value="large">Large</option>
-          </select>
           <button id="btn-new-maze" class="btn btn-block" type="button">New maze</button>
         </div>
         <div class="options" id="expenses-options" hidden>
@@ -508,9 +503,10 @@
         <tr><td><code>| a | b |</code></td><td>таблица (см. ниже)</td></tr>
         <tr><td><code>![подпись][img-1]</code></td><td>картинка (см. ниже)</td></tr>
       </table>
-      <p>Цвета: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. Цвет действует в пределах одной строки и сочетается с жирным: <code>**{blue}Заголовок{/blue}**</code>. Кнопки панели <b>Оформление</b> делают всё то же самое: <b>B</b> и <i>I</i> оборачивают выделенный текст, кнопки списков превращают выделенные строки в маркированный или нумерованный список (повторное нажатие убирает его), кнопка разделителя вставляет строку <code>---</code>, кнопки таблицы и картинки вставляют таблицу и картинку, цветные кружки красят выделенное. Кнопки работают со страницей, которую вы сейчас редактируете, а если ни одна не открыта — с последней, по которой вы щёлкнули.</p>
+      <p>Цвета: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. Цвет действует в пределах одной строки и сочетается с жирным: <code>**{blue}Заголовок{/blue}**</code>. Кнопки панели <b>Оформление</b> делают всё то же самое: <b>B</b> и <i>I</i> оборачивают выделенный текст (повторное нажатие снимает стиль; в выделенных строках списка стиль ставится после номера или маркера), кнопки списков превращают выделенные строки в маркированный или нумерованный список (повторное нажатие убирает его), кнопка разделителя вставляет строку <code>---</code>, кнопки таблицы и картинки вставляют таблицу и картинку, цветные кружки красят выделенное. Кнопки работают со страницей, которую вы сейчас редактируете, а если ни одна не открыта — с последней, по которой вы щёлкнули.</p>
       <p><b>Enter</b> в конце пункта списка или чеклиста начинает следующий пункт (у нумерованного — со следующим номером); Enter на пустом пункте заканчивает список. <b>Размер текста</b> в панели «Оформление» меняет размер всего текста страницы (в тексте страницы это строка <code>{{size large}}</code>; бывают <code>small</code>, <code>large</code>, <code>huge</code>). Шаблоны свой размер не меняют.</p>
       <p>Клавиша <b>Del</b> очищает выбранную страницу — и шаблон, и текст, если страница не открыта для набора. <b>Ctrl+Z</b> сразу после этого возвращает её.</p>
+      <p>Чтобы поменять две страницы местами, перетащите одну на другую. На телефоне или планшете сначала задержите палец на странице. Если показана вторая сторона листа, менять можно любые из 16 страниц. <b>Ctrl+Z</b> отменяет обмен.</p>
 
       <h2>Таблицы</h2>
       <p>Каждая строка таблицы начинается с <code>|</code>, ячейки разделяются <code>|</code>. Если вторая строка состоит из чёрточек (<code>|---|---|</code>), первая становится шапкой. Двоеточия в строке чёрточек выравнивают колонку: <code>:---</code> влево, <code>:---:</code> по центру, <code>---:</code> вправо. В ячейках работают жирный, курсив и цвета. Кнопка таблицы в панели вставляет заготовку.</p>
@@ -555,8 +551,8 @@
         <tr><td>Кроссворд</td><td>50 готовых кроссвордов на русском и шуточный № 51 «По мотивам поэзии Пушкина»: <code>{{crossword 7}}</code> — сетка, <code>{{crossword 7 clues}}</code> — вопросы, <code>{{crossword 7 answers}}</code> — ответы (печатаются вверх ногами, чтобы не подсмотреть случайно). Вопросы удобно поставить на соседнюю страницу разворота: 2 и 3, 4 и 5, 6 и 7. Ответы — на отдельную страницу, например последнюю</td></tr>
         <tr><td>Филворд</td><td>50 готовых филвордов на русском: <code>{{filword 7}}</code> — сетка букв и список слов, которые нужно найти (по горизонтали, вертикали и диагонали); <code>{{filword 7 answers}}</code> — ответы, тоже вверх ногами</td></tr>
         <tr><td>Судоку</td><td><code>{{sudoku 483920 medium 4}}</code> — номер-seed, уровень (<code>easy</code>, <code>medium</code>, <code>hard</code>) и сколько штук на странице (1, 2, 4 или 6). У каждой ровно одно решение. Кнопка <b>Новое судоку</b> даёт новые</td></tr>
-        <tr><td>Лабиринт</td><td><code>{{maze 483920 medium}}</code> — номер-seed и размер (<code>small</code>, <code>medium</code>, <code>large</code>). Кнопка <b>Новый лабиринт</b> рисует новый</td></tr>
-        <tr><td>Мандала-раскраска</td><td><code>{{mandala 483920}}</code> — число задаёт рисунок: кнопка <b>Новая мандала</b> рисует новую, а понравившуюся можно сохранить, оставив число</td></tr>
+        <tr><td>Лабиринт</td><td><code>{{maze 483920}}</code> — номер-seed. Кнопка <b>Новый лабиринт</b> рисует новый</td></tr>
+        <tr><td>Мандала-раскраска</td><td><code>{{mandala 483920}}</code> — число задаёт рисунок, снаружи лепестки, лучи, фестоны или звезда: кнопка <b>Новая мандала</b> рисует новую, а понравившуюся можно сохранить, оставив число</td></tr>
         <tr class="help-group"><th colspan="2">Игры</th></tr>
         <tr><td>Шахматный дебют</td><td>10 дебютов, каждый на развороте: <code>{{opening 1}}</code> — диаграмма и ходы, <code>{{opening 1 ideas}}</code> — идеи белых и чёрных для соседней страницы. Нотация короткая (<code>Кf3</code>) или полная (<code>Кg1–f3</code>, добавьте <code>long</code>); буквы фигур — на языке сайта</td></tr>
         <tr><td>Шахматная доска</td><td><code>{{chess}}</code> — начальная позиция, <code>{{chess empty}}</code> — пустая доска, <code>{{chess FEN | Подпись}}</code> — любая позиция, например задача «мат в 2». FEN можно скопировать из Lichess или Chess.com</td></tr>
@@ -638,9 +634,10 @@
         <tr><td><code>| a | b |</code></td><td>a table (see below)</td></tr>
         <tr><td><code>![caption][img-1]</code></td><td>a picture (see below)</td></tr>
       </table>
-      <p>Colors: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. A color works within one line and combines with bold: <code>**{blue}Title{/blue}**</code>. The <b>Format</b> panel's buttons do all of this for you: <b>B</b> and <i>I</i> wrap the selected text, the list buttons turn the selected lines into a bullet or numbered list (press again to undo it), the divider button inserts a <code>---</code> line, the table and picture buttons insert a table or a picture, and the color dots color the selection. They work on the page you're editing, or, if none is open, on the last page you clicked.</p>
+      <p>Colors: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. A color works within one line and combines with bold: <code>**{blue}Title{/blue}**</code>. The <b>Format</b> panel's buttons do all of this for you: <b>B</b> and <i>I</i> wrap the selected text (press again to take the style off; in selected list lines it goes after the number or marker), the list buttons turn the selected lines into a bullet or numbered list (press again to undo it), the divider button inserts a <code>---</code> line, the table and picture buttons insert a table or a picture, and the color dots color the selection. They work on the page you're editing, or, if none is open, on the last page you clicked.</p>
       <p><b>Enter</b> at the end of a list or checklist item starts the next item (a numbered list counts on); Enter on an empty item ends the list. <b>Text size</b> in the Format panel sets the size of all the text on the page (in the page text it is a <code>{{size large}}</code> line; the sizes are <code>small</code>, <code>large</code>, <code>huge</code>). Presets keep their own size.</p>
       <p><b>Del</b> clears the selected page, a preset or text, when no page is open for typing. <b>Ctrl+Z</b> right after brings it back.</p>
+      <p>To swap two pages, drag one onto the other. On a phone or tablet, hold your finger on the page first. With the back side shown, any of the 16 pages can be swapped. <b>Ctrl+Z</b> undoes the swap.</p>
 
       <h2>Tables</h2>
       <p>Every table line starts with <code>|</code>, with <code>|</code> between cells. If the second line is dashes (<code>|---|---|</code>), the first line becomes the header. Colons in the dash line align a column: <code>:---</code> left, <code>:---:</code> center, <code>---:</code> right. Bold, italic and colors work inside cells. The table button in the panel inserts a starter table.</p>
@@ -685,8 +682,8 @@
         <tr><td>Crossword</td><td>50 ready-made crosswords in Russian, plus a joke one, No. 51, "after Pushkin": <code>{{crossword 7}}</code> the grid, <code>{{crossword 7 clues}}</code> the clues, <code>{{crossword 7 answers}}</code> the answers (printed upside down, so nobody reads them by accident). Put the clues on the facing page of a spread: 2 and 3, 4 and 5, 6 and 7; the answers on a page of their own, such as the last one</td></tr>
         <tr><td>Word search</td><td>50 ready-made word searches, in Russian: <code>{{filword 7}}</code> a grid of letters and the words to find (across, down and diagonally); <code>{{filword 7 answers}}</code> the answers, also upside down</td></tr>
         <tr><td>Sudoku</td><td><code>{{sudoku 483920 medium 4}}</code>: a seed number, the level (<code>easy</code>, <code>medium</code>, <code>hard</code>) and how many per page (1, 2, 4 or 6). Each has exactly one solution. <b>New sudoku</b> makes new ones</td></tr>
-        <tr><td>Maze</td><td><code>{{maze 483920 medium}}</code>: a seed number and the size (<code>small</code>, <code>medium</code>, <code>large</code>). <b>New maze</b> draws a new one</td></tr>
-        <tr><td>Mandala to color</td><td><code>{{mandala 483920}}</code>: the number sets the pattern. <b>New mandala</b> draws a new one; keep the number to keep one you like</td></tr>
+        <tr><td>Maze</td><td><code>{{maze 483920}}</code>: a seed number. <b>New maze</b> draws a new one</td></tr>
+        <tr><td>Mandala to color</td><td><code>{{mandala 483920}}</code>: the number sets the pattern, with petals, rays, scallops or star points around the edge. <b>New mandala</b> draws a new one; keep the number to keep one you like</td></tr>
         <tr class="help-group"><th colspan="2">Games</th></tr>
         <tr><td>Chess opening</td><td>10 openings, each on a spread: <code>{{opening 1}}</code> the diagram and moves, <code>{{opening 1 ideas}}</code> White's and Black's ideas for the facing page. Short notation (<code>Nf3</code>) or full (<code>Ng1-f3</code>, add <code>long</code>); piece letters follow the site language</td></tr>
         <tr><td>Chess board</td><td><code>{{chess}}</code> the starting position, <code>{{chess empty}}</code> an empty board, <code>{{chess FEN | Caption}}</code> any position, such as a "mate in 2" puzzle. Copy the FEN from Lichess or Chess.com</td></tr>
@@ -768,9 +765,10 @@
         <tr><td><code>| a | b |</code></td><td>tabelo (vidu sube)</td></tr>
         <tr><td><code>![subskribo][img-1]</code></td><td>bildo (vidu sube)</td></tr>
       </table>
-      <p>Koloroj: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. Koloro validas ene de unu linio kaj kombiniĝas kun grasa: <code>**{blue}Titolo{/blue}**</code>. La butonoj de la panelo <b>Formato</b> faras ĉion ĉi por vi: <b>B</b> kaj <i>I</i> ĉirkaŭas la elektitan tekston, la listaj butonoj faras el la elektitaj linioj bulan aŭ numeritan liston (premu denove por malfari ĝin), la dividila butono enmetas linion <code>---</code>, la tabela kaj la bilda butonoj enmetas tabelon aŭ bildon, kaj la koloraj punktoj kolorigas la elektitaĵon. Ili agas sur la redaktata paĝo aŭ, se neniu estas malfermita, sur la laste alklakita.</p>
+      <p>Koloroj: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. Koloro validas ene de unu linio kaj kombiniĝas kun grasa: <code>**{blue}Titolo{/blue}**</code>. La butonoj de la panelo <b>Formato</b> faras ĉion ĉi por vi: <b>B</b> kaj <i>I</i> ĉirkaŭas la elektitan tekston (premu denove por forigi la stilon; en elektitaj listaj linioj ĝi venas post la numero aŭ marko), la listaj butonoj faras el la elektitaj linioj bulan aŭ numeritan liston (premu denove por malfari ĝin), la dividila butono enmetas linion <code>---</code>, la tabela kaj la bilda butonoj enmetas tabelon aŭ bildon, kaj la koloraj punktoj kolorigas la elektitaĵon. Ili agas sur la redaktata paĝo aŭ, se neniu estas malfermita, sur la laste alklakita.</p>
       <p><b>Enter</b> ĉe la fino de lista aŭ kontrollista ero komencas la sekvan eron (numerita listo kalkulas plu); Enter sur malplena ero finas la liston. <b>Tekstogrando</b> en la panelo Formato ŝanĝas la grandon de la tuta teksto de la paĝo (en la teksto de la paĝo ĝi estas linio <code>{{size large}}</code>; la grandoj estas <code>small</code>, <code>large</code>, <code>huge</code>). Ŝablonoj konservas sian grandon.</p>
       <p><b>Del</b> malplenigas la elektitan paĝon, ŝablonon aŭ tekston, kiam neniu paĝo estas malfermita por tajpado. <b>Ctrl+Z</b> tuj poste redonas ĝin.</p>
+      <p>Por interŝanĝi du paĝojn, trenu unu sur la alian. Ĉe telefono aŭ tabulkomputilo unue tenu la fingron sur la paĝo. Kiam la dorsa flanko estas montrata, eblas interŝanĝi iujn ajn el la 16 paĝoj. <b>Ctrl+Z</b> malfaras la interŝanĝon.</p>
 
       <h2>Tabeloj</h2>
       <p>Ĉiu linio de tabelo komenciĝas per <code>|</code>, kun <code>|</code> inter la ĉeloj. Se la dua linio konsistas el streketoj (<code>|---|---|</code>), la unua linio fariĝas kaplinio. Dupunktoj en la streketa linio ĝisrandigas kolumnon: <code>:---</code> maldekstren, <code>:---:</code> centren, <code>---:</code> dekstren. Grasa, kursiva kaj koloroj funkcias en la ĉeloj. La tabela butono en la panelo enmetas komencan tabelon.</p>
@@ -815,8 +813,8 @@
         <tr><td>Krucvortenigmo</td><td>50 pretaj krucvortenigmoj en la rusa kaj ŝerca n-ro 51 «laŭ Puŝkin»: <code>{{crossword 7}}</code> la krado, <code>{{crossword 7 clues}}</code> la demandoj, <code>{{crossword 7 answers}}</code> la respondoj (presitaj renversite, por ke neniu legu ilin hazarde). Metu la demandojn sur la kontraŭan paĝon de duopaĝo: 2 kaj 3, 4 kaj 5, 6 kaj 7; la respondojn sur apartan paĝon, ekzemple la lastan</td></tr>
         <tr><td>Vortserĉo</td><td>50 pretaj vortserĉoj en la rusa: <code>{{filword 7}}</code> krado de literoj kaj la vortoj por trovi (horizontale, vertikale kaj diagonale); <code>{{filword 7 answers}}</code> la respondoj, ankaŭ renversitaj</td></tr>
         <tr><td>Sudoko</td><td><code>{{sudoku 483920 medium 4}}</code>: semo-numero, la nivelo (<code>easy</code>, <code>medium</code>, <code>hard</code>) kaj kiom po paĝo (1, 2, 4 aŭ 6). Ĉiu havas ekzakte unu solvon. <b>Nova sudoko</b> faras novajn</td></tr>
-        <tr><td>Labirinto</td><td><code>{{maze 483920 medium}}</code>: semo-numero kaj la grandeco (<code>small</code>, <code>medium</code>, <code>large</code>). <b>Nova labirinto</b> desegnas novan</td></tr>
-        <tr><td>Kolorigebla mandalo</td><td><code>{{mandala 483920}}</code>: la numero difinas la desegnon. <b>Nova mandalo</b> desegnas novan; konservu la numeron por konservi tiun, kiu plaĉas al vi</td></tr>
+        <tr><td>Labirinto</td><td><code>{{maze 483920}}</code>: semo-numero. <b>Nova labirinto</b> desegnas novan</td></tr>
+        <tr><td>Kolorigebla mandalo</td><td><code>{{mandala 483920}}</code>: la numero difinas la desegnon, kun petaloj, radioj, festonoj aŭ stelpintoj ĉirkaŭ la rando. <b>Nova mandalo</b> desegnas novan; konservu la numeron por konservi tiun, kiu plaĉas al vi</td></tr>
         <tr class="help-group"><th colspan="2">Ludoj</th></tr>
         <tr><td>Ŝakmalfermaĵo</td><td>10 malfermaĵoj, ĉiu sur duopaĝo: <code>{{opening 1}}</code> la diagramo kaj movoj, <code>{{opening 1 ideas}}</code> la ideoj de blanko kaj nigro por la kontraŭa paĝo. Mallonga notacio (<code>Ĉf3</code>) aŭ plena (<code>Ĉg1–f3</code>, aldonu <code>long</code>); la literoj de la pecoj sekvas la lingvon de la retejo</td></tr>
         <tr><td>Ŝaktabulo</td><td><code>{{chess}}</code> la komenca pozicio, <code>{{chess empty}}</code> malplena tabulo, <code>{{chess FEN | Subskribo}}</code> ajna pozicio, ekzemple problemo «mato en 2». Kopiu la FEN el Lichess aŭ Chess.com</td></tr>
@@ -875,6 +873,10 @@
         <li>Enter в конце пункта списка или чеклиста сам начинает следующий пункт.</li>
         <li>Размер текста страницы: маленький, обычный, большой или очень большой.</li>
         <li>Del очищает выбранную страницу, Ctrl+Z возвращает её.</li>
+        <li>Страницы можно менять местами: перетащите одну страницу на другую. На телефоне или планшете сначала задержите палец на странице. Ctrl+Z отменяет обмен.</li>
+        <li>Повторное нажатие <b>B</b> или <i>I</i> снимает стиль. Жирный и курсив теперь работают в выделенном списке: стиль ставится в каждой строке после номера. Кнопки списков больше не выделяют вставленный маркер, так что можно сразу печатать.</li>
+        <li>У мандал снаружи лепестки, лучи, фестоны или звезда вместо окружности.</li>
+        <li>Лабиринт теперь одного размера — большого.</li>
       </ul>
       <h2>2026.11.30</h2>
       <ul>
@@ -927,6 +929,10 @@
         <li>Enter at the end of a list or checklist item starts the next item for you.</li>
         <li>Page text size: small, normal, large or huge.</li>
         <li>Del clears the selected page; Ctrl+Z brings it back.</li>
+        <li>Swap two pages: drag one page onto another. On a phone or tablet, hold your finger on the page first. Ctrl+Z undoes the swap.</li>
+        <li>Pressing <b>B</b> or <i>I</i> again takes the style off. Bold and italic now work on a selected list: each line gets the style after its number. The list buttons no longer select the marker they add, so you can type right away.</li>
+        <li>Mandalas have petals, rays, scallops or star points around the edge instead of a circle.</li>
+        <li>The maze comes in one size now, the large one.</li>
       </ul>
       <h2>2026.11.30</h2>
       <ul>
@@ -979,6 +985,10 @@
         <li>Enter ĉe la fino de lista aŭ kontrollista ero mem komencas la sekvan eron.</li>
         <li>Tekstogrando de la paĝo: malgranda, normala, granda aŭ grandega.</li>
         <li>Del malplenigas la elektitan paĝon; Ctrl+Z redonas ĝin.</li>
+        <li>Interŝanĝu du paĝojn: trenu unu paĝon sur alian. Ĉe telefono aŭ tabulkomputilo unue tenu la fingron sur la paĝo. Ctrl+Z malfaras la interŝanĝon.</li>
+        <li>Denova premo de <b>B</b> aŭ <i>I</i> forigas la stilon. Grasa kaj kursiva nun funkcias sur elektita listo: ĉiu linio ricevas la stilon post sia numero. La listaj butonoj ne plu elektas la aldonitan markon, do eblas tuj tajpi.</li>
+        <li>Mandaloj havas petalojn, radiojn, festonojn aŭ stelpintojn ĉirkaŭ la rando anstataŭ cirklo.</li>
+        <li>La labirinto nun havas unu grandecon, la grandan.</li>
       </ul>
       <h2>2026.11.30</h2>
       <ul>
@@ -1028,9 +1038,9 @@
     <span>Foldlet</span> <span class="site-version">2026.12.01</span> · <a href="#" data-show-tab="changes">What's new</a>
   </footer>
 
-<script src="web/puzzles-ru.js?v=2026-12-01-3"></script>
-<script src="web/chess.js?v=2026-12-01-3"></script>
-<script src="web/i18n.js?v=2026-12-01-3"></script>
-<script src="web/app.js?v=2026-12-01-3"></script>
+<script src="web/puzzles-ru.js?v=2026-12-01-7"></script>
+<script src="web/chess.js?v=2026-12-01-7"></script>
+<script src="web/i18n.js?v=2026-12-01-7"></script>
+<script src="web/app.js?v=2026-12-01-7"></script>
 </body>
 </html>

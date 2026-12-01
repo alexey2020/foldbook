@@ -42,12 +42,17 @@ build step, no network access.
   own text to edit its raw text; click anywhere else (or another page) to
   render it again. A page with a preset is only selected by a click: it's
   set up in the Preset panel, and **Edit as text** there opens its line.
+- Drag a page onto another page to swap their contents (on a touch screen,
+  hold the page first). With the back side shown, any two of the 16 pages
+  can be swapped. Ctrl+Z undoes the last swap, like it undoes Del.
 - The **Format** panel (shown when the selected page has no preset):
   its buttons (bold, italic, bullet list, numbered list, divider, table,
   picture, colors) apply to the page being edited,
   or, if none is open, to the last page clicked. The list buttons toggle: pressed on
   lines that are already that kind of list, they turn them back into plain
-  lines.
+  lines. Bold, italic and colors toggle too: pressed on text that already has
+  the style, they take it off. Over several lines (or a whole list line) the
+  marks go on each line after its list marker, since marks don't span lines.
 - **Show page numbers** toggles the small printed page number on every page.
   Unchecked, it's hidden and that space is freed up for content instead.
 - **Back side (pages 9-16)** unchecked hides the back side on screen and
@@ -137,8 +142,8 @@ saved by Export MD, loaded by Import MD and can be edited by hand:
 | Crossword (Russian) | `{{crossword 7}}` grid, `{{crossword 7 clues}}` clues for the facing page, `{{crossword 7 answers}}` (printed upside down); 50 ready-made, built by `tools/puzzles/make_puzzles.py` |
 | Word search (Russian) | `{{filword 7}}`, `{{filword 7 answers}}` (upside down); 50 ready-made |
 | Sudoku | `{{sudoku 483920 medium 4}}` (seed; `easy` / `medium` / `hard`; 1, 2, 4 or 6 per page; always one solution) |
-| Maze | `{{maze 483920 medium}}` (seed; `small` / `medium` / `large`; a perfect maze, top-left in, bottom-right out) |
-| Mandala to color | `{{mandala 483920}}` (the number seeds the pattern; **New mandala** picks a new one; the title shows it) |
+| Maze | `{{maze 483920}}` (seed; a perfect maze, top-left in, bottom-right out) |
+| Mandala to color | `{{mandala 483920}}` (the number seeds the pattern: rings inside, petals / rays / scallops / star points around the edge; **New mandala** picks a new one; the title shows it) |
 | **Games** | |
 | Chess opening | `{{opening 1}}` diagram and moves, `{{opening 1 ideas}}` ideas for the facing page; add `long` for full notation (Ng1-f3); 10 openings, built by `tools/chess/make_chess.py` |
 | Chess board | `{{chess}}` starting position, `{{chess empty}}`, `{{chess FEN \| Caption}}` |
