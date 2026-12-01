@@ -1404,64 +1404,89 @@ body {
   display: block;
 }
 
-/* Cornell notes: topic and date, cues beside notes, summary at the bottom. */
+/* Cornell notes: a title with a date line, then boxed sections (subject,
+   details beside key points, summary) whose rows all share one height. */
 .cell-content .preset-cornell {
   display: flex;
   flex-direction: column;
+  gap: 2.2mm;
 }
 
-.cell-content .cn-topic {
-  flex: 1 1 auto;
+.cell-content .cn-top {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3mm;
 }
 
-.cell-content .jr-blank.cn-date {
-  flex: 0 0 14mm;
+.cell-content .cn-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 5mm;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
-.cell-content .cn-main {
-  flex: 4 1 0;
+.cell-content .cn-date {
+  flex: 0 0 18mm;
+  display: flex;
+  justify-content: space-around;
+  border-bottom: 0.25mm solid #222;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 2.4mm;
+  color: #888;
+  padding: 0 2mm 0.3mm;
+}
+
+.cell-content .cn-box {
   min-height: 0;
-  display: grid;
-  grid-template-columns: 30% 1fr;
-  border-top: 0.4mm solid #444;
-}
-
-.cell-content .cn-col {
   display: flex;
   flex-direction: column;
+  border: 0.25mm solid #222;
+}
+
+.cell-content .cn-row {
+  flex: 1 1 0;
   min-height: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 1mm;
+  border-bottom: 0.2mm solid #b5b5b5;
+  overflow: hidden;
 }
 
-.cell-content .cn-cues {
-  border-right: 0.4mm solid #444;
-  padding-right: 1.5mm;
-}
-
-.cell-content .cn-notes {
-  padding-left: 1.5mm;
+.cell-content .cn-row:last-child {
+  border-bottom: 0;
 }
 
 .cell-content .cn-label {
-  flex: 0 0 auto;
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 2.2mm;
-  font-weight: bold;
-  color: #666;
+  font-size: 2mm;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding-top: 0.8mm;
+  letter-spacing: 0.03em;
+}
+
+.cell-content .cn-topic {
+  font-weight: bold;
+  font-size: 2.8mm;
+}
+
+.cell-content .cn-subject {
+  flex: 2 1 0;
+}
+
+.cell-content .cn-main {
+  flex: 13 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.69fr 1fr;
+  column-gap: 2.6mm;
 }
 
 .cell-content .cn-summary {
-  flex: 1.2 1 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  border-top: 0.4mm solid #444;
-}
-
-.cell-content .cn-summary .cn-col {
-  flex: 1 1 auto;
+  flex: 4 1 0;
 }
 
 /* Storyboard: numbered frames, two writing lines under each. */

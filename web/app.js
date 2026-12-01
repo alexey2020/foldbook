@@ -1242,30 +1242,30 @@
     return presetBlock("staff", new Array(n + 1).join('<div class="staff-row">' + svg + "</div>"));
   }
 
-  // --- Cornell notes: topic and date, a narrow cue column beside the
-  // notes, and a summary at the bottom. {{cornell Photosynthesis}} names
-  // the topic.
+  // --- Cornell notes: a title with a date line, the subject, details
+  // beside key points, and a summary at the bottom, each in a box of
+  // ruled rows. {{cornell Photosynthesis}} prints the subject.
   var CORNELL_TEXT = {
-    en: { topic: "Topic", date: "Date", cues: "Cues", notes: "Notes", summary: "Summary" },
-    ru: { topic: "Тема", date: "Дата", cues: "Вопросы", notes: "Заметки", summary: "Итог" },
-    eo: { topic: "Temo", date: "Dato", cues: "Demandoj", notes: "Notoj", summary: "Resumo" },
+    en: { title: "Cornell notes", subject: "Subject", details: "Details", keys: "Key points", summary: "Summary" },
+    ru: { title: "Конспект Корнелла", subject: "Тема", details: "Заметки", keys: "Главное", summary: "Итог" },
+    eo: { title: "Notoj de Cornell", subject: "Temo", details: "Detaloj", keys: "Ĉefaj punktoj", summary: "Resumo" },
   };
 
+  // The title shrinks to stay on one line beside the date (Russian is long).
   function renderCornell(arg) {
     var w = words(CORNELL_TEXT);
     var topic = (arg || "").trim();
-    var lines = function (n) {
-      return '<div class="jr-lines">' + new Array(n + 1).join('<div class="jr-line"></div>') + "</div>";
-    };
-    var col = function (label, cls, n) {
-      return '<div class="cn-col ' + cls + '"><div class="cn-label">' + escapeHtml(label) + "</div>" + lines(n) + "</div>";
+    // A box: its label row, then `n` empty rows (the first may hold text).
+    var box = function (cls, label, n, first) {
+      var rows = '<div class="cn-row"><span class="cn-label">' + escapeHtml(label) + "</span></div>";
+      for (var i = 0; i < n; i++) rows += '<div class="cn-row">' + (i === 0 && first ? first : "") + "</div>";
+      return '<div class="cn-box ' + cls + '">' + rows + "</div>";
     };
     return presetBlock("cornell",
-      '<div class="jr-date cn-head">' +
-        (topic ? '<b class="cn-topic">' + inlineMd(escapeHtml(topic)) + "</b>" : "<b>" + escapeHtml(w.topic) + '</b><span class="jr-blank"></span>') +
-        escapeHtml(w.date) + '<span class="jr-blank cn-date"></span></div>' +
-      '<div class="cn-main">' + col(w.cues, "cn-cues", 14) + col(w.notes, "cn-notes", 14) + "</div>" +
-      '<div class="cn-summary">' + col(w.summary, "", 4) + "</div>");
+      '<div class="cn-top"><div class="cn-title" style="font-size:' + Math.min(5, 56 / w.title.length).toFixed(2) + 'mm">' + escapeHtml(w.title) + '</div><div class="cn-date"><span>/</span><span>/</span></div></div>' +
+      box("cn-subject", w.subject, 1, topic ? '<span class="cn-topic">' + inlineMd(escapeHtml(topic)) + "</span>" : "") +
+      '<div class="cn-main">' + box("cn-details", w.details, 12) + box("cn-keys", w.keys, 12) + "</div>" +
+      box("cn-summary", w.summary, 3));
   }
 
   // --- Storyboard: {{storyboard 3}}, numbered frames with two lines under

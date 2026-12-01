@@ -8,8 +8,8 @@
 <!-- ?v=... makes browsers fetch these files again after an update instead
      of mixing a new page with old cached scripts. Bump it whenever
      layout.css or anything in web/ changes. -->
-<link rel="stylesheet" href="layout.css?v=2026-12-01-2">
-<link rel="stylesheet" href="web/editor.css?v=2026-12-01-2">
+<link rel="stylesheet" href="layout.css?v=2026-12-01-3">
+<link rel="stylesheet" href="web/editor.css?v=2026-12-01-3">
 <!-- Visit statistics (GoatCounter: no cookies, no personal data). It
      doesn't count opens from a local file or localhost. -->
 <script data-goatcounter="https://alexey2020.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -548,7 +548,7 @@
         <tr><td>На экстренный случай</td><td><code>{{ice}}</code> — карточка ICE: владелец, кому сообщить и телефон, группа крови, аллергия, противопоказания, согласие или запрет на донорство органов, дата и подпись. Всё, кроме подписи, можно заполнить в панели: тогда это печатается на карточке, а пустое остаётся линией или квадратиками для ручки. Группа крови печатается сразу в двух обозначениях: «B (III) Rh+»</td></tr>
         <tr><td>Общие траты</td><td><code>{{expenses 3}}</code> или <code>{{expenses Аня, Боря, Вика}}</code> — 2–4 человека. В каждой строке: что, сумма, кто платил и галочки у тех, кто делит трату. Внизу итог по каждому: заплатил − доля</td></tr>
         <tr class="help-group"><th colspan="2">Учёба и творчество</th></tr>
-        <tr><td>Конспект Корнелла</td><td><code>{{cornell}}</code> — тема и дата, слева узкий столбец для вопросов и ключевых слов, справа заметки, внизу итог в двух-трёх фразах. Тему можно вписать сразу: <code>{{cornell Фотосинтез}}</code></td></tr>
+        <tr><td>Конспект Корнелла</td><td><code>{{cornell}}</code> — заголовок и строка для даты, тема, слева широкий блок для заметок, справа узкий для главного (вопросов, ключевых слов), внизу итог в двух-трёх фразах. Тему можно вписать сразу: <code>{{cornell Фотосинтез}}</code></td></tr>
         <tr><td>Нотный стан</td><td><code>{{staff 8}}</code> — нотная бумага: 6, 8, 10 или 12 станов по пять линеек на странице</td></tr>
         <tr><td>Раскадровка</td><td><code>{{storyboard 3}}</code> — пронумерованные кадры, под каждым две строки для описания: 2 или 3 в столбик, 4 или 6 в два столбца</td></tr>
         <tr class="help-group"><th colspan="2">Головоломки и раскраски</th></tr>
@@ -678,7 +678,7 @@
         <tr><td>In case of emergency</td><td><code>{{ice}}</code>: an ICE card: owner, emergency contact and phone, blood type, allergies, contraindications, consent to or refusal of organ donation, date and signature. Everything but the signature can be filled in in the panel and is then printed; what you leave empty stays a line or tick boxes for a pen. The blood type prints in both notations: "B (III) Rh+"</td></tr>
         <tr><td>Shared expenses</td><td><code>{{expenses 3}}</code> or <code>{{expenses Anna, Boris, Vika}}</code>: 2–4 people. Each row: what, amount, who paid, and ticks for who shares it. Below, a balance per person: paid − share</td></tr>
         <tr class="help-group"><th colspan="2">Study and creativity</th></tr>
-        <tr><td>Cornell notes</td><td><code>{{cornell}}</code>: topic and date, a narrow column on the left for questions and key words, notes on the right, and a two-three sentence summary at the bottom. Name the topic right away: <code>{{cornell Photosynthesis}}</code></td></tr>
+        <tr><td>Cornell notes</td><td><code>{{cornell}}</code>: a title with a date line, the subject, a wide box for details on the left, a narrow one for key points (questions, key words) on the right, and a two-three sentence summary at the bottom. Name the topic right away: <code>{{cornell Photosynthesis}}</code></td></tr>
         <tr><td>Music staff</td><td><code>{{staff 8}}</code>: music paper with 6, 8, 10 or 12 five-line staves on the page</td></tr>
         <tr><td>Storyboard</td><td><code>{{storyboard 3}}</code>: numbered frames with two lines under each to describe the shot: 2 or 3 in a column, 4 or 6 in two columns</td></tr>
         <tr class="help-group"><th colspan="2">Puzzles and coloring</th></tr>
@@ -808,7 +808,7 @@
         <tr><td>Okaze de krizo</td><td><code>{{ice}}</code>: ICE-karto: posedanto, kontaktpersono kaj telefono, sangogrupo, alergioj, kontraŭindikoj, konsento aŭ rifuzo pri organdonaco, dato kaj subskribo. Ĉion krom la subskribo eblas plenigi en la panelo, kaj tiam ĝi presiĝas; kion vi lasas malplena, restas linio aŭ markeskvadratoj por plumo. La sangogrupo presiĝas en ambaŭ notacioj: «B (III) Rh+»</td></tr>
         <tr><td>Komunaj elspezoj</td><td><code>{{expenses 3}}</code> aŭ <code>{{expenses Anna, Boris, Vika}}</code>: 2–4 homoj. En ĉiu linio: kio, sumo, kiu pagis kaj markoj por tiuj, kiuj dividas ĝin. Sube, saldo por ĉiu: pagis − parto</td></tr>
         <tr class="help-group"><th colspan="2">Studo kaj kreado</th></tr>
-        <tr><td>Notoj de Cornell</td><td><code>{{cornell}}</code>: temo kaj dato, maldekstre mallarĝa kolumno por demandoj kaj ŝlosilvortoj, dekstre notoj, malsupre resumo en du-tri frazoj. Vi povas tuj skribi la temon: <code>{{cornell Fotosintezo}}</code></td></tr>
+        <tr><td>Notoj de Cornell</td><td><code>{{cornell}}</code>: titolo kun linio por la dato, la temo, maldekstre larĝa kesto por detaloj, dekstre mallarĝa por ĉefaj punktoj (demandoj, ŝlosilvortoj), malsupre resumo en du-tri frazoj. Vi povas tuj skribi la temon: <code>{{cornell Fotosintezo}}</code></td></tr>
         <tr><td>Muzika liniaro</td><td><code>{{staff 8}}</code>: muzika papero kun 6, 8, 10 aŭ 12 kvinliniaj liniaroj sur la paĝo</td></tr>
         <tr><td>Rakonttabulo</td><td><code>{{storyboard 3}}</code>: numeritaj kadroj kun du linioj sub ĉiu por priskribi la scenon: 2 aŭ 3 en kolumno, 4 aŭ 6 en du kolumnoj</td></tr>
         <tr class="help-group"><th colspan="2">Enigmoj kaj kolorigaĵoj</th></tr>
@@ -1028,9 +1028,9 @@
     <span>Foldlet</span> <span class="site-version">2026.12.01</span> · <a href="#" data-show-tab="changes">What's new</a>
   </footer>
 
-<script src="web/puzzles-ru.js?v=2026-12-01-2"></script>
-<script src="web/chess.js?v=2026-12-01-2"></script>
-<script src="web/i18n.js?v=2026-12-01-2"></script>
-<script src="web/app.js?v=2026-12-01-2"></script>
+<script src="web/puzzles-ru.js?v=2026-12-01-3"></script>
+<script src="web/chess.js?v=2026-12-01-3"></script>
+<script src="web/i18n.js?v=2026-12-01-3"></script>
+<script src="web/app.js?v=2026-12-01-3"></script>
 </body>
 </html>

@@ -130,7 +130,7 @@ saved by Export MD, loaded by Import MD and can be edited by hand:
 | In case of emergency | `{{ice}}`, or filled in from the panel: `{{ice name=... \| contact=... \| relation=friend \| phone=... \| blood=B+ \| allergy=no \| conditions=... \| organs=yes \| date=2026-11-29}}`; empty fields stay lines or tick boxes, the signature is by hand; blood type prints as "B (III) Rh+" |
 | Shared expenses | `{{expenses 3}}` or `{{expenses Anna, Boris, Vika}}` (2-4 people; what, amount, who paid, ticks for who shares; balance per person = paid − share) |
 | **Study and creativity** | |
-| Cornell notes | `{{cornell}}` or `{{cornell Photosynthesis}}` (topic and date, a cue column beside the notes, a summary at the bottom) |
+| Cornell notes | `{{cornell}}` or `{{cornell Photosynthesis}}` (title and date line, subject, details beside key points, summary; boxed ruled rows) |
 | Music staff | `{{staff 8}}` (6, 8, 10 or 12 five-line staves) |
 | Storyboard | `{{storyboard 3}}` (numbered frames with two lines each; 2-3 in a column, 4 or 6 in two columns) |
 | **Puzzles and coloring** | |
