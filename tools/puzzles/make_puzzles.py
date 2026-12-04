@@ -2,10 +2,12 @@
 
     python -X utf8 tools/puzzles/make_puzzles.py
 
-Reads words-ru.md (lines "СЛОВО — описание" under "## Тема" headings) and
-writes web/puzzles-ru.js: window.FOLDLET_PUZZLES = {crosswords, filwords}.
-The output is deterministic (fixed seed), so rerunning it gives the same
-puzzles unless the word list changes.
+Reads crosswords-ru.md (crosswords: one per "## Тема", lines
+"СЛОВО — вопрос") and words-ru.md (word searches, same format) and writes
+web/puzzles-ru.js: window.FOLDLET_PUZZLES = {crosswords, filwords}.
+The output is deterministic (fixed seeds), so rerunning it gives the same
+puzzles unless a list changes. Word searches still replay the old
+words-ru.md crossword pass first, so their numbers stay as they were.
 
 Crossword: words placed freely, crossing at shared letters, never touching
 side by side; the best of many random attempts is kept (most words, most
@@ -16,16 +18,20 @@ import io, json, os, random, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "words-ru.md")
+CW_SRC = os.path.join(HERE, "crosswords-ru.md")
 OUT = os.path.join(HERE, "..", "..", "web", "puzzles-ru.js")
 
 N_CROSSWORDS = 50
 N_FILWORDS = 50
 CW_MAX_W, CW_MAX_H = 12, 14     # crossword grid limits, cells
-CW_TARGET = 13                  # stop adding words here
+CW_TARGET = 13                  # stop adding words here (old pass)
+CW_THEMED_TARGET = 18           # words per crossword from crosswords-ru.md
+CW_CLUE_CHARS = 720             # clue text that fits the clues page
 FW_W, FW_H = 10, 11             # word search grid
 FW_WORDS = 10
 
 rng = random.Random(20261129)
+cw_rng = random.Random(20261204)
 
 # Hand-made crosswords, added after the generated ones (so their numbers
 # don't shift): [word, clue, x, y, dir].
@@ -39,9 +45,9 @@ HANDMADE = [
 ]
 
 
-def load():
+def load(src=SRC):
     themes = []
-    for line in io.open(SRC, encoding="utf-8"):
+    for line in io.open(src, encoding="utf-8"):
         line = line.rstrip()
         if line.startswith("## "):
             themes.append((line[3:].strip(), []))
@@ -58,7 +64,7 @@ def norm(w):
 
 # ---------- crossword
 
-def layout(pool, attempts=400):
+def layout(pool, attempts=400, target=CW_TARGET, clue_chars=None):
     """pool: [(word, clue)]. Returns the best placement found:
     [(word, clue, x, y, dir)] with dir 0 = across, 1 = down, normalized
     so the top-left cell is (0, 0)."""
@@ -108,10 +114,12 @@ def layout(pool, attempts=400):
         put(norm(first[0]), first[1], 0, 0, 0)
         used = {first[0]}
         progress = True
-        while progress and len(placed) < CW_TARGET:
+        while progress and len(placed) < target:
             progress = False
             for word, clue in order:
-                if word in used or len(placed) >= CW_TARGET:
+                if word in used or len(placed) >= target:
+                    continue
+                if clue_chars and sum(len(p[1]) + 4 for p in placed) + len(clue) + 4 > clue_chars:
                     continue
                 w = norm(word)
                 cands = []
@@ -253,10 +261,26 @@ def filwords(themes, usage):
     return out
 
 
+def themed_crosswords(themes):
+    """One crossword per theme of crosswords-ru.md, as many words as fit
+    the grid and the clues page."""
+    global rng
+    old, rng = rng, cw_rng
+    out = []
+    for name, ws in themes:
+        placed, w, h = layout(ws, attempts=1500, target=CW_THEMED_TARGET, clue_chars=CW_CLUE_CHARS)
+        out.append({"theme": name, "w": w, "h": h, "words": placed})
+    rng = old
+    return out
+
+
 def main():
     themes = load()
-    cws, usage = crosswords(themes)
+    # The old crosswords from words-ru.md are no longer published, but
+    # building them keeps the random sequence, so word searches don't change.
+    _old, usage = crosswords(themes)
     fws = filwords(themes, usage)
+    cws = themed_crosswords(load(CW_SRC))
     data = {
         "crosswords": [{"theme": c["theme"], "w": c["w"], "h": c["h"],
                         "words": [[w, clue, x, y, d] for (w, clue, x, y, d) in c["words"]]} for c in cws] + HANDMADE,
@@ -271,7 +295,7 @@ def main():
     n = [len(c["words"]) for c in cws]
     print("crosswords:", len(cws), "words per crossword min/avg/max:", min(n), round(sum(n) / len(n), 1), max(n))
     print("sizes:", sorted({(c["w"], c["h"]) for c in cws}))
-    print("word use in crosswords:", sorted({v for v in usage.values()}), "unused:", [k for k, v in usage.items() if v == 0])
+    print("clue chars:", [sum(len(t[1]) for t in c["words"]) for c in cws])
     print("filwords:", len(fws), "bytes:", len(js.encode("utf-8")))
 
 
