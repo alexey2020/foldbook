@@ -8,8 +8,8 @@
 <!-- ?v=... makes browsers fetch these files again after an update instead
      of mixing a new page with old cached scripts. Bump it whenever
      layout.css or anything in web/ changes. -->
-<link rel="stylesheet" href="layout.css?v=2026-12-01-11">
-<link rel="stylesheet" href="web/editor.css?v=2026-12-01-11">
+<link rel="stylesheet" href="layout.css?v=2026-12-04-40">
+<link rel="stylesheet" href="web/editor.css?v=2026-12-04-40">
 <!-- Visit statistics (GoatCounter: no cookies, no personal data). It
      doesn't count opens from a local file or localhost. -->
 <script data-goatcounter="https://alexey2020.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -29,8 +29,6 @@
       <button class="tab" type="button" role="tab" data-tab="changes" aria-selected="false">What's new</button>
     </nav>
     <div class="actions">
-      <button id="btn-demo" class="btn btn-ghost" type="button">Load demo</button>
-      <button id="btn-clear" class="btn btn-ghost" type="button">Clear all</button>
       <button id="btn-import-md" class="btn" type="button">Import MD</button>
       <button id="btn-export-md" class="btn" type="button">Export MD</button>
       <button id="btn-print" class="btn btn-primary" type="button">Print / Save PDF</button>
@@ -60,7 +58,7 @@
             </optgroup>
             <optgroup label="Journals and trackers">
               <option value="journal">Journal</option>
-              <option value="tracker">100 hours / days</option>
+              <option value="tracker">Challenge</option>
               <option value="wheel">Wheel of life</option>
             </optgroup>
             <optgroup label="Cards and records">
@@ -287,9 +285,10 @@
         </div>
         <div class="options" id="tracker-options" hidden>
           <div class="row">
+            <input id="tracker-length" type="number" min="1" max="2210" step="1" value="100" aria-label="Duration" title="How long: the first page holds up to 110 cells, each next page 140 more">
             <select id="tracker-unit" aria-label="Track">
-              <option value="hours">100 hours</option>
-              <option value="days">100 days</option>
+              <option value="hours">hours</option>
+              <option value="days">days</option>
             </select>
             <select id="tracker-shape" aria-label="Cell shape">
               <option value="squares">Squares</option>
@@ -303,9 +302,10 @@
             <label class="checkbox-label"><input id="tracker-hints" type="checkbox" checked> Hints</label>
           </div>
           <div class="row">
-            <label class="field-label">Already done <input id="tracker-done" type="number" min="0" max="100" step="1" value="0" aria-label="Already done" title="Cells to print pre-shaded, to carry a challenge over from an earlier booklet"></label>
+            <label class="field-label">Already done <input id="tracker-done" type="number" min="0" max="2210" step="1" value="0" aria-label="Already done" title="Cells to print pre-shaded, to carry a challenge over from an earlier booklet"></label>
             <button id="btn-tracker-now" class="btn" type="button" title="Count the cells from the start up to now">Up to now</button>
           </div>
+          <p id="tracker-pages" class="panel-hint"></p>
         </div>
         <button id="btn-edit-text" class="link-btn" type="button" hidden title="Open this page's preset line to change it by hand">Edit as text</button>
       </section>
@@ -372,9 +372,35 @@
         </div>
       </section>
 
+      <section class="panel-card pages-card">
+        <div class="pages-row">
+          <button id="btn-undo" class="btn btn-ghost btn-icon" type="button" title="Back (Ctrl+Z)" aria-label="Back (Ctrl+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H4V2M4.5 7A8.5 8.5 0 1 1 3.5 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="btn-redo" class="btn btn-ghost btn-icon" type="button" title="Forward (Ctrl+Y)" aria-label="Forward (Ctrl+Y)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7h5V2M19.5 7A8.5 8.5 0 1 0 20.5 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="btn-clear" class="btn btn-ghost btn-clear-all" type="button">Clear all</button>
+        </div>
+        <select id="booklet-select" class="booklet-select" aria-label="Ready-made booklets" title="Fill all pages with a ready-made booklet (Ctrl+Z brings your pages back)">
+          <option value="" selected>Booklets…</option>
+          <option value="demo">All presets (demo)</option>
+          <optgroup label="Windows">
+            <option value="powertoys">Microsoft PowerToys guide</option>
+            <option value="sysinternals">Microsoft Sysinternals guide</option>
+          </optgroup>
+          <optgroup label="Programming">
+            <option value="linux">Linux command line</option>
+            <option value="python">Python</option>
+            <option value="cpp">C++</option>
+            <option value="claude">Claude and Claude Code</option>
+          </optgroup>
+          <optgroup label="Poetry">
+            <option value="silverage">Poets of the Russian Silver Age</option>
+            <option value="blake">The poetry of William Blake</option>
+          </optgroup>
+        </select>
+      </section>
+
       <section class="panel-card">
         <h2>How to fold</h2>
-        <p class="panel-hint">One A4 sheet, one cut, a few folds: a pocket booklet.</p>
+        <p class="fold-caption">One A4 sheet, one cut, a few folds: a pocket booklet.</p>
         <div class="fold-steps fold-steps-panel">
           <figure><img src="web/img/fold-1.svg" alt="" loading="lazy"><figcaption>1. <span>The printed sheet</span></figcaption></figure>
           <figure><img src="web/img/fold-2.svg" alt="" loading="lazy"><figcaption>2. <span>Creased, with the cut made</span></figcaption></figure>
@@ -382,6 +408,12 @@
           <figure><img src="web/img/fold-4.svg" alt="" loading="lazy"><figcaption>4. <span>The cross: fold it into a stack</span></figcaption></figure>
           <figure><img src="web/img/fold-5.svg" alt="" loading="lazy"><figcaption>5. <span>A booklet, pages still half open</span></figcaption></figure>
           <figure><img src="web/img/fold-6.svg" alt="" loading="lazy"><figcaption>6. <span>Done</span></figcaption></figure>
+        </div>
+        <p class="fold-caption fold-poster-hint">Poster inside the booklets</p>
+        <div class="fold-steps fold-steps-panel">
+          <figure><img src="web/img/fold-poster-1.svg" alt="" loading="lazy"><figcaption>1. <span>Open the booklet at pages 4–5 (or 6–7)</span></figcaption></figure>
+          <figure><img src="web/img/fold-poster-2.svg" alt="" loading="lazy"><figcaption>2. <span>Flip the near pages up</span></figcaption></figure>
+          <figure><img src="web/img/fold-poster-3.svg" alt="" loading="lazy"><figcaption>3. <span>The poster opens</span></figcaption></figure>
         </div>
       </section>
     </aside>
@@ -517,11 +549,24 @@
         <tr><td><code>{red}текст{/red}</code></td><td><span class="ink-red">цветной текст</span></td></tr>
         <tr><td><code>| a | b |</code></td><td>таблица (см. ниже)</td></tr>
         <tr><td><code>![подпись][img-1]</code></td><td>картинка (см. ниже)</td></tr>
+        <tr><td><code># Заголовок</code>, <code>## Подзаголовок</code></td><td>заголовки страницы</td></tr>
+        <tr><td><code>[[Ctrl]]+[[C]]</code></td><td>клавиши: <kbd>Ctrl</kbd>+<kbd>C</kbd></td></tr>
+        <tr><td><code>`код`</code></td><td>команда моноширинным шрифтом</td></tr>
+        <tr><td><code>&gt; совет</code></td><td>заметка на цветном фоне</td></tr>
+        <tr><td><code>{{cover Название | подзаголовок | приписка}}</code></td><td>обложка; с четвёртым полем <code>| verse</code> — обложка для стихов, с орнаментом</td></tr>
+        <tr><td><code>{{nonumber}}</code></td><td>отдельной строкой: страница печатается без номера, и тексту достаётся его место (например, для плаката на развороте A5)</td></tr>
+        <tr><td><code>{{corner}}</code></td><td>отдельной строкой: узор в углу страницы, текст отступает от него. На страницах 11, 16, 12 и 15 узор сам встаёт во внешний угол разворота A5; на других страницах угол задают: <code>{{corner tl}}</code>, <code>tr</code>, <code>bl</code> или <code>br</code></td></tr>
+        <tr><td><code>{{nolines}}</code></td><td>отдельной строкой: на печатном листе вокруг этой страницы нет пунктира сгиба (с её стороны листа). Для плаката A5: сгибаете по линиям с другой стороны, а плакат раскрывается без линий</td></tr>
+        <tr><td><code>{{art tiger fold 60}}</code></td><td>отдельной строкой: картинка из готовых (tiger, lamb, fly, rose, blossom, tree, sweep, hills, london, hourglass). Дальше место: <code>center</code> — в тексте, <code>right</code> / <code>left</code> — сбоку от следующих коротких строк, <code>bg</code> — бледно, фоном внизу, <code>fold</code> — на сгибе плаката A5, половина на 11 и половина на 12 (или на 16 и 15). Потом ширина в мм</td></tr>
       </table>
       <p>Цвета: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. Цвет действует в пределах одной строки и сочетается с жирным: <code>**{blue}Заголовок{/blue}**</code>. Кнопки панели <b>Оформление</b> делают всё то же самое: <b>B</b> и <i>I</i> оборачивают выделенный текст (повторное нажатие снимает стиль; в выделенных строках списка стиль ставится после номера или маркера), кнопки списков превращают выделенные строки в маркированный или нумерованный список (повторное нажатие убирает его), кнопка разделителя вставляет строку <code>---</code>, кнопки таблицы и картинки вставляют таблицу и картинку, цветные кружки красят выделенное. Кнопки работают со страницей, которую вы сейчас редактируете, а если ни одна не открыта — с последней, по которой вы щёлкнули.</p>
       <p><b>Enter</b> в конце пункта списка или чеклиста начинает следующий пункт (у нумерованного — со следующим номером); Enter на пустом пункте заканчивает список. <b>Размер текста</b> в панели «Оформление» меняет размер всего текста страницы (в тексте страницы это строка <code>{{size large}}</code>; бывают <code>small</code>, <code>large</code>, <code>huge</code>). Шаблоны свой размер не меняют.</p>
-      <p>Клавиша <b>Del</b> очищает выбранную страницу — и шаблон, и текст, если страница не открыта для набора. <b>Ctrl+Z</b> сразу после этого возвращает её.</p>
-      <p>Чтобы поменять две страницы местами, перетащите одну на другую. На телефоне или планшете сначала задержите палец на странице. Если показана вторая сторона листа, менять можно любые из 16 страниц. <b>Ctrl+Z</b> отменяет обмен.</p>
+      <p>Клавиша <b>Del</b> очищает выбранную страницу — и шаблон, и текст, если страница не открыта для набора. </p>
+      <p><b>Ctrl+Z</b> или кнопка ↶ в боковой панели (под «Видом») отменяет последнее изменение страниц: шаблон, очистку, обмен, челлендж на несколько страниц, импорт. <b>Ctrl+Y</b> (или <b>Ctrl+Shift+Z</b>) и кнопка ↷ возвращают отменённое. Текст, набранный на странице, отменяется одним шагом, когда страница закрыта.</p>
+      <p>Чтобы поменять две страницы местами, перетащите одну на другую. На телефоне или планшете сначала задержите палец на странице. Если показана вторая сторона листа, менять можно любые из 16 страниц.</p>
+
+      <h2>Готовые книжки</h2>
+      <p>Меню <b>Книжки…</b> в боковой панели, под кнопками истории заполняет все страницы готовой книжкой: примером со всеми шаблонами или одной из книжек на 16 страниц: справочники по Microsoft PowerToys, Microsoft Sysinternals, командам Linux, Python, C++, Claude и Claude Code; стихи поэтов Серебряного века и Уильяма Блейка (стихи — на языке оригинала). Чтобы до нужной страницы было легко добраться, страницы в них разложены так: 1 — обложка, 2–8 — темы, в середине плакат A5 без номеров страниц, с узорами в углах (раскройте книжечку на страницах 4–5 или 6–7 и перекиньте ближние страницы снизу наверх; подсказка есть на обложке), а на страницах 9, 10, 13 и 14, до которых добираются, только вывернув лист, — источники и место для заметок. Книжка — обычный текст: любую страницу можно поправить. Ваши прежние страницы вернёт <b>Ctrl+Z</b>.</p>
 
       <h2>Таблицы</h2>
       <p>Каждая строка таблицы начинается с <code>|</code>, ячейки разделяются <code>|</code>. Если вторая строка состоит из чёрточек (<code>|---|---|</code>), первая становится шапкой. Двоеточия в строке чёрточек выравнивают колонку: <code>:---</code> влево, <code>:---:</code> по центру, <code>---:</code> вправо. В ячейках работают жирный, курсив и цвета. Кнопка таблицы в панели вставляет заготовку.</p>
@@ -551,8 +596,8 @@
         <tr><td>Решение</td><td><code>{{decision}}</code> — сверху строка «Решение», под ней два столбца: плюсы и минусы. Можно сразу вписать, что решаете: <code>{{decision Переезд в Берлин}}</code></td></tr>
         <tr class="help-group"><th colspan="2">Дневники и трекеры</th></tr>
         <tr><td>Дневник благодарности</td><td><code>{{gratitude}}</code> — страница на день: дата, за что я благодарю, лучший момент, настроение (обведите рожицу)</td></tr>
-        <tr><td>100 часов</td><td><code>{{hours 2026-11-25 14:30 squares marks hints}}</code></td></tr>
-        <tr><td>100 дней</td><td><code>{{days 2026-11-25 circles marks hints}}</code></td></tr>
+        <tr><td>Челлендж в часах</td><td><code>{{hours 2026-11-25 14:30 squares marks hints}}</code> — 100 часов; <code>{{hours 48 …}}</code> — 48</td></tr>
+        <tr><td>Челлендж в днях</td><td><code>{{days 365 2026-11-25 circles marks hints}}</code> — больше 100 клеток продолжается на следующих страницах</td></tr>
         <tr><td>Колесо баланса</td><td><code>{{wheel Здоровье, Работа, Деньги, ...}}</code></td></tr>
         <tr class="help-group"><th colspan="2">Карточки и учёт</th></tr>
         <tr><td>QR-код / штрих-код</td><td><code>{{barcode 4600000000000 | Магазин}}</code> — штрих-код карты лояльности с подписью: EAN-13, EAN-8 и UPC-A, если цифры сходятся с контрольной, иначе Code 128. <code>{{qr https://foldlet.app | Подпись}}</code> — QR-код для любого текста или ссылки. Печатайте в масштабе 100%, чтобы код читался сканером</td></tr>
@@ -563,7 +608,7 @@
         <tr><td>Нотный стан</td><td><code>{{staff 8}}</code> — нотная бумага: 6, 8, 10 или 12 станов по пять линеек на странице</td></tr>
         <tr><td>Раскадровка</td><td><code>{{storyboard 3}}</code> — пронумерованные кадры, под каждым две строки для описания: 2 или 3 в столбик, 4 или 6 в два столбца</td></tr>
         <tr class="help-group"><th colspan="2">Головоломки и раскраски</th></tr>
-        <tr><td>Кроссворд</td><td>50 готовых кроссвордов на русском и шуточный № 51 «По мотивам поэзии Пушкина»: <code>{{crossword 7}}</code> — сетка, <code>{{crossword 7 clues}}</code> — вопросы, <code>{{crossword 7 answers}}</code> — ответы (печатаются вверх ногами, чтобы не подсмотреть случайно). Вопросы удобно поставить на соседнюю страницу разворота: 2 и 3, 4 и 5, 6 и 7. Ответы — на отдельную страницу, например последнюю</td></tr>
+        <tr><td>Кроссворд</td><td>12 тематических кроссвордов на русском (космос, время, биология, нейросети, языки, спорт, искусство, мифология, литература, музыка, кино, интернет) и шуточный № 13 «По мотивам поэзии Пушкина»: <code>{{crossword 7}}</code> — сетка, <code>{{crossword 7 clues}}</code> — вопросы, <code>{{crossword 7 answers}}</code> — ответы (печатаются вверх ногами, чтобы не подсмотреть случайно). Вопросы удобно поставить на соседнюю страницу разворота: 2 и 3, 4 и 5, 6 и 7. Ответы — на отдельную страницу, например последнюю</td></tr>
         <tr><td>Филворд</td><td>50 готовых филвордов на русском: <code>{{filword 7}}</code> — сетка букв и список слов, которые нужно найти (по горизонтали, вертикали и диагонали); <code>{{filword 7 answers}}</code> — ответы, тоже вверх ногами</td></tr>
         <tr><td>Судоку</td><td><code>{{sudoku 483920 medium 4}}</code> — номер-seed, уровень (<code>easy</code>, <code>medium</code>, <code>hard</code>) и сколько штук на странице (1, 2, 4 или 6). У каждой ровно одно решение. Кнопка <b>Новое судоку</b> даёт новые</td></tr>
         <tr><td>Лабиринт</td><td><code>{{maze 483920}}</code> — номер-seed. Кнопка <b>Новый лабиринт</b> рисует новый</td></tr>
@@ -576,7 +621,8 @@
         <tr><td>Yatzy</td><td><code>{{yatzy 4}}</code> — бланк для записи очков, 1–6 игроков; у каждой строки мелко подсказано, как она считается</td></tr>
       </table>
       <p>Над шаблоном можно добавить строку текста, например заголовок: нажмите <b>Изменить как текст</b> и напишите её над строкой шаблона — шаблон займёт оставшееся место.</p>
-      <p><b>100 часов / 100 дней</b> — сетка 10×10, по клетке на час или день, чтобы закрашивать карандашом. Слова после <code>hours</code>/<code>days</code>: дата (и время для часов) начала — без неё поля Начало/Конец остаются пустыми для записи от руки; <code>squares</code> или <code>circles</code> — форма клеток; <code>marks</code> — отметки начала нового дня (для часов) или месяца (для дней); <code>hints</code> — бледные подсказки в клетках: для часов время окончания часа, для дней число; <code>done 50</code> — первые 50 клеток уже закрашены серым (подсказки видны сквозь заливку), чтобы перенести начатый челлендж в новый буклет. В панели это поле «Уже пройдено», а кнопка «По сейчас» (для часов) или «По сегодня» (для дней) считает клетки от начала до текущего момента.</p>
+      <p><b>Челлендж</b>: в панели выберите продолжительность и единицы — часы или дни. На первой странице заголовок и до 110 клеток; если клеток больше, челлендж сам продолжается на следующих страницах — без заголовка, по 140 клеток (строка с <code>part 2</code>, <code>part 3</code>…). Под настройками видно, какие страницы он займёт. Если на них уже что-то есть, перед заменой появится вопрос. Если не хватает страниц до 16-й, остаток обрезается.</p>
+      <p><b>Челлендж</b> — сетка 10×10, по клетке на час или день, чтобы закрашивать карандашом. Слова после <code>hours</code>/<code>days</code>: дата (и время для часов) начала — без неё поля Начало/Конец остаются пустыми для записи от руки; <code>squares</code> или <code>circles</code> — форма клеток; <code>marks</code> — отметки начала нового дня (для часов) или месяца (для дней); <code>hints</code> — бледные подсказки в клетках: для часов время окончания часа, для дней число; <code>done 50</code> — первые 50 клеток уже закрашены серым (подсказки видны сквозь заливку), чтобы перенести начатый челлендж в новый буклет. В панели это поле «Уже пройдено», а кнопка «По сейчас» (для часов) или «По сегодня» (для дней) считает клетки от начала до текущего момента.</p>
 
       <h2>Файлы</h2>
       <ul>
@@ -608,6 +654,13 @@
         <figure><img src="web/img/fold-4.svg" alt="Получился крест: сложите его стопкой" loading="lazy"><figcaption>4. Получился крест: сложите его стопкой</figcaption></figure>
         <figure><img src="web/img/fold-5.svg" alt="Книжка, страницы ещё полураскрыты" loading="lazy"><figcaption>5. Книжка, страницы ещё полураскрыты</figcaption></figure>
         <figure><img src="web/img/fold-6.svg" alt="Готово" loading="lazy"><figcaption>6. Готово</figcaption></figure>
+      </div>
+      <h3>Плакат внутри книжки</h3>
+      <p>Страницы 11, 16, 12 и 15 вместе — это лист A5. Готовые книжки кладут туда главную шпаргалку или стихи, а шаблон «Скрытый постер» — одну большую картинку.</p>
+      <div class="fold-steps">
+        <figure><img src="web/img/fold-poster-1.svg" alt="Книжка раскрыта на страницах 4–5" loading="lazy"><figcaption>1. Раскройте книжку на страницах 4–5 (или 6–7)</figcaption></figure>
+        <figure><img src="web/img/fold-poster-2.svg" alt="Ближние страницы перекидываются наверх" loading="lazy"><figcaption>2. Перекиньте ближние страницы снизу наверх</figcaption></figure>
+        <figure><img src="web/img/fold-poster-3.svg" alt="Плакат раскрывается" loading="lazy"><figcaption>3. Плакат раскрывается</figcaption></figure>
       </div>
     
       <h2>Откуда взялся Foldlet</h2>
@@ -650,11 +703,24 @@
         <tr><td><code>{red}text{/red}</code></td><td><span class="ink-red">colored text</span></td></tr>
         <tr><td><code>| a | b |</code></td><td>a table (see below)</td></tr>
         <tr><td><code>![caption][img-1]</code></td><td>a picture (see below)</td></tr>
+        <tr><td><code># Heading</code>, <code>## Subheading</code></td><td>page headings</td></tr>
+        <tr><td><code>[[Ctrl]]+[[C]]</code></td><td>keys: <kbd>Ctrl</kbd>+<kbd>C</kbd></td></tr>
+        <tr><td><code>`code`</code></td><td>a command in monospace</td></tr>
+        <tr><td><code>&gt; tip</code></td><td>a note on a colored background</td></tr>
+        <tr><td><code>{{cover Title | subtitle | small print}}</code></td><td>a cover page; a fourth field <code>| verse</code> makes a poetry cover with an ornament</td></tr>
+        <tr><td><code>{{nonumber}}</code></td><td>on its own line: the page prints without its number and the text gets that space (e.g. for a poster on the A5 spread)</td></tr>
+        <tr><td><code>{{corner}}</code></td><td>on its own line: an ornament in a page corner, and the text keeps clear of it. On pages 11, 16, 12 and 15 it goes to the outer corner of the A5 spread by itself; elsewhere name the corner: <code>{{corner tl}}</code>, <code>tr</code>, <code>bl</code> or <code>br</code></td></tr>
+        <tr><td><code>{{nolines}}</code></td><td>on its own line: no dashed fold lines around this page on the printed sheet (on its side). For the A5 poster: you fold along the lines on the other side, and the poster opens without lines across it</td></tr>
+        <tr><td><code>{{art tiger fold 60}}</code></td><td>on its own line: a ready-made picture (tiger, lamb, fly, rose, blossom, tree, sweep, hills, london, hourglass). Then the place: <code>center</code> in the text, <code>right</code> / <code>left</code> beside the next short lines, <code>bg</code> faint behind the bottom, <code>fold</code> across the fold of the A5 poster, half on 11 and half on 12 (or on 16 and 15). Then the width in mm</td></tr>
       </table>
       <p>Colors: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. A color works within one line and combines with bold: <code>**{blue}Title{/blue}**</code>. The <b>Format</b> panel's buttons do all of this for you: <b>B</b> and <i>I</i> wrap the selected text (press again to take the style off; in selected list lines it goes after the number or marker), the list buttons turn the selected lines into a bullet or numbered list (press again to undo it), the divider button inserts a <code>---</code> line, the table and picture buttons insert a table or a picture, and the color dots color the selection. They work on the page you're editing, or, if none is open, on the last page you clicked.</p>
       <p><b>Enter</b> at the end of a list or checklist item starts the next item (a numbered list counts on); Enter on an empty item ends the list. <b>Text size</b> in the Format panel sets the size of all the text on the page (in the page text it is a <code>{{size large}}</code> line; the sizes are <code>small</code>, <code>large</code>, <code>huge</code>). Presets keep their own size.</p>
-      <p><b>Del</b> clears the selected page, a preset or text, when no page is open for typing. <b>Ctrl+Z</b> right after brings it back.</p>
-      <p>To swap two pages, drag one onto the other. On a phone or tablet, hold your finger on the page first. With the back side shown, any of the 16 pages can be swapped. <b>Ctrl+Z</b> undoes the swap.</p>
+      <p><b>Del</b> clears the selected page, a preset or text, when no page is open for typing. </p>
+      <p><b>Ctrl+Z</b> or the ↶ button in the side panel (below View) undoes the last change to the pages: a preset, a clear, a swap, a challenge over several pages, an import. <b>Ctrl+Y</b> (or <b>Ctrl+Shift+Z</b>) and the ↷ button bring it back. Text typed on a page is undone in one step once the page is closed.</p>
+      <p>To swap two pages, drag one onto the other. On a phone or tablet, hold your finger on the page first. With the back side shown, any of the 16 pages can be swapped.</p>
+
+      <h2>Ready-made booklets</h2>
+      <p>The <b>Booklets…</b> menu in the side panel, below the history buttons, fills all pages with a ready-made booklet: the demo with every preset, or a 16-page booklet: guides to Microsoft PowerToys, Microsoft Sysinternals, the Linux command line, Python, C++, Claude and Claude Code; poems of the Russian Silver Age and of William Blake (in the original language). They are laid out so every page is easy to reach: 1 is the cover, 2–8 the topics, and in the middle an A5 poster with no page numbers and ornaments in its corners (open the booklet at pages 4–5 or 6–7 and flip the near pages up; the cover says so too); pages 9, 10, 13 and 14, which you only reach by turning the sheet inside out, hold the sources and room for notes. A booklet is plain page text, so you can edit any page. <b>Ctrl+Z</b> brings your old pages back.</p>
 
       <h2>Tables</h2>
       <p>Every table line starts with <code>|</code>, with <code>|</code> between cells. If the second line is dashes (<code>|---|---|</code>), the first line becomes the header. Colons in the dash line align a column: <code>:---</code> left, <code>:---:</code> center, <code>---:</code> right. Bold, italic and colors work inside cells. The table button in the panel inserts a starter table.</p>
@@ -684,8 +750,8 @@
         <tr><td>Decision</td><td><code>{{decision}}</code>: a "Decision" line on top, then two columns, pros and cons. You can name it right away: <code>{{decision Move to Berlin}}</code></td></tr>
         <tr class="help-group"><th colspan="2">Journals and trackers</th></tr>
         <tr><td>Gratitude journal</td><td><code>{{gratitude}}</code>: a page for one day: date, what I'm grateful for, the best moment, mood (circle a face)</td></tr>
-        <tr><td>100 hours</td><td><code>{{hours 2026-11-25 14:30 squares marks hints}}</code></td></tr>
-        <tr><td>100 days</td><td><code>{{days 2026-11-25 circles marks hints}}</code></td></tr>
+        <tr><td>Challenge in hours</td><td><code>{{hours 2026-11-25 14:30 squares marks hints}}</code>: 100 hours; <code>{{hours 48 …}}</code>: 48</td></tr>
+        <tr><td>Challenge in days</td><td><code>{{days 365 2026-11-25 circles marks hints}}</code>: more than 100 cells goes on to the next pages</td></tr>
         <tr><td>Wheel of life</td><td><code>{{wheel Health, Career, Money, ...}}</code></td></tr>
         <tr class="help-group"><th colspan="2">Cards and records</th></tr>
         <tr><td>QR code / barcode</td><td><code>{{barcode 4006381333931 | Shop}}</code>: a loyalty card barcode with a caption: EAN-13, EAN-8 or UPC-A when the digits have a valid check digit, otherwise Code 128. <code>{{qr https://foldlet.app | Caption}}</code>: a QR code for any text or link. Print at 100% scale so scanners can read it</td></tr>
@@ -696,7 +762,7 @@
         <tr><td>Music staff</td><td><code>{{staff 8}}</code>: music paper with 6, 8, 10 or 12 five-line staves on the page</td></tr>
         <tr><td>Storyboard</td><td><code>{{storyboard 3}}</code>: numbered frames with two lines under each to describe the shot: 2 or 3 in a column, 4 or 6 in two columns</td></tr>
         <tr class="help-group"><th colspan="2">Puzzles and coloring</th></tr>
-        <tr><td>Crossword</td><td>50 ready-made crosswords in Russian, plus a joke one, No. 51, "after Pushkin": <code>{{crossword 7}}</code> the grid, <code>{{crossword 7 clues}}</code> the clues, <code>{{crossword 7 answers}}</code> the answers (printed upside down, so nobody reads them by accident). Put the clues on the facing page of a spread: 2 and 3, 4 and 5, 6 and 7; the answers on a page of their own, such as the last one</td></tr>
+        <tr><td>Crossword</td><td>12 themed crosswords in Russian (space, time, biology, neural networks, languages, sport, art, mythology, literature, music, film, the internet), plus a joke one, No. 13, "after Pushkin": <code>{{crossword 7}}</code> the grid, <code>{{crossword 7 clues}}</code> the clues, <code>{{crossword 7 answers}}</code> the answers (printed upside down, so nobody reads them by accident). Put the clues on the facing page of a spread: 2 and 3, 4 and 5, 6 and 7; the answers on a page of their own, such as the last one</td></tr>
         <tr><td>Word search</td><td>50 ready-made word searches, in Russian: <code>{{filword 7}}</code> a grid of letters and the words to find (across, down and diagonally); <code>{{filword 7 answers}}</code> the answers, also upside down</td></tr>
         <tr><td>Sudoku</td><td><code>{{sudoku 483920 medium 4}}</code>: a seed number, the level (<code>easy</code>, <code>medium</code>, <code>hard</code>) and how many per page (1, 2, 4 or 6). Each has exactly one solution. <b>New sudoku</b> makes new ones</td></tr>
         <tr><td>Maze</td><td><code>{{maze 483920}}</code>: a seed number. <b>New maze</b> draws a new one</td></tr>
@@ -709,7 +775,8 @@
         <tr><td>Yatzy</td><td><code>{{yatzy 4}}</code>: a score sheet for 1–6 players; each row has a small hint on how it scores</td></tr>
       </table>
       <p>A preset can have a line of text above it, such as a title: press <b>Edit as text</b> and write it above the preset line — the preset takes the remaining space.</p>
-      <p><b>100 hours / 100 days</b> is a 10 × 10 grid, one cell per hour or day, to shade in with a pencil. Words after <code>hours</code>/<code>days</code>: the start date (and time, for hours) — leave it out to get blank Start/End lines to fill in by hand; <code>squares</code> or <code>circles</code> — the cell shape; <code>marks</code> — mark where each new day (hours) or month (days) begins; <code>hints</code> — pale hints in the cells: the time each hour ends, or the day of the month; <code>done 50</code> — the first 50 cells come shaded in grey (the hints show through), to carry a challenge over into a new booklet. In the panel that's the "Already done" field; "Up to now" (hours) or "Up to today" (days) counts the cells from the start to this moment.</p>
+      <p><b>Challenge</b>: in the panel pick how long and the unit, hours or days. The first page has the title and up to 110 cells; more goes on to the next pages by itself, with no title and 140 cells each (lines with <code>part 2</code>, <code>part 3</code>…). Below the options you see which pages it takes. If they already hold something, you're asked before it's replaced. If it runs past page 16, the rest is cut off.</p>
+      <p><b>Challenge</b> is a 10 × 10 grid, one cell per hour or day, to shade in with a pencil. Words after <code>hours</code>/<code>days</code>: the start date (and time, for hours) — leave it out to get blank Start/End lines to fill in by hand; <code>squares</code> or <code>circles</code> — the cell shape; <code>marks</code> — mark where each new day (hours) or month (days) begins; <code>hints</code> — pale hints in the cells: the time each hour ends, or the day of the month; <code>done 50</code> — the first 50 cells come shaded in grey (the hints show through), to carry a challenge over into a new booklet. In the panel that's the "Already done" field; "Up to now" (hours) or "Up to today" (days) counts the cells from the start to this moment.</p>
 
       <h2>Files</h2>
       <ul>
@@ -741,6 +808,13 @@
         <figure><img src="web/img/fold-4.svg" alt="The cross: fold it into a stack" loading="lazy"><figcaption>4. The cross: fold it into a stack</figcaption></figure>
         <figure><img src="web/img/fold-5.svg" alt="A booklet, pages still half open" loading="lazy"><figcaption>5. A booklet, pages still half open</figcaption></figure>
         <figure><img src="web/img/fold-6.svg" alt="Done" loading="lazy"><figcaption>6. Done</figcaption></figure>
+      </div>
+      <h3>The poster inside</h3>
+      <p>Pages 11, 16, 12 and 15 together make one A5 sheet. The ready-made booklets put their main cheat sheet or poems there; the Hidden poster preset puts one big picture there.</p>
+      <div class="fold-steps">
+        <figure><img src="web/img/fold-poster-1.svg" alt="The booklet open at pages 4–5" loading="lazy"><figcaption>1. Open the booklet at pages 4–5 (or 6–7)</figcaption></figure>
+        <figure><img src="web/img/fold-poster-2.svg" alt="The near pages flipping up" loading="lazy"><figcaption>2. Flip the near pages up</figcaption></figure>
+        <figure><img src="web/img/fold-poster-3.svg" alt="The poster opens" loading="lazy"><figcaption>3. The poster opens</figcaption></figure>
       </div>
     
       <h2>Where Foldlet comes from</h2>
@@ -783,11 +857,24 @@
         <tr><td><code>{red}teksto{/red}</code></td><td><span class="ink-red">kolora teksto</span></td></tr>
         <tr><td><code>| a | b |</code></td><td>tabelo (vidu sube)</td></tr>
         <tr><td><code>![subskribo][img-1]</code></td><td>bildo (vidu sube)</td></tr>
+        <tr><td><code># Titolo</code>, <code>## Subtitolo</code></td><td>titoloj de la paĝo</td></tr>
+        <tr><td><code>[[Ctrl]]+[[C]]</code></td><td>klavoj: <kbd>Ctrl</kbd>+<kbd>C</kbd></td></tr>
+        <tr><td><code>`kodo`</code></td><td>komando en egallarĝa tiparo</td></tr>
+        <tr><td><code>&gt; konsilo</code></td><td>noto sur kolora fono</td></tr>
+        <tr><td><code>{{cover Titolo | subtitolo | noteto}}</code></td><td>kovrilo; kun kvara kampo <code>| verse</code> — poezia kovrilo kun ornamo</td></tr>
+        <tr><td><code>{{nonumber}}</code></td><td>sur aparta linio: la paĝo presiĝas sen sia numero, kaj la teksto ricevas ĝian lokon (ekz. por afiŝo sur la A5-duopaĝo)</td></tr>
+        <tr><td><code>{{corner}}</code></td><td>sur aparta linio: ornamo en angulo de la paĝo, kaj la teksto restas for de ĝi. Sur la paĝoj 11, 16, 12 kaj 15 ĝi mem iras al la ekstera angulo de la A5-duopaĝo; aliloke nomu la angulon: <code>{{corner tl}}</code>, <code>tr</code>, <code>bl</code> aŭ <code>br</code></td></tr>
+        <tr><td><code>{{nolines}}</code></td><td>sur aparta linio: sur la presita folio ne estas punktitaj faldlinioj ĉirkaŭ ĉi tiu paĝo (sur ĝia flanko). Por la A5-afiŝo: oni faldas laŭ la linioj de la alia flanko, kaj la afiŝo malfermiĝas sen linioj</td></tr>
+        <tr><td><code>{{art tiger fold 60}}</code></td><td>sur aparta linio: preta bildo (tiger, lamb, fly, rose, blossom, tree, sweep, hills, london, hourglass). Poste la loko: <code>center</code> en la teksto, <code>right</code> / <code>left</code> apud la sekvaj mallongaj linioj, <code>bg</code> pale malantaŭ la malsupro, <code>fold</code> trans la faldo de la A5-afiŝo, duono sur 11 kaj duono sur 12 (aŭ sur 16 kaj 15). Poste la larĝo en mm</td></tr>
       </table>
       <p>Koloroj: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. Koloro validas ene de unu linio kaj kombiniĝas kun grasa: <code>**{blue}Titolo{/blue}**</code>. La butonoj de la panelo <b>Formato</b> faras ĉion ĉi por vi: <b>B</b> kaj <i>I</i> ĉirkaŭas la elektitan tekston (premu denove por forigi la stilon; en elektitaj listaj linioj ĝi venas post la numero aŭ marko), la listaj butonoj faras el la elektitaj linioj bulan aŭ numeritan liston (premu denove por malfari ĝin), la dividila butono enmetas linion <code>---</code>, la tabela kaj la bilda butonoj enmetas tabelon aŭ bildon, kaj la koloraj punktoj kolorigas la elektitaĵon. Ili agas sur la redaktata paĝo aŭ, se neniu estas malfermita, sur la laste alklakita.</p>
       <p><b>Enter</b> ĉe la fino de lista aŭ kontrollista ero komencas la sekvan eron (numerita listo kalkulas plu); Enter sur malplena ero finas la liston. <b>Tekstogrando</b> en la panelo Formato ŝanĝas la grandon de la tuta teksto de la paĝo (en la teksto de la paĝo ĝi estas linio <code>{{size large}}</code>; la grandoj estas <code>small</code>, <code>large</code>, <code>huge</code>). Ŝablonoj konservas sian grandon.</p>
-      <p><b>Del</b> malplenigas la elektitan paĝon, ŝablonon aŭ tekston, kiam neniu paĝo estas malfermita por tajpado. <b>Ctrl+Z</b> tuj poste redonas ĝin.</p>
-      <p>Por interŝanĝi du paĝojn, trenu unu sur la alian. Ĉe telefono aŭ tabulkomputilo unue tenu la fingron sur la paĝo. Kiam la dorsa flanko estas montrata, eblas interŝanĝi iujn ajn el la 16 paĝoj. <b>Ctrl+Z</b> malfaras la interŝanĝon.</p>
+      <p><b>Del</b> malplenigas la elektitan paĝon, ŝablonon aŭ tekston, kiam neniu paĝo estas malfermita por tajpado. </p>
+      <p><b>Ctrl+Z</b> aŭ la butono ↶ en la flanka panelo (sub «Vido») malfaras la lastan ŝanĝon de la paĝoj: ŝablonon, malplenigon, interŝanĝon, plurpaĝan defion, importon. <b>Ctrl+Y</b> (aŭ <b>Ctrl+Shift+Z</b>) kaj la butono ↷ refaras ĝin. Teksto tajpita sur paĝo malfariĝas per unu paŝo, kiam la paĝo estas fermita.</p>
+      <p>Por interŝanĝi du paĝojn, trenu unu sur la alian. Ĉe telefono aŭ tabulkomputilo unue tenu la fingron sur la paĝo. Kiam la dorsa flanko estas montrata, eblas interŝanĝi iujn ajn el la 16 paĝoj.</p>
+
+      <h2>Pretaj libretoj</h2>
+      <p>La menuo <b>Libretoj…</b> en la flanka panelo, sub la butonoj de historio, plenigas ĉiujn paĝojn per preta libreto: la ekzemplo kun ĉiuj ŝablonoj, aŭ 16-paĝa libreto: gvidiloj pri Microsoft PowerToys, Microsoft Sysinternals, la Linuksa komandlinio, Python, C++, Claude kaj Claude Code (angle); poemoj de la rusa Arĝenta epoko kaj de William Blake (en la originala lingvo). Ili estas aranĝitaj tiel, ke ĉiu paĝo estu facile atingebla: 1 estas la kovrilo, 2–8 la temoj, kaj en la mezo A5-afiŝo sen paĝaj numeroj, kun ornamoj en la anguloj (malfermu la libreton ĉe la paĝoj 4–5 aŭ 6–7 kaj renversu la proksimajn paĝojn supren; la kovrilo ankaŭ diras tion); la paĝoj 9, 10, 13 kaj 14, kiujn oni atingas nur turnante la folion interne eksteren, enhavas la fontojn kaj lokon por notoj. Ĝi estas simpla paĝa teksto, do eblas redakti iun ajn paĝon. <b>Ctrl+Z</b> redonas viajn antaŭajn paĝojn.</p>
 
       <h2>Tabeloj</h2>
       <p>Ĉiu linio de tabelo komenciĝas per <code>|</code>, kun <code>|</code> inter la ĉeloj. Se la dua linio konsistas el streketoj (<code>|---|---|</code>), la unua linio fariĝas kaplinio. Dupunktoj en la streketa linio ĝisrandigas kolumnon: <code>:---</code> maldekstren, <code>:---:</code> centren, <code>---:</code> dekstren. Grasa, kursiva kaj koloroj funkcias en la ĉeloj. La tabela butono en la panelo enmetas komencan tabelon.</p>
@@ -817,8 +904,8 @@
         <tr><td>Decido</td><td><code>{{decision}}</code>: supre linio «Decido», sub ĝi du kolumnoj: por kaj kontraŭ. Vi povas tuj skribi, kion vi decidas: <code>{{decision Translokiĝo al Berlino}}</code></td></tr>
         <tr class="help-group"><th colspan="2">Taglibroj kaj spuriloj</th></tr>
         <tr><td>Taglibro de dankemo</td><td><code>{{gratitude}}</code>: paĝo por unu tago: dato, pro kio mi dankas, la plej bona momento, humoro (rondigu vizaĝon)</td></tr>
-        <tr><td>100 horoj</td><td><code>{{hours 2026-11-25 14:30 squares marks hints}}</code></td></tr>
-        <tr><td>100 tagoj</td><td><code>{{days 2026-11-25 circles marks hints}}</code></td></tr>
+        <tr><td>Defio en horoj</td><td><code>{{hours 2026-11-25 14:30 squares marks hints}}</code>: 100 horoj; <code>{{hours 48 …}}</code>: 48</td></tr>
+        <tr><td>Defio en tagoj</td><td><code>{{days 365 2026-11-25 circles marks hints}}</code>: pli ol 100 ĉeloj daŭras sur la sekvaj paĝoj</td></tr>
         <tr><td>Rado de la vivo</td><td><code>{{wheel Sano, Kariero, Mono, ...}}</code></td></tr>
         <tr class="help-group"><th colspan="2">Kartoj kaj kontoj</th></tr>
         <tr><td>QR-kodo / strikodo</td><td><code>{{barcode 4006381333931 | Butiko}}</code>: strikodo de lojaleca karto kun subskribo: EAN-13, EAN-8 aŭ UPC-A, se la ciferoj havas ĝustan kontrolciferon, alie Code 128. <code>{{qr https://foldlet.app | Subskribo}}</code>: QR-kodo por ajna teksto aŭ ligilo. Presu je 100 %, por ke skaniloj povu legi ĝin</td></tr>
@@ -829,7 +916,7 @@
         <tr><td>Muzika liniaro</td><td><code>{{staff 8}}</code>: muzika papero kun 6, 8, 10 aŭ 12 kvinliniaj liniaroj sur la paĝo</td></tr>
         <tr><td>Rakonttabulo</td><td><code>{{storyboard 3}}</code>: numeritaj kadroj kun du linioj sub ĉiu por priskribi la scenon: 2 aŭ 3 en kolumno, 4 aŭ 6 en du kolumnoj</td></tr>
         <tr class="help-group"><th colspan="2">Enigmoj kaj kolorigaĵoj</th></tr>
-        <tr><td>Krucvortenigmo</td><td>50 pretaj krucvortenigmoj en la rusa kaj ŝerca n-ro 51 «laŭ Puŝkin»: <code>{{crossword 7}}</code> la krado, <code>{{crossword 7 clues}}</code> la demandoj, <code>{{crossword 7 answers}}</code> la respondoj (presitaj renversite, por ke neniu legu ilin hazarde). Metu la demandojn sur la kontraŭan paĝon de duopaĝo: 2 kaj 3, 4 kaj 5, 6 kaj 7; la respondojn sur apartan paĝon, ekzemple la lastan</td></tr>
+        <tr><td>Krucvortenigmo</td><td>12 temaj krucvortenigmoj en la rusa (kosmo, tempo, biologio, neŭralaj retoj, lingvoj, sporto, arto, mitologio, literaturo, muziko, kino, interreto) kaj ŝerca n-ro 13 «laŭ Puŝkin»: <code>{{crossword 7}}</code> la krado, <code>{{crossword 7 clues}}</code> la demandoj, <code>{{crossword 7 answers}}</code> la respondoj (presitaj renversite, por ke neniu legu ilin hazarde). Metu la demandojn sur la kontraŭan paĝon de duopaĝo: 2 kaj 3, 4 kaj 5, 6 kaj 7; la respondojn sur apartan paĝon, ekzemple la lastan</td></tr>
         <tr><td>Vortserĉo</td><td>50 pretaj vortserĉoj en la rusa: <code>{{filword 7}}</code> krado de literoj kaj la vortoj por trovi (horizontale, vertikale kaj diagonale); <code>{{filword 7 answers}}</code> la respondoj, ankaŭ renversitaj</td></tr>
         <tr><td>Sudoko</td><td><code>{{sudoku 483920 medium 4}}</code>: semo-numero, la nivelo (<code>easy</code>, <code>medium</code>, <code>hard</code>) kaj kiom po paĝo (1, 2, 4 aŭ 6). Ĉiu havas ekzakte unu solvon. <b>Nova sudoko</b> faras novajn</td></tr>
         <tr><td>Labirinto</td><td><code>{{maze 483920}}</code>: semo-numero. <b>Nova labirinto</b> desegnas novan</td></tr>
@@ -842,7 +929,8 @@
         <tr><td>Yatzy</td><td><code>{{yatzy 4}}</code>: poentfolio por 1–6 ludantoj; ĉiu linio havas etan sugeston, kiel ĝi kalkuliĝas</td></tr>
       </table>
       <p>Super ŝablono povas esti linio de teksto, ekzemple titolo: alklaku <b>Redakti kiel tekston</b> kaj skribu ĝin super la linio de la ŝablono — la ŝablono okupas la restantan spacon.</p>
-      <p><b>100 horoj / 100 tagoj</b> estas krado 10 × 10, po unu ĉelo por horo aŭ tago, por kolorigi per krajono. Vortoj post <code>hours</code>/<code>days</code>: la komenca dato (kaj horo, por horoj) — preterlasu ĝin por ricevi malplenajn liniojn Komenco/Fino por mana plenigo; <code>squares</code> aŭ <code>circles</code> — la formo de la ĉeloj; <code>marks</code> — marki, kie komenciĝas ĉiu nova tago (horoj) aŭ monato (tagoj); <code>hints</code> — palaj sugestoj en la ĉeloj: la horo, kiam finiĝas ĉiu horo, aŭ la tago de la monato; <code>done 50</code> — la unuaj 50 ĉeloj estas jam grizaj (la sugestoj videblas tra la koloro), por transporti komencitan defion en novan libreton. En la panelo tio estas la kampo «Jam farita»; «Ĝis nun» (horoj) aŭ «Ĝis hodiaŭ» (tagoj) kalkulas la ĉelojn de la komenco ĝis ĉi tiu momento.</p>
+      <p><b>Defio</b>: en la panelo elektu la daŭron kaj la unuon, horojn aŭ tagojn. La unua paĝo havas la titolon kaj ĝis 110 ĉelojn; pli daŭras per si mem sur la sekvaj paĝoj, sen titolo kaj po 140 ĉeloj (linioj kun <code>part 2</code>, <code>part 3</code>…). Sub la agordoj vi vidas, kiujn paĝojn ĝi okupas. Se ili jam enhavas ion, vi estas demandata antaŭ la anstataŭigo. Se ĝi superas la paĝon 16, la resto detranĉiĝas.</p>
+      <p><b>Defio</b> estas krado 10 × 10, po unu ĉelo por horo aŭ tago, por kolorigi per krajono. Vortoj post <code>hours</code>/<code>days</code>: la komenca dato (kaj horo, por horoj) — preterlasu ĝin por ricevi malplenajn liniojn Komenco/Fino por mana plenigo; <code>squares</code> aŭ <code>circles</code> — la formo de la ĉeloj; <code>marks</code> — marki, kie komenciĝas ĉiu nova tago (horoj) aŭ monato (tagoj); <code>hints</code> — palaj sugestoj en la ĉeloj: la horo, kiam finiĝas ĉiu horo, aŭ la tago de la monato; <code>done 50</code> — la unuaj 50 ĉeloj estas jam grizaj (la sugestoj videblas tra la koloro), por transporti komencitan defion en novan libreton. En la panelo tio estas la kampo «Jam farita»; «Ĝis nun» (horoj) aŭ «Ĝis hodiaŭ» (tagoj) kalkulas la ĉelojn de la komenco ĝis ĉi tiu momento.</p>
 
       <h2>Dosieroj</h2>
       <ul>
@@ -875,6 +963,13 @@
         <figure><img src="web/img/fold-5.svg" alt="Libreto, la paĝoj ankoraŭ duone malfermitaj" loading="lazy"><figcaption>5. Libreto, la paĝoj ankoraŭ duone malfermitaj</figcaption></figure>
         <figure><img src="web/img/fold-6.svg" alt="Preta" loading="lazy"><figcaption>6. Preta</figcaption></figure>
       </div>
+      <h3>La afiŝo interne</h3>
+      <p>La paĝoj 11, 16, 12 kaj 15 kune faras unu A5-folion. La pretaj libretoj metas tien sian ĉefan resumon aŭ poemojn; la ŝablono «Kaŝita afiŝo» metas tien unu grandan bildon.</p>
+      <div class="fold-steps">
+        <figure><img src="web/img/fold-poster-1.svg" alt="La libreto malfermita ĉe la paĝoj 4–5" loading="lazy"><figcaption>1. Malfermu la libreton ĉe la paĝoj 4–5 (aŭ 6–7)</figcaption></figure>
+        <figure><img src="web/img/fold-poster-2.svg" alt="La proksimaj paĝoj renversiĝas supren" loading="lazy"><figcaption>2. Renversu la proksimajn paĝojn supren</figcaption></figure>
+        <figure><img src="web/img/fold-poster-3.svg" alt="La afiŝo malfermiĝas" loading="lazy"><figcaption>3. La afiŝo malfermiĝas</figcaption></figure>
+      </div>
     
       <h2>De kie venas Foldlet</h2>
       <p>La ideo venas de <a href="https://pocketmod.com" target="_blank" rel="noopener">pocketmod.com</a>: poŝa libreto faldita el unu folio. Kun la tempo ĝi fariĝis malpli oportuna por mi: aperis multe da reklamoj kaj necesas registriĝo. Tial mi faris mian propran version: senpagan, sen reklamoj kaj sen registriĝo.</p>
@@ -886,6 +981,18 @@
   <section id="tab-changes" class="tab-panel help no-print" hidden>
     <article class="help-body changelog" lang="ru" data-lang="ru" hidden>
       <h1>Что нового</h1>
+      <h2>2026.12.04</h2>
+      <ul>
+        <li>Шаблон «100 часов / дней» стал просто <b>Челленджем</b>: продолжительность любая, в часах или днях. Больше 110 клеток — челлендж сам продолжается на следующих страницах, без заголовка и по 140 клеток; если на них что-то есть, сначала спросит.</li>
+        <li>Готовые книжки: меню «Книжки…» в боковой панели; там же кнопки истории и «Очистить всё». Первая — справочник по Microsoft PowerToys 0.102: все утилиты и горячие клавиши на 16 страницах. Вторая — справочник по Microsoft Sysinternals: Process Explorer, Process Monitor, Autoruns, PsTools, Sysmon, ProcDump и другие, с командами и клавишами. А ещё книжки «Команды Linux», «Python», «Claude и Claude Code», «Поэты Серебряного века» и «Поэзия Уильяма Блейка»; у сборников стихов своя обложка с орнаментом.</li>
+        <li>Для таких книжек в тексте страницы появились заголовки (<code>#</code>, <code>##</code>), клавиши <code>[[Ctrl]]</code>, <code>`код`</code>, заметки <code>&gt;</code> и обложка <code>{{cover}}</code>.</li>
+        <li>Справочники и сборники стихов разложены так, чтобы не выворачивать книжку: темы на страницах 1–8, главная шпаргалка — плакат A5 в середине, с узорами в углах (раскройте на страницах 4–5 или 6–7 и перекиньте ближние страницы снизу наверх, подсказка на обложке), источники и заметки — на страницах 9, 10, 13 и 14. Строка <code>{{nonumber}}</code> печатает страницу без номера, <code>{{corner}}</code> рисует узор в углу.</li>
+        <li>Новая книжка — справочник по C++. Меню «Книжки…» разбито по темам: Windows, программирование, поэзия.</li>
+        <li>Стихи Блейка: весь текст одного размера, рисунки к стихам (тигр, ягнёнок, муха, роза…), а плакат A5 сделан целым листом: тигр и ягнёнок переходят через сгиб без шва, на развороте нет пунктира, уголки коричневые под рисунки. Новые строки <code>{{art}}</code> и <code>{{nolines}}</code>.</li>
+        <li>В «Как сложить» (и в справке) три картинки: как раскрыть плакат внутри книжки.</li>
+        <li>Новые кроссворды: 12 тем и вопросы посложнее (космос, нейросети, мифология, кино…). Прежние 50 убраны; шуточный «По мотивам поэзии Пушкина» теперь № 13.</li>
+        <li>История правок: Ctrl+Z и кнопка ↶ отменяют любое изменение страниц (шаблон, очистку, обмен, импорт), Ctrl+Y и кнопка ↷ возвращают.</li>
+      </ul>
       <h2>2026.12.01</h2>
       <ul>
         <li>Новые шаблоны в группе «Учёба и творчество»: конспект Корнелла, нотный стан и раскадровка.</li>
@@ -943,6 +1050,18 @@
     </article>
     <article class="help-body changelog" lang="en" data-lang="en">
       <h1>What's new</h1>
+      <h2>2026.12.04</h2>
+      <ul>
+        <li>The “100 hours / days” preset is now just <b>Challenge</b>: any length, in hours or days. Over 110 cells it goes on to the next pages by itself, with no title and 140 cells each, and asks first if they hold something.</li>
+        <li>Ready-made booklets: the “Booklets…” menu in the side panel, next to the history buttons and Clear all. The first one is a Microsoft PowerToys 0.102 guide: every utility and shortcut on 16 pages. The second is a Microsoft Sysinternals guide: Process Explorer, Process Monitor, Autoruns, PsTools, Sysmon, ProcDump and more, with commands and keys. Plus “Linux command line”, “Python”, “Claude and Claude Code”, “Poets of the Russian Silver Age” and “The poetry of William Blake”; the poetry books get a cover with an ornament.</li>
+        <li>For booklets like this, page text now has headings (<code>#</code>, <code>##</code>), keys <code>[[Ctrl]]</code>, <code>`code`</code>, <code>&gt;</code> notes and a <code>{{cover}}</code> page.</li>
+        <li>The guides and poetry books are laid out so you don't have to turn the booklet inside out: topics on pages 1–8, the main cheat sheet as an A5 poster in the middle, with corner ornaments (open at pages 4–5 or 6–7 and flip the near pages up; the cover tells how), sources and notes on pages 9, 10, 13 and 14. A <code>{{nonumber}}</code> line prints a page without its number, <code>{{corner}}</code> draws a corner ornament.</li>
+        <li>A new booklet: a C++ cheat sheet. The “Booklets…” menu is grouped by topic: Windows, programming, poetry.</li>
+        <li>Blake's poems: one text size throughout, pictures for the poems (a tiger, a lamb, a fly, a rose…), and the A5 poster works as one sheet: the tiger and the lamb run across the fold with no seam, with no dashed lines on the spread and brown corners to match the pictures. New <code>{{art}}</code> and <code>{{nolines}}</code> lines.</li>
+        <li>“How to fold” (and the help) has three pictures of how to open the poster inside a booklet.</li>
+        <li>New crosswords: 12 themes with harder clues (space, neural networks, mythology, film…). The old 50 are gone; the joke one “after Pushkin” is now No. 13.</li>
+        <li>Edit history: Ctrl+Z and the ↶ button undo any change to the pages (a preset, a clear, a swap, an import); Ctrl+Y and the ↷ button redo it.</li>
+      </ul>
       <h2>2026.12.01</h2>
       <ul>
         <li>New presets in a “Study and creativity” group: Cornell notes, music staff and storyboard.</li>
@@ -1000,6 +1119,18 @@
     </article>
     <article class="help-body changelog" lang="eo" data-lang="eo" hidden>
       <h1>Kio novas</h1>
+      <h2>2026.12.04</h2>
+      <ul>
+        <li>La ŝablono «100 horoj / tagoj» nun estas simple <b>Defio</b>: ajna daŭro, en horoj aŭ tagoj. Pli ol 110 ĉeloj daŭras per si mem sur la sekvaj paĝoj, sen titolo kaj po 140 ĉeloj, kaj unue demandas, se ili enhavas ion.</li>
+        <li>Pretaj libretoj: la menuo «Libretoj…» en la flanka panelo, kun la butonoj de historio kaj «Forviŝi ĉion». La unua estas gvidilo pri Microsoft PowerToys 0.102: ĉiuj iloj kaj klavokombinoj sur 16 paĝoj (angle). La dua estas gvidilo pri Microsoft Sysinternals: Process Explorer, Process Monitor, Autoruns, PsTools, Sysmon, ProcDump kaj pli, kun komandoj kaj klavoj (angle). Krome libretoj pri Linukso, Python kaj Claude (angle), poemoj de la rusa Arĝenta epoko kaj de William Blake; la poeziaj libretoj havas kovrilon kun ornamo.</li>
+        <li>Por tiaj libretoj la paĝa teksto nun havas titolojn (<code>#</code>, <code>##</code>), klavojn <code>[[Ctrl]]</code>, <code>`kodon`</code>, notojn <code>&gt;</code> kaj kovrilon <code>{{cover}}</code>.</li>
+        <li>La gvidiloj kaj poeziaj libretoj estas aranĝitaj tiel, ke ne necesas turni la libreton interne eksteren: temoj sur la paĝoj 1–8, la ĉefa resumo kiel A5-afiŝo en la mezo, kun ornamoj en la anguloj (malfermu ĉe la paĝoj 4–5 aŭ 6–7 kaj renversu la proksimajn paĝojn supren; la kovrilo diras kiel), fontoj kaj notoj sur la paĝoj 9, 10, 13 kaj 14. Linio <code>{{nonumber}}</code> presas paĝon sen ĝia numero, <code>{{corner}}</code> desegnas angulan ornamon.</li>
+        <li>Nova libreto: resumo pri C++ (angle). La menuo «Libretoj…» estas grupigita laŭ temo: Windows, programado, poezio.</li>
+        <li>Poemoj de Blake: la tuta teksto en unu grandeco, bildoj al la poemoj (tigro, ŝafido, muŝo, rozo…), kaj la A5-afiŝo funkcias kiel unu folio: la tigro kaj la ŝafido trairas la faldon sen kudro, sen punktitaj linioj sur la duopaĝo kaj kun brunaj anguloj laŭ la bildoj. Novaj linioj <code>{{art}}</code> kaj <code>{{nolines}}</code>.</li>
+        <li>«Kiel faldi» (kaj la helpo) havas tri bildojn pri kiel malfermi la afiŝon interne de libreto.</li>
+        <li>Novaj krucvortenigmoj: 12 temoj kun pli malfacilaj demandoj (kosmo, neŭralaj retoj, mitologio, kino…). La malnovaj 50 malaperis; la ŝerca «laŭ Puŝkin» nun estas n-ro 13.</li>
+        <li>Historio de ŝanĝoj: Ctrl+Z kaj la butono ↶ malfaras ajnan ŝanĝon de la paĝoj (ŝablonon, malplenigon, interŝanĝon, importon); Ctrl+Y kaj la butono ↷ refaras ĝin.</li>
+      </ul>
       <h2>2026.12.01</h2>
       <ul>
         <li>Novaj ŝablonoj en la grupo «Studo kaj kreado»: notoj de Cornell, muzika liniaro kaj rakonttabulo.</li>
@@ -1058,12 +1189,13 @@
   </section>
 
   <footer class="site-footer no-print">
-    <span>Foldlet</span> <span class="site-version">2026.12.01</span> · <a href="#" data-show-tab="changes">What's new</a>
+    <span>Foldlet</span> <span class="site-version">2026.12.04</span> · <a href="#" data-show-tab="changes">What's new</a>
   </footer>
 
-<script src="web/puzzles-ru.js?v=2026-12-01-11"></script>
-<script src="web/chess.js?v=2026-12-01-11"></script>
-<script src="web/i18n.js?v=2026-12-01-11"></script>
-<script src="web/app.js?v=2026-12-01-11"></script>
+<script src="web/puzzles-ru.js?v=2026-12-04-40"></script>
+<script src="web/chess.js?v=2026-12-04-40"></script>
+<script src="web/i18n.js?v=2026-12-04-40"></script>
+<script src="web/booklets.js?v=2026-12-04-40"></script>
+<script src="web/app.js?v=2026-12-04-40"></script>
 </body>
 </html>

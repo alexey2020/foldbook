@@ -67,13 +67,153 @@
     return "img-" + n;
   }
 
-  function loadDemo() {
+  // Fills every page from a page-number -> text table: the demo, or a
+  // ready-made booklet from web/booklets.js in the site language (English
+  // when it has none). A booklet that uses pages 9-16 shows the back side.
+  // Back (Ctrl+Z) brings the old pages back.
+  function loadBooklet(key, keepSides) {
+    var pages = DEMO_CONTENT;
+    if (key !== "demo") {
+      var book = (window.FOLDLET_BOOKLETS || {})[key];
+      if (!book) return;
+      pages = book[uiLang()] || book.en;
+    }
     images = {};
+    var back = false;
     SLOTS.forEach(function (slot) {
       var page = String(PAGE_NUMBERS[slot.side][slot.name]);
-      cellEl(slot.side, slot.name).value = DEMO_CONTENT[page] || "";
+      cellEl(slot.side, slot.name).value = pages[page] || "";
+      if (pages[page] && slot.side === "back") back = true;
     });
+    var showBack = document.getElementById("show-back");
+    if (back && !keepSides && !showBack.checked) {
+      showBack.checked = true;
+      showBack.dispatchEvent(new Event("change"));
+    }
     renderAllCells();
+  }
+
+  // A drawn ornament for poetry covers: a lyre-like flourish of two
+  // mirrored scrolls with leaves, a lozenge in the middle.
+  var VERSE_ORNAMENT =
+    '<svg class="cover-ornament" viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="0.7" stroke-linecap="round">' +
+    '<g id="orn-half">' +
+    '<path d="M30 15 C24 15 20 10 15 10 C9 10 6 14 8 18 C10 21 15 20 14 16 C13.4 13.6 10.5 14.2 11 16.2"/>' +
+    '<path d="M30 15 C25 16 22 21 16 22.5 C11 23.7 5 22 3 18"/>' +
+    '<path d="M19 11.2 C18 8 20 6 22.5 5.5 C22.4 8.2 21 10.4 19 11.2Z"/>' +
+    '<path d="M22 20.4 C22.8 23.4 25 25 27.5 25 C26.8 22.5 24.6 20.8 22 20.4Z"/>' +
+    '<path d="M3 18 C2 16.5 2.2 15 3.4 14"/>' +
+    "</g>" +
+    '<use href="#orn-half" transform="translate(60 0) scale(-1 1)"/>' +
+    '<path d="M30 11 L33 15 L30 19 L27 15Z" fill="currentColor" stroke="none"/>' +
+    "</svg>";
+
+  // A guide's title page: {{cover Title | subtitle | small print}}, under
+  // a mosaic of tool tiles; with a 4th field "verse", a book of poems:
+  // a serif title between two ornaments.
+  // "{{corner}}": a small ornament in one corner of the page, e.g. the four
+  // outer corners of the A5 poster. "tl", "tr", "bl" or "br" picks the
+  // corner; without one, the A5 spread pages pick their outer corner (11
+  // top left, 16 top right, 12 bottom left, 15 bottom right; 11 and 16 need
+  // {{turn}} to face the right way). The text moves away from it (CSS).
+  var CORNER_OF_PAGE = { "11": "tl", "16": "tr", "12": "bl", "15": "br" };
+
+  function renderCorner(arg) {
+    var where = (arg || "").trim().toLowerCase();
+    if (!/^(tl|tr|bl|br)$/.test(where)) {
+      var page = renderingSlot && String(PAGE_NUMBERS[renderingSlot.side][renderingSlot.name]);
+      where = CORNER_OF_PAGE[page] || "tl";
+    }
+    return '<div class="page-corner corner-' + where + '" aria-hidden="true">' +
+      '<svg viewBox="0 0 11 11" width="11mm" height="11mm" fill="none" stroke="currentColor" stroke-linecap="round">' +
+      '<path stroke-width="0.35" d="M0.5 10.5 V3 Q0.5 0.5 3 0.5 H10.5"/>' +
+      '<path stroke-width="0.25" d="M1.9 7 V3.6 Q1.9 1.9 3.6 1.9 H7"/>' +
+      '<circle cx="0.5" cy="10.5" r="0.4" fill="currentColor" stroke="none"/>' +
+      '<circle cx="10.5" cy="0.5" r="0.4" fill="currentColor" stroke="none"/>' +
+      '<circle cx="1.9" cy="7" r="0.28" fill="currentColor" stroke="none"/>' +
+      '<circle cx="7" cy="1.9" r="0.28" fill="currentColor" stroke="none"/>' +
+      "</svg></div>";
+  }
+
+  // "{{art name [place] [width] [x]}}": a picture from window.FOLDLET_ART
+  // (booklets.js). place: "center" (default; a block in the text), "right"
+  // or "left" (beside the lines that follow, taking no room, so those lines
+  // must be short), "bg" (faint, at the bottom, behind the text) or "fold"
+  // (on the A5 spread: centred on the fold between 11 and 12 or 16 and 15,
+  // each page printing its half). width in mm; x: the picture's centre in mm
+  // from the page's left edge (default: the middle).
+  var FOLD_EDGE = { "11": "bottom", "16": "bottom", "12": "top", "15": "top" };
+
+  function renderArt(arg) {
+    var parts = (arg || "").trim().split(/\s+/);
+    var art = (window.FOLDLET_ART || {})[(parts[0] || "").toLowerCase()];
+    if (!art) return "";
+    var place = (parts[1] || "center").toLowerCase();
+    var width = parseFloat(parts[2]) || art.width || 30;
+    var height = width * art.h / art.w;
+    var x = parseFloat(parts[3]);
+    var pic = '<svg viewBox="0 0 ' + art.w + " " + art.h + '" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">' + art.svg + "</svg>";
+    var size = "width:" + width + "mm;height:" + height.toFixed(2) + "mm;";
+    var left = "left:" + ((isNaN(x) ? 74.25 / 2 : x) - width / 2).toFixed(2) + "mm;";
+    if (place === "fold") {
+      var page = renderingSlot && String(PAGE_NUMBERS[renderingSlot.side][renderingSlot.name]);
+      var edge = FOLD_EDGE[page] || "bottom";
+      // The spacer keeps the text off the picture: at the top of the text on
+      // 12 and 15, pushed to the bottom on 11 and 16 (layout.css).
+      var room = height / 2 - (edge === "top" ? 2 : 3) + 1.5;
+      return '<div class="page-art art-fold" aria-hidden="true" style="' + size + left + edge + ":" + (-height / 2).toFixed(2) + 'mm">' + pic + "</div>" +
+        '<div class="art-room art-room-' + edge + '" style="height:' + Math.max(0, room).toFixed(2) + 'mm"></div>';
+    }
+    if (place === "bg") {
+      return '<div class="page-art art-bg" aria-hidden="true" style="' + size + left + '">' + pic + "</div>";
+    }
+    if (place === "right" || place === "left") {
+      // the anchor spans the text column, 5mm in from the page edges
+      var side = isNaN(x) ? place + ":0;" : "left:" + (x - 5 - width / 2).toFixed(2) + "mm;";
+      return '<div class="art-anchor"><div class="page-art art-side" aria-hidden="true" style="' + size + side + '">' + pic + "</div></div>";
+    }
+    return '<div class="page-art art-center" aria-hidden="true" style="' + size + '">' + pic + "</div>";
+  }
+
+  function renderCover(arg) {
+    var parts = (arg || "").split("|").map(function (s) { return s.trim(); });
+    if ((parts[3] || "").toLowerCase() === "verse") {
+      return presetBlock(
+        "cover cover-verse",
+        VERSE_ORNAMENT +
+          '<div class="cover-title">' + inlineMd(escapeHtml(parts[0] || "")) + "</div>" +
+          (parts[1] ? '<div class="cover-sub">' + inlineMd(escapeHtml(parts[1])) + "</div>" : "") +
+          VERSE_ORNAMENT.replace('class="cover-ornament"', 'class="cover-ornament cover-ornament-low"') +
+          (parts[2] ? '<div class="cover-note">' + inlineMd(escapeHtml(parts[2])) + "</div>" : "")
+      );
+    }
+    var colors = ["#1565c0", "#e8710a", "#2e7d32", "#7b1fa2", "#d32f2f", "#00838f", "#c79100", "#d81b60", "#455a64"];
+    var glyphs = [
+      // window zones, a cursor, a magnifier, a pipette, a key, text lines,
+      // a ruler, a pin, a folder: simple strokes on 10x10 tiles
+      "M2.5 3h5v4h-5zM5 3v4",
+      "M3 2.5l4 3.5-2 .3 1.2 2.2-.9.5-1.2-2.2-1.1 1.4z",
+      "M4.3 4.3m-1.8 0a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0M5.6 5.6l2 2",
+      "M6.8 2.8l.9.9-3.6 3.6-1.3.4.4-1.3zM6 3.6l.9.9",
+      "M2.5 3.5h5v3h-5zM3.6 4.6h.4M5 4.6h.4M6.2 4.6h.4M3.8 5.6h2.4",
+      "M2.6 3h4.8M2.6 4.6h4.8M2.6 6.2h3",
+      "M2 6.5l4.5-4.5 1.5 1.5-4.5 4.5zM3.6 5.9l.6.6M4.6 4.9l.6.6M5.6 3.9l.6.6",
+      "M5 2.5l2.5 2.5-1 .5-1.5 1.5v1.2l-3-3h1.2l1.5-1.5z M3.6 6.4l-1.3 1.3",
+      "M2.5 3.3h2l.7.8h2.3v3.5h-5z"
+    ];
+    var tiles = "";
+    for (var i = 0; i < 9; i++) {
+      var x = (i % 3) * 11, y = Math.floor(i / 3) * 11;
+      tiles += '<g transform="translate(' + x + " " + y + ')"><rect width="10" height="10" rx="2.2" fill="' + colors[i] + '"/>' +
+        '<path d="' + glyphs[i] + '" fill="none" stroke="#fff" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    }
+    return presetBlock(
+      "cover",
+      '<svg class="cover-tiles" viewBox="-0.5 -0.5 33 33" xmlns="http://www.w3.org/2000/svg">' + tiles + "</svg>" +
+        '<div class="cover-title">' + inlineMd(escapeHtml(parts[0] || "")) + "</div>" +
+        (parts[1] ? '<div class="cover-sub">' + inlineMd(escapeHtml(parts[1])) + "</div>" : "") +
+        (parts[2] ? '<div class="cover-note">' + inlineMd(escapeHtml(parts[2])) + "</div>" : "")
+    );
   }
 
   function clearAll() {
@@ -95,8 +235,22 @@
   var COLORS = ["red", "orange", "yellow", "green", "blue", "purple", "pink", "gray"];
   var COLOR_RE = new RegExp("\\{(" + COLORS.join("|") + ")\\}(.+?)\\{\\/\\1\\}", "g");
 
+  // [[Key]] keycaps and `code`, for guides. Their contents are shielded
+  // from the bold/italic rules (a backtick key, "*", "_").
+  function shieldMd(s) {
+    return s.replace(/`/g, "&#96;").replace(/\*/g, "&#42;").replace(/_/g, "&#95;");
+  }
+
   function inlineMd(escaped) {
-    var text = escaped;
+    // Code first, with its brackets shielded too, so `[[nodiscard]]` stays
+    // code instead of becoming a key.
+    var text = escaped
+      .replace(/`([^`]+)`/g, function (m, code) {
+        return "<code>" + shieldMd(code).replace(/\[/g, "&#91;").replace(/\]/g, "&#93;") + "</code>";
+      })
+      .replace(/\[\[([^\[\]]+?)\]\]/g, function (m, key) {
+        return "<kbd>" + shieldMd(key) + "</kbd>";
+      });
     var prev;
     do {
       prev = text;
@@ -966,11 +1120,18 @@
     );
   }
 
-  // --- 100 hours / 100 days tracker ---
+  // --- Challenge tracker: N hours or N days, 100 cells to a page ---
   //
   // {{hours 2026-11-25 14:30 squares marks hints}}
-  // {{days 2026-11-25 circles marks}}
+  // {{days 365 2026-11-25 circles marks}}
+  // {{days 365 2026-11-25 circles marks part 2}}
   // Words after the name go in any order:
+  //   N                  how long: N hours or N days (default 100). More
+  //                      than 110 continues on the next pages in reading
+  //                      order, 140 cells each and no title; those pages hold the same
+  //                      line plus "part 2", "part 3", ... (applyTracker
+  //                      writes them all)
+  //   part K             this page is the challenge's K-th page
   //   date [+ time]      the start (days ignore the time); without a date
   //                      the Start/End fields print blank, to fill by hand
   //   squares | circles  cell shape (default squares)
@@ -983,41 +1144,62 @@
   //   done N             the first N cells come pre-shaded in grey (the
   //                      hints show through): for carrying a challenge
   //                      over from an earlier booklet
-  // hours: End = start + 100 real hours (so across a DST change the
+  // hours: End = start + N real hours (so across a DST change the
   //        wall-clock end shifts by an hour, which is correct).
-  // days:  day 1 is the start date, End is day 100 (start + 99 days).
-  // Either way the 100th cell's hint is the End.
+  // days:  day 1 is the start date, End is day N (start + N-1 days).
+  // Either way the last cell's hint is the End.
+
+  // The first page has the title and Start/End above up to 11 rows of
+  // cells; the pages after it are only the grid, 14 rows (as many as fit
+  // with the page number shown). The default length stays 100.
+  var TRACKER_DEFAULT = 100;
+  var TRACKER_PAGE = 110;
+  var TRACKER_MORE = 140;
+  var TRACKER_MAX = TRACKER_PAGE + 15 * TRACKER_MORE; // all 16 pages
 
   var TRACKER_TEXT = {
-    ru: { start: "Начало", end: "Конец", hours: "Челлендж: 100 часов", days: "Челлендж: 100 дней" },
-    en: { start: "Start", end: "End", hours: "100 hours challenge", days: "100 days challenge" },
-    eo: { start: "Komenco", end: "Fino", hours: "Defio de 100 horoj", days: "Defio de 100 tagoj" },
+    ru: { start: "Начало", end: "Конец", title: "Челлендж", hours: ["час", "часа", "часов"], days: ["день", "дня", "дней"] },
+    en: { start: "Start", end: "End", title: "Challenge", hours: ["hour", "hours", "hours"], days: ["day", "days", "days"] },
+    eo: { start: "Komenco", end: "Fino", title: "Defio", hours: ["horo", "horoj", "horoj"], days: ["tago", "tagoj", "tagoj"] },
   };
 
   function trackerText() {
     return TRACKER_TEXT[uiLang().slice(0, 2).toLowerCase()] || TRACKER_TEXT.en;
   }
 
+  // "365 дней", "1 hour", "21 tagoj": forms are [one, few, many]; few/many
+  // only differ in Russian (2-4 vs 5-20).
+  function countWord(n, forms) {
+    var m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return n + " " + forms[0];
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return n + " " + forms[1];
+    return n + " " + forms[2];
+  }
+
   function parseTrackerArgs(arg) {
-    var opts = { start: null, shape: "squares", marks: false, hints: false, done: 0 };
+    var opts = { start: null, shape: "squares", marks: false, hints: false, done: 0, length: TRACKER_DEFAULT, part: 1 };
     var date = null;
     var time = [0, 0];
     var toks = (arg || "").split(/\s+/);
     toks.forEach(function (tok, k) {
-      if (tok.toLowerCase() === "done" && /^\d+$/.test(toks[k + 1] || "")) {
-        opts.done = Math.min(+toks[k + 1], 100);
+      var lw = tok.toLowerCase();
+      if ((lw === "done" || lw === "part") && /^\d+$/.test(toks[k + 1] || "")) {
+        opts[lw] = +toks[k + 1];
         toks[k + 1] = "";
         return;
       }
       var d = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(tok);
       var t = /^(\d{1,2}):(\d{2})$/.exec(tok);
-      var word = tok.toLowerCase();
+      var word = lw;
       if (d) date = [+d[1], +d[2] - 1, +d[3]];
       else if (t) time = [+t[1], +t[2]];
+      else if (/^\d+$/.test(tok)) opts.length = Math.min(Math.max(+tok, 1), TRACKER_MAX);
       else if (word === "circles" || word === "squares") opts.shape = word;
       else if (word === "marks") opts.marks = true;
       else if (word === "hints") opts.hints = true;
     });
+    opts.done = Math.min(opts.done, opts.length);
+    opts.part = Math.min(Math.max(opts.part, 1), trackerPages(opts.length));
     if (date) {
       var start = new Date(date[0], date[1], date[2], time[0], time[1]);
       if (!isNaN(start.getTime())) opts.start = start;
@@ -1038,6 +1220,15 @@
     );
   }
 
+  function trackerPages(length) {
+    return length <= TRACKER_PAGE ? 1 : 1 + Math.ceil((length - TRACKER_PAGE) / TRACKER_MORE);
+  }
+
+  // The index of the first cell on part K of a challenge.
+  function trackerPartStart(part) {
+    return part === 1 ? 0 : TRACKER_PAGE + (part - 2) * TRACKER_MORE;
+  }
+
   // What differs between the two trackers: the start, the end, the format,
   // each cell's hint (lines of text) and which cells get a mark (returns
   // the mark's label, or null).
@@ -1046,8 +1237,8 @@
       start: function (s) {
         return s;
       },
-      end: function (s) {
-        return new Date(s.getTime() + 100 * 3600e3);
+      end: function (s, n) {
+        return new Date(s.getTime() + n * 3600e3);
       },
       format: formatDateTime,
       // The time cell i's hour is done, as two rows: "11" over "23".
@@ -1068,8 +1259,8 @@
       start: function (s) {
         return new Date(s.getFullYear(), s.getMonth(), s.getDate());
       },
-      end: function (s) {
-        return new Date(s.getFullYear(), s.getMonth(), s.getDate() + 99);
+      end: function (s, n) {
+        return new Date(s.getFullYear(), s.getMonth(), s.getDate() + n - 1);
       },
       format: formatDate,
       // Cell i is day start + i: its day of the month.
@@ -1094,7 +1285,9 @@
     var o = parseTrackerArgs(arg);
     var txt = trackerText();
     var start = o.start ? unit.start(o.start) : null;
-    var end = start ? unit.end(start) : null;
+    var end = start ? unit.end(start, o.length) : null;
+    var first = trackerPartStart(o.part);
+    var count = Math.min(o.part === 1 ? TRACKER_PAGE : TRACKER_MORE, o.length - first);
 
     function field(label, date) {
       return (
@@ -1112,9 +1305,10 @@
     var cells = "";
     var marks = "";
     var done = "";
-    for (var i = 0; i < 100; i++) {
-      var x = (i % 10) * S;
-      var y = Math.floor(i / 10) * S;
+    for (var j = 0; j < count; j++) {
+      var i = first + j; // the cell's number in the whole challenge
+      var x = (j % 10) * S;
+      var y = Math.floor(j / 10) * S;
       var mark = o.marks && start ? unit.mark(start, i) : null;
       if (circles) {
         cells += '<circle cx="' + (x + S / 2) + '" cy="' + (y + S / 2) + '" r="2.45"' +
@@ -1152,12 +1346,22 @@
       }
     }
 
+    // A challenge over several pages lines its grids up: every page frames a
+    // full grid (11 rows on the first page, 14 after it) set at the bottom
+    // of the page, so all of them end on the same line and a short last
+    // page starts as high as the others. One page: only its own rows, at
+    // the top.
+    var multi = o.length > TRACKER_PAGE;
+    var gridH = (multi ? (o.part === 1 ? TRACKER_PAGE : TRACKER_MORE) / 10 : Math.ceil(count / 10)) * S;
+    // Only the first page has the title and Start/End.
+    var head = o.part > 1 ? "" :
+      '<div class="tracker-title">' + escapeHtml(txt.title + ": " + countWord(o.length, txt[unitName])) + "</div>" +
+      '<div class="tracker-fields">' + field(txt.start, start) + field(txt.end, end) + "</div>";
     return presetBlock(
       "tracker",
-      '<div class="tracker-title">' + escapeHtml(txt[unitName]) + "</div>" +
-        '<div class="tracker-fields">' + field(txt.start, start) + field(txt.end, end) + "</div>" +
-        '<svg class="tracker-grid" xmlns="http://www.w3.org/2000/svg" viewBox="-0.3 -0.3 60.6 60.6"' +
-        ' preserveAspectRatio="xMidYMin meet"><g class="tracker-cells">' + cells + "</g>" + marks +
+      head +
+        '<svg class="tracker-grid" xmlns="http://www.w3.org/2000/svg" viewBox="-0.3 -0.3 60.6 ' + (gridH + 0.6) + '"' +
+        ' preserveAspectRatio="xMidY' + (multi ? "Max" : "Min") + ' meet"><g class="tracker-cells">' + cells + "</g>" + marks +
         (done ? '<g class="tracker-done">' + done + "</g>" : "") + "</svg>"
     );
   }
@@ -2434,6 +2638,9 @@
     hex: renderHex,
     isodots: renderIsoDots,
     qr: renderQr,
+    cover: renderCover,
+    corner: renderCorner,
+    art: renderArt,
     barcode: renderBarcode,
     ice: renderIce,
     crossword: renderCrossword,
@@ -2616,6 +2823,8 @@
   function trackerDirective() {
     var unit = document.getElementById("tracker-unit").value;
     var parts = [unit];
+    var length = trackerLength();
+    if (length !== TRACKER_DEFAULT) parts.push(String(length));
     if (unit === "hours") {
       var dt = document.getElementById("tracker-start-time").value; // "YYYY-MM-DDTHH:MM" or ""
       if (dt) parts.push(dt.slice(0, 10), dt.slice(11, 16));
@@ -2626,9 +2835,14 @@
     parts.push(document.getElementById("tracker-shape").value);
     if (document.getElementById("tracker-marks").checked) parts.push("marks");
     if (document.getElementById("tracker-hints").checked) parts.push("hints");
-    var done = Math.min(Math.max(parseInt(document.getElementById("tracker-done").value, 10) || 0, 0), 100);
+    var done = Math.min(Math.max(parseInt(document.getElementById("tracker-done").value, 10) || 0, 0), length);
     if (done) parts.push("done", String(done));
     return "{{" + parts.join(" ") + "}}";
+  }
+
+  function trackerLength() {
+    var n = parseInt(document.getElementById("tracker-length").value, 10);
+    return isNaN(n) ? TRACKER_DEFAULT : Math.min(Math.max(n, 1), TRACKER_MAX);
   }
 
   // "Up to now": the cells already over between the panel's start and now
@@ -2642,7 +2856,7 @@
     var n = unit === "hours"
       ? Math.floor((now - o.start) / 3600e3)
       : Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - o.start) / 864e5);
-    return Math.min(Math.max(n, 0), 100);
+    return Math.min(Math.max(n, 0), trackerLength());
   }
 
   // The tracker options row is shown only while the tracker preset is
@@ -2651,6 +2865,7 @@
   function syncPresetOptions() {
     var key = document.getElementById("preset-select").value;
     document.getElementById("tracker-options").hidden = key !== "tracker";
+    if (key === "tracker") syncTrackerPages();
     document.getElementById("mandala-options").hidden = key !== "mandala";
     document.getElementById("sudoku-options").hidden = key !== "sudoku";
     document.getElementById("yatzy-options").hidden = key !== "yatzy";
@@ -2815,9 +3030,10 @@
         return;
       }
       flushTable();
-      // "{{size large}}" sets the page's text size and "{{turn}}" turns the
-      // page upside down (renderCell); they print nothing.
-      if (directive && /^(size|turn)$/i.test(directive[1])) return;
+      // "{{size large}}" sets the page's text size, "{{turn}}" turns the
+      // page upside down, "{{nonumber}}" hides its number and "{{nolines}}"
+      // its fold lines (renderCell); they print nothing.
+      if (directive && /^(size|turn|nonumber|nolines)$/i.test(directive[1])) return;
       if (directive && DIRECTIVES[directive[1].toLowerCase()]) {
         flushList();
         flushPara();
@@ -2830,6 +3046,21 @@
         flushList();
         flushPara();
         htmlParts.push(image);
+        return;
+      }
+      // "# Heading" (also ## and ###) and "> note", for guides.
+      var headMatch = /^(#{1,3})\s+(.*)$/.exec(line);
+      if (headMatch) {
+        flushList();
+        flushPara();
+        htmlParts.push('<div class="md-h md-h' + headMatch[1].length + '">' + inlineMd(escapeHtml(headMatch[2])) + "</div>");
+        return;
+      }
+      var noteMatch = /^>\s?(.*)$/.exec(line);
+      if (noteMatch) {
+        flushList();
+        flushPara();
+        htmlParts.push('<div class="md-note">' + inlineMd(escapeHtml(noteMatch[1])) + "</div>");
         return;
       }
       var checkMatch = CHECK_LINE_RE.exec(line);
@@ -2909,7 +3140,40 @@
     printEl(side, name).classList.toggle("preset-page", !!presetPage(text));
     syncTextSize(side, name);
     syncTurn(side, name);
+    cellEl(side, name).closest(".cell-inner").classList.toggle("no-number", NONUMBER_LINE_RE.test(text));
+    syncEdges(side);
+    scheduleHistoryCommit();
   }
+
+  // "{{nolines}}" on its own line: the printed sheet has no dashed fold
+  // lines around this page, on its side of the sheet (both pages sharing a
+  // line drop it). For the A5 poster: you fold along the lines on the other
+  // side, and the poster opens without lines across it.
+  var NOLINES_LINE_RE = /^\s*\{\{\s*nolines\s*\}\}\s*$/im;
+  var GRID_NAMES = ["A1", "A2", "B1", "B2", "C1", "C2", "D1", "D2"];
+
+  function syncEdges(side) {
+    var off = {};
+    GRID_NAMES.forEach(function (n) { off[n] = {}; });
+    GRID_NAMES.forEach(function (n) {
+      if (!NOLINES_LINE_RE.test(cellEl(side, n).value)) return;
+      var row = "ABCD".indexOf(n.charAt(0)), col = +n.charAt(1);
+      ["top", "bottom", "left", "right"].forEach(function (e) { off[n][e] = true; });
+      if (row > 0) off["ABCD".charAt(row - 1) + col].bottom = true;
+      if (row < 3) off["ABCD".charAt(row + 1) + col].top = true;
+      off[n.charAt(0) + (3 - col)][col === 1 ? "left" : "right"] = true;
+    });
+    GRID_NAMES.forEach(function (n) {
+      var cell = cellEl(side, n).closest(".cell");
+      ["top", "bottom", "left", "right"].forEach(function (e) {
+        cell.classList.toggle("no-line-" + e, !!off[n][e]);
+      });
+    });
+  }
+
+  // "{{nonumber}}" on its own line: the page prints without its number and
+  // the text gets that space, e.g. the A5 spread used as a poster.
+  var NONUMBER_LINE_RE = /^\s*\{\{\s*nonumber\s*\}\}\s*$/im;
 
   // --- Upside-down pages: a "{{turn}}" line turns the printed page 180
   // degrees (the text being typed stays upright). It's for the A5 spread
@@ -2996,6 +3260,89 @@
     syncPresetSelect();
   }
 
+  // --- History: Back (Ctrl+Z) and Forward (Ctrl+Y / Ctrl+Shift+Z) over the
+  // pages' text. Every change that re-renders pages (a preset, Del, a swap,
+  // the poster, a challenge over several pages, Import MD, Clear all, the
+  // end of typing on a page) schedules a commit; everything one action
+  // changes lands before it runs, so the action is one step. Typing inside
+  // an open page keeps the browser's own Ctrl+Z, and becomes one step once
+  // the page is closed.
+  var HISTORY_MAX = 100;
+  var editHistory = { back: [], forward: [], last: null, timer: 0 };
+
+  function pageState() {
+    return SLOTS.map(function (slot) {
+      return cellEl(slot.side, slot.name).value;
+    });
+  }
+
+  function sameState(a, b) {
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  function scheduleHistoryCommit() {
+    if (editHistory.timer) return;
+    editHistory.timer = setTimeout(function () {
+      editHistory.timer = 0;
+      commitHistory();
+    }, 0);
+  }
+
+  function commitHistory() {
+    if (currentEditingSlot) return;
+    var now = pageState();
+    if (!editHistory.last) {
+      editHistory.last = now;
+      return;
+    }
+    if (sameState(now, editHistory.last)) return;
+    editHistory.back.push(editHistory.last);
+    if (editHistory.back.length > HISTORY_MAX) editHistory.back.shift();
+    editHistory.forward = [];
+    editHistory.last = now;
+    syncHistoryButtons();
+  }
+
+  // Puts the pages back to `state` and selects the first page that changed,
+  // so you see what came back.
+  function restoreState(state) {
+    var before = pageState();
+    editHistory.last = state;
+    var first = null;
+    SLOTS.forEach(function (slot, i) {
+      if (before[i] !== state[i] && !first) first = slot;
+      cellEl(slot.side, slot.name).value = state[i];
+    });
+    SLOTS.forEach(function (slot) {
+      renderCell(slot.side, slot.name);
+    });
+    if (first) selectPage(first.side, first.name);
+    syncPresetSelect();
+    syncHistoryButtons();
+  }
+
+  function historyBack() {
+    commitHistory();
+    if (!editHistory.back.length) return;
+    editHistory.forward.push(editHistory.last);
+    restoreState(editHistory.back.pop());
+  }
+
+  function historyForward() {
+    commitHistory();
+    if (!editHistory.forward.length) return;
+    editHistory.back.push(editHistory.last);
+    restoreState(editHistory.forward.pop());
+  }
+
+  function syncHistoryButtons() {
+    var back = document.getElementById("btn-undo");
+    var fwd = document.getElementById("btn-redo");
+    if (back) back.disabled = !editHistory.back.length;
+    if (fwd) fwd.disabled = !editHistory.forward.length;
+  }
+
   // --- Edit/render toggle: a cell shows its rendered view by default; the
   // raw-markdown textarea appears only for the one cell currently being
   // edited. `currentEditingSlot` plus a capture-phase document click
@@ -3067,6 +3414,7 @@
     var clear = key === "";
     if (!clear && !PRESETS[key]) return;
     if (key === "poster") return applyPoster();
+    if (key === "tracker") return applyTracker();
     var slot = selectedSlot();
     var el = cellEl(slot.side, slot.name);
     if (clear && !el.value.trim()) return;
@@ -3080,6 +3428,98 @@
     el.value = clear ? "" : withPageTitle(PRESETS[key]());
     renderCell(slot.side, slot.name);
     syncApplyButton();
+  }
+
+  // --- Challenge pages: a challenge longer than 100 goes on as many pages
+  // as it needs, starting at its first page and going on in reading order.
+
+  function pageText(n) {
+    var slot = PAGE_TO_SLOT[String(n)];
+    return slot ? cellEl(slot.side, slot.name).value : "";
+  }
+
+  // The challenge's part on that page (1 = its first page), or 0.
+  function trackerPartOf(text) {
+    var pp = presetPage(text);
+    return pp && pp.key === "tracker" ? parseTrackerArgs(pp.m[2]).part : 0;
+  }
+
+  // The page where the selected page's challenge starts.
+  function trackerFirstPage() {
+    var n = PAGE_NUMBERS[selected.side][selected.name];
+    var part = trackerPartOf(pageText(n));
+    return part > 1 ? Math.max(1, n - part + 1) : n;
+  }
+
+  // The pages the panel's challenge would take, and those of them (after
+  // the first) that hold something other than this challenge's pages.
+  function trackerPlan() {
+    var first = trackerFirstPage();
+    var need = trackerPages(trackerLength());
+    var last = Math.min(16, first + need - 1);
+    var taken = [];
+    for (var n = first + 1; n <= last; n++) {
+      var text = pageText(n).split("\n").filter(function (l) { return !TURN_LINE_RE.test(l); }).join("\n");
+      if (text.trim() && trackerPartOf(text) < 2) taken.push(n);
+    }
+    return { first: first, last: last, need: need, fits: first + need - 1 <= 16, taken: taken };
+  }
+
+  function pageList(nums) {
+    return nums.join(", ");
+  }
+
+  // The panel's line under the options: which pages, and what gets replaced.
+  function syncTrackerPages() {
+    var el = document.getElementById("tracker-pages");
+    if (document.getElementById("preset-select").value !== "tracker") return;
+    var plan = trackerPlan();
+    var text = plan.last > plan.first ? t("Pages {n}", plan.first + "–" + plan.last) : t("Page {n}", plan.first);
+    if (!plan.fits) text += ". " + t("Doesn't fit: {n} pages are missing, the rest is cut off.", plan.first + plan.need - 1 - 16);
+    if (plan.taken.length) text += ". " + t("It will replace pages {n}.", pageList(plan.taken));
+    el.textContent = text;
+    el.classList.toggle("warn", !plan.fits || plan.taken.length > 0);
+  }
+
+  // Writes the challenge on its first page and the pages after it, asking
+  // first if that replaces other content; pages of an earlier, longer run
+  // of the same challenge that are no longer needed are cleared.
+  function applyTracker() {
+    var plan = trackerPlan();
+    var firstSlot = PAGE_TO_SLOT[String(plan.first)];
+    var firstText = cellEl(firstSlot.side, firstSlot.name).value;
+    var own = firstText.trim() && !presetPage(firstText) && document.getElementById("ask-replace").checked;
+    if (own && !confirm(t("Replace the current text on page {n} with this preset?", plan.first))) {
+      syncPresetSelect();
+      return;
+    }
+    if (plan.taken.length && !confirm(t("The challenge takes pages {n}.", plan.first + "–" + plan.last) + " " +
+        t("Pages {n} will be replaced. Continue?", pageList(plan.taken)))) {
+      syncPresetSelect();
+      return;
+    }
+    selectPage(firstSlot.side, firstSlot.name);
+    var line = trackerDirective();
+    for (var n = plan.first; n <= plan.last; n++) {
+      var slot = PAGE_TO_SLOT[String(n)];
+      var ta = cellEl(slot.side, slot.name);
+      var k = n - plan.first + 1;
+      var own2 = k === 1 ? withPageTitle(line) : withTurn(line.replace(/\}\}$/, " part " + k + "}}"), hasTurnLine(ta.value));
+      ta.value = own2;
+      renderCell(slot.side, slot.name);
+    }
+    for (n = plan.last + 1; n <= 16 && trackerPartOf(pageText(n)) > 1; n++) {
+      var old = PAGE_TO_SLOT[String(n)];
+      var ot = cellEl(old.side, old.name);
+      ot.value = withTurn("", hasTurnLine(ot.value));
+      renderCell(old.side, old.name);
+    }
+    var showBack = document.getElementById("show-back");
+    if (plan.last > 8 && !showBack.checked) {
+      showBack.checked = true;
+      showBack.dispatchEvent(new Event("change"));
+    }
+    syncPresetSelect();
   }
 
   // The poster's state in the panel: the picture it shows and the seed of
@@ -3158,7 +3598,7 @@
   // text and opens in the editor.
   function presetPage(text) {
     var lines = (text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) {
-      return l && !SIZE_LINE_RE.test(l) && !TURN_LINE_RE.test(l);
+      return l && !SIZE_LINE_RE.test(l) && !TURN_LINE_RE.test(l) && !NONUMBER_LINE_RE.test(l) && !NOLINES_LINE_RE.test(l);
     });
     if (!lines.length || lines.length > 2) return null;
     var m = DIRECTIVE_RE.exec(lines[lines.length - 1]);
@@ -3275,6 +3715,7 @@
       document.getElementById("tracker-marks").checked = tr.marks;
       document.getElementById("tracker-hints").checked = tr.hints;
       document.getElementById("tracker-done").value = String(tr.done);
+      document.getElementById("tracker-length").value = String(tr.length);
       if (tr.start) {
         var ts = tr.start;
         var tday = ts.getFullYear() + "-" + pad2(ts.getMonth() + 1) + "-" + pad2(ts.getDate());
@@ -3619,7 +4060,7 @@
   // English original, so switching back and forth always starts from it.
   // Text that app.js sets itself (the page in the Preset heading, the
   // Apply button, the marks label) is redone by its own code.
-  var DYNAMIC_TEXT = { "preset-target": 1, "btn-apply-preset": 1, "tracker-marks-text": 1, "btn-tracker-now": 1 };
+  var DYNAMIC_TEXT = { "preset-target": 1, "btn-apply-preset": 1, "tracker-marks-text": 1, "btn-tracker-now": 1, "tracker-pages": 1 };
 
   function translateStatic() {
     document.querySelectorAll(".topbar, .panel, .sheet-label, .site-footer").forEach(function (root) {
@@ -3767,39 +4208,33 @@
     });
 
     // Del clears the selected page (a preset or your text) when no page is
-    // open for typing and focus isn't in a field. Ctrl+Z right after brings
-    // it back; it also undoes the last swap of two pages (see below).
-    var undoLast = null;
+    // open for typing and focus isn't in a field. Ctrl+Z / Ctrl+Y step back
+    // and forward through the history (see History above); e.code, so they
+    // work in any keyboard layout.
     document.addEventListener("keydown", function (e) {
       var tag = e.target.tagName;
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || e.target.isContentEditable) return;
       if (currentEditingSlot || document.getElementById("tab-editor").hidden) return;
       var slot = selectedSlot();
       var el = cellEl(slot.side, slot.name);
+      var mod = (e.ctrlKey || e.metaKey) && !e.altKey;
       if (e.key === "Delete" && !e.ctrlKey && !e.altKey && !e.metaKey) {
         if (!el.value.trim()) return;
         e.preventDefault();
-        var before = el.value;
         document.getElementById("preset-select").value = "";
         applyPresetToCell();
-        if (!el.value) {
-          undoLast = function () {
-            if (el.value) return false;
-            el.value = before;
-            renderCell(slot.side, slot.name);
-            selectPage(slot.side, slot.name);
-            return true;
-          };
-        }
         syncPresetSelect();
-      } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.code === "KeyZ" && undoLast) {
-        var undo = undoLast;
-        undoLast = null;
-        if (!undo()) return;
+      } else if (mod && !e.shiftKey && e.code === "KeyZ") {
         e.preventDefault();
-        syncPresetSelect();
+        historyBack();
+      } else if (mod && (e.code === "KeyY" || (e.shiftKey && e.code === "KeyZ"))) {
+        e.preventDefault();
+        historyForward();
       }
     });
+    document.getElementById("btn-undo").addEventListener("click", historyBack);
+    document.getElementById("btn-redo").addEventListener("click", historyForward);
+    syncHistoryButtons();
 
     // Drag a page onto another one to swap their contents. A mouse drag
     // starts after a few pixels of movement, so a plain click still selects
@@ -3891,13 +4326,7 @@
       suppressClick = true;
       setTimeout(function () { suppressClick = false; }, 0);
       if (!drop || !d.target) return;
-      var a = d.slot, b = slotOfCard(d.target);
-      swapPages(a, b);
-      undoLast = function () {
-        swapPages(b, a);
-        selectPage(a.side, a.name);
-        return true;
-      };
+      swapPages(d.slot, slotOfCard(d.target));
     }
 
     var suppressClick = false;
@@ -4114,7 +4543,12 @@
   }
 
   function init() {
-    document.getElementById("btn-demo").addEventListener("click", loadDemo);
+    var bookletSelect = document.getElementById("booklet-select");
+    bookletSelect.addEventListener("change", function () {
+      var key = bookletSelect.value;
+      bookletSelect.value = "";
+      if (key) loadBooklet(key);
+    });
     document.getElementById("btn-clear").addEventListener("click", clearAll);
     document.getElementById("btn-export-md").addEventListener("click", exportMd);
     document.getElementById("btn-print").addEventListener("click", function () {
@@ -4323,7 +4757,10 @@
       document.getElementById("tracker-done").value = String(trackerDoneByNow());
       applyPresetToCell();
     });
-    ["tracker-unit", "tracker-shape", "tracker-start-time", "tracker-start-date", "tracker-marks", "tracker-hints", "tracker-done"].forEach(function (id) {
+    // The length applies once typed (change, not input), so typing "365"
+    // doesn't lay out 3 and 36 pages on the way.
+    document.getElementById("tracker-length").addEventListener("input", syncTrackerPages);
+    ["tracker-unit", "tracker-length", "tracker-shape", "tracker-start-time", "tracker-start-date", "tracker-marks", "tracker-hints", "tracker-done"].forEach(function (id) {
       document.getElementById(id).addEventListener("change", function () {
         syncPresetOptions();
         applyPresetToCell();
@@ -4336,7 +4773,7 @@
     });
     initChrome();
 
-    loadDemo();
+    loadBooklet("demo", true);
     setLanguage(readPref("lang") || "en");
   }
 

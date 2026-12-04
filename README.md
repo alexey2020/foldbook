@@ -37,6 +37,19 @@ Open `index.html` directly in a browser (double-click it). No server, no
 build step, no network access.
 
 - A demo booklet loads automatically: a different preset on every page, so you can see what Foldlet can do right away.
+- The **Booklets…** menu in the side panel (below View) fills all pages with a ready-made
+  booklet: the demo again; guides to Microsoft PowerToys (0.102), Microsoft
+  Sysinternals (suite of November 5, 2026), the Linux command line, Python
+  (3.15), C++ and Claude / Claude Code; poems of the Russian Silver Age (public
+  domain poets, in Russian) and of William Blake (in English). 16 pages
+  each; headings and notes in Russian or English. Every page is easy to
+  reach: 1 cover, 2–8 topics, the main cheat sheet (or a longer poem) as an
+  A5 poster without page numbers and with corner ornaments on 11, 16, 12
+  and 15 (open at pages 4–5 or 6–7, flip the near pages up; the cover says how), and sources plus
+  notes on 9, 10, 13 and 14, the pages you only reach by turning the sheet
+  inside out. Booklets
+  live in `web/booklets.js` as plain page text, so every page stays editable;
+  Ctrl+Z brings the previous pages back.
 - Every page shows its **rendered** view by default (bold/italic/lists/
   dividers as real formatting, not raw markdown). Click a page with your
   own text to edit its raw text; click anywhere else (or another page) to
@@ -44,7 +57,11 @@ build step, no network access.
   set up in the Preset panel, and **Edit as text** there opens its line.
 - Drag a page onto another page to swap their contents (on a touch screen,
   hold the page first). With the back side shown, any two of the 16 pages
-  can be swapped. Ctrl+Z undoes the last swap, like it undoes Del.
+  can be swapped.
+- **Back** / **Forward** in the side panel, beside **Clear all** (or Ctrl+Z and Ctrl+Y / Ctrl+Shift+Z
+  outside text fields) step through the history of the pages: a preset,
+  Del, a swap, a challenge over several pages, an import, Clear all. Text
+  typed on a page counts as one step once the page is closed.
 - The **Format** panel (shown when the selected page has no preset):
   its buttons (bold, italic, bullet list, numbered list, divider, table,
   picture, colors) apply to the page being edited,
@@ -99,6 +116,19 @@ rendered at print time:
 - Pipe tables: lines starting with `|`, cells separated by `|`. A dash line
   (`|---|---|`) after the first row makes it a header; colons in it align
   columns (`:---`, `:---:`, `---:`). Inline formatting works in cells.
+- Guide elements: `# Heading`, `## Subheading`, `### ...`; `[[Ctrl]]+[[C]]`
+  prints keycaps; `` `code` `` a monospace command; a `> tip` line a note on a
+  colored background; `{{cover Title | subtitle | small print}}` a cover page
+  with a tile picture (add `| verse` for a poetry cover with an ornament).
+  `{{nonumber}}` on its own line prints the page without its number and gives
+  the text that space (the booklets' A5 poster uses it). `{{corner}}` draws a
+  small ornament in a page corner (on 11, 16, 12, 15 the outer corner of the A5
+  spread; elsewhere `{{corner tl|tr|bl|br}}`) and keeps the text clear of it; on a page with an `{{art}}` picture it is brown like the picture.
+  `{{nolines}}` drops the dashed fold lines around a page on the printed sheet
+  (the A5 poster: you fold along the lines on the other side). `{{art name
+  [center|right|left|bg|fold] [width mm]}}` draws a ready-made picture
+  (`window.FOLDLET_ART` in web/booklets.js); `fold` puts it across the fold of
+  the A5 poster, half on 11 and half on 12, or on 16 and 15.
 - `![caption][img-1]` on its own line: a picture added to the booklet (picture
   button, Ctrl+V, or drop a file onto a page). Large photos are scaled down to
   1400 px on the long side. `![caption](https://...)` shows a web picture.
@@ -132,8 +162,8 @@ saved by Export MD, loaded by Import MD and can be edited by hand:
 | Decision | `{{decision}}` or `{{decision Move to Berlin}}` (a "Decision" line or the given title, then pros and cons columns) |
 | **Journals and trackers** | |
 | Gratitude journal | `{{gratitude}}` (one day: date, grateful for, best moment, mood faces) |
-| 100 hours | `{{hours 2026-11-25 14:30 squares marks hints}}` |
-| 100 days | `{{days 2026-11-25 circles marks}}` |
+| Challenge (hours) | `{{hours 2026-11-25 14:30 squares marks hints}}` (100 hours; `{{hours 48 ...}}` for 48) |
+| Challenge (days) | `{{days 365 2026-11-25 circles marks}}` (over 100 cells continues on the next pages) |
 | Wheel of life | `{{wheel Health, Career, Money, ...}}` (3+ comma-separated areas) |
 | **Cards and records** | |
 | QR code / barcode | `{{barcode 4006381333931 \| Shop}}` (EAN-13 / EAN-8 / UPC-A with a valid check digit, otherwise Code 128), `{{qr any text or link \| Caption}}` |
@@ -144,7 +174,7 @@ saved by Export MD, loaded by Import MD and can be edited by hand:
 | Music staff | `{{staff 8}}` (6, 8, 10 or 12 five-line staves) |
 | Storyboard | `{{storyboard 3}}` (numbered frames with two lines each; 2-3 in a column, 4 or 6 in two columns) |
 | **Puzzles and coloring** | |
-| Crossword (Russian) | `{{crossword 7}}` grid, `{{crossword 7 clues}}` clues for the facing page, `{{crossword 7 answers}}` (printed upside down); 50 ready-made, built by `tools/puzzles/make_puzzles.py` |
+| Crossword (Russian) | `{{crossword 7}}` grid, `{{crossword 7 clues}}` clues for the facing page, `{{crossword 7 answers}}` (printed upside down); 12 themed ones plus a joke No. 13, built by `tools/puzzles/make_puzzles.py` from `tools/puzzles/crosswords-ru.md` |
 | Word search (Russian) | `{{filword 7}}`, `{{filword 7 answers}}` (upside down); 50 ready-made |
 | Sudoku | `{{sudoku 483920 medium 4}}` (seed; `easy` / `medium` / `hard`; 1, 2, 4 or 6 per page; always one solution) |
 | Maze | `{{maze 483920}}` (seed; a perfect maze, top-left in, bottom-right out) |
@@ -162,11 +192,20 @@ the names for shared expenses. Month and weekday names, preset titles
 and the wheel's default areas follow the site language; the default first
 day of the week follows the browser's locale.
 
-**100 hours / 100 days** prints a "100 hours challenge" / "100 days
-challenge" title, Start and End and a 10 × 10 grid, one cell
-per hour or day, to shade in with a pencil as you go. In the editor pick
-**100 hours / days**, then the unit, the cell shape and the start. The
-words after `hours` / `days` can go in any order:
+**Challenge** prints a "Challenge: 365 days" title, Start and End and a
+10 × 10 grid, one cell per hour or day, to shade in with a pencil as you
+go. In the editor pick **Challenge**, then the length, the unit, the cell
+shape and the start. The first page holds up to 110 cells; a longer challenge goes
+on to the next pages in reading order, with no title and 140 cells (14 rows)
+each, every one with the same line plus `part 2`,
+`part 3`, ... (the panel writes them all, shows which pages it takes, and
+asks before replacing pages that hold something else; pages of an earlier,
+longer run are cleared). The words after `hours` / `days` can go in any
+order:
+
+- a number: the length, N hours or N days (default 100, at most 2210).
+- `part K`: this page is the challenge's K-th page (cells 111-250 on part 2,
+  251-390 on part 3, ...).
 
 - a date (and for hours a time): the start. Leave it out to print blank
   Start/End lines to fill in by hand.

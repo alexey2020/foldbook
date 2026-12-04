@@ -130,6 +130,47 @@ body {
   color: var(--muted);
 }
 
+/* History, Clear all and the ready-made booklets, in the side panel
+   between View and How to fold. The booklets menu is full width, so its
+   drop-down list has room to the right of the longest entry. */
+.pages-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.pages-row .btn-clear-all {
+  margin-left: auto;
+}
+
+.panel .booklet-select {
+  width: 100%;
+  padding-right: 28px;
+}
+
+.booklet-select option {
+  padding-right: 24px;
+}
+
+/* Back / Forward: icon buttons, dimmed when there's nothing to go to. */
+.btn-icon {
+  padding-left: 8px;
+  padding-right: 8px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 .btn-ghost:hover {
   background: var(--bg);
   border-color: transparent;
@@ -240,6 +281,17 @@ body {
   font-size: 12px;
   line-height: 1.4;
   color: var(--muted);
+}
+
+/* A hint that warns: the challenge will replace pages, or doesn't fit. */
+.panel-hint.warn {
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+#tracker-length {
+  width: 5.5em;
+  flex: 0 0 auto;
 }
 
 .row {
@@ -776,4 +828,19 @@ textarea.cell-content {
 
 .page-drag-ghost[hidden] {
   display: none;
+}
+
+/* The captions over each row of pictures in "How to fold". */
+.fold-caption {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.fold-poster-hint {
+  margin-top: 16px;
 }

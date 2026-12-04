@@ -71,6 +71,34 @@ body {
   border-left-style: solid;
 }
 
+/* {{nolines}} (app.js syncEdges): no fold line on that edge. Transparent,
+   not removed, so the page keeps its size. */
+.sheet .cell.no-line-top { border-top-color: transparent; }
+.sheet .cell.no-line-bottom { border-bottom-color: transparent; }
+.sheet .cell.no-line-left { border-left-color: transparent; }
+.sheet .cell.no-line-right { border-right-color: transparent; }
+
+/* A picture across the fold ({{art ... fold}}) must reach the very edge of
+   the page, or a white strip (both borders, 0.4mm) splits it. So on a page
+   without fold lines the clip runs out over the clear border and a bit
+   into the next page: both halves draw the same picture there, so the
+   overlap hides even the hairline where two clips meet. */
+.sheet .cell.no-line-top,
+.sheet .cell.no-line-bottom,
+.sheet .cell.no-line-left,
+.sheet .cell.no-line-right {
+  overflow: clip;
+  overflow-clip-margin: 0.6mm;
+}
+
+.cell-print:has(> .art-fold) {
+  overflow: clip;
+  /* Unlike hidden, clip lets a flex item grow to its content; keep the
+     page its own size, or the picture on page 16 slides 4mm. */
+  min-height: 0;
+  overflow-clip-margin: 0.6mm;
+}
+
 .cell-inner {
   position: absolute;
   top: 50%;
@@ -136,6 +164,158 @@ body {
 .cell-content ul:last-child,
 .cell-content ol:last-child {
   margin-bottom: 0;
+}
+
+/* Guide elements (ready-made booklets, but any page can use them):
+   "# Heading", "## Subheading", "### ...", [[Key]] keycaps, `code` and
+   "> note". */
+.cell-content .md-h {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.cell-content .md-h1 {
+  font-size: 1.6em;
+  margin: 0 0 1.5mm 0;
+  padding-bottom: 0.8mm;
+  border-bottom: 0.4mm solid currentColor;
+}
+
+.cell-content .md-h2 {
+  font-size: 1.15em;
+  color: #1565c0;
+  margin: 1.6mm 0 0.6mm 0;
+}
+
+.cell-content .md-h3 {
+  font-size: 1em;
+  margin: 1.2mm 0 0.4mm 0;
+}
+
+.cell-content .md-h:first-child {
+  margin-top: 0;
+}
+
+.cell-content .md-h + p,
+.cell-content .md-h + ul,
+.cell-content .md-h + ol {
+  margin-bottom: 1mm;
+}
+
+.cell-content kbd {
+  display: inline-block;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 0.82em;
+  font-weight: 600;
+  line-height: 1.25;
+  min-width: 1.1em;
+  padding: 0 0.6mm;
+  text-align: center;
+  border: 0.2mm solid #888;
+  border-bottom-width: 0.45mm;
+  border-radius: 0.7mm;
+  background: #f4f4f4;
+  white-space: nowrap;
+}
+
+.cell-content code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.9em;
+  background: #f0f0f0;
+  padding: 0 0.4mm;
+  border-radius: 0.5mm;
+}
+
+.cell-content .md-note {
+  margin: 1.5mm 0;
+  padding: 0.8mm 1.5mm;
+  border-left: 0.6mm solid #e8710a;
+  background: #fdf3e8;
+  font-style: italic;
+}
+
+.cell-content .md-table kbd {
+  font-size: 0.78em;
+}
+
+/* A table column of shortcuts stays on one line. */
+.cell-content .md-table td:first-child:has(kbd) {
+  white-space: nowrap;
+  width: 1%;
+}
+
+/* {{cover Title | subtitle | small print}}: a guide's title page. */
+.cell-content .preset-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.cell-content .cover-tiles {
+  width: 34mm;
+  height: 34mm;
+  margin-bottom: 7mm;
+}
+
+.cell-content .cover-title {
+  font-size: 6.4mm;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 3mm;
+}
+
+.cell-content .cover-sub {
+  font-size: 3.2mm;
+  line-height: 1.3;
+  color: #444;
+  margin-bottom: 8mm;
+}
+
+.cell-content .cover-verse {
+  font-family: Georgia, "Times New Roman", serif;
+  color: #3a2a1a;
+}
+
+.cell-content .cover-ornament {
+  width: 40mm;
+  height: 20mm;
+  color: #8a5a2b;
+  margin-bottom: 6mm;
+}
+
+.cell-content .cover-ornament-low {
+  transform: rotate(180deg);
+  margin: 0 0 6mm 0;
+}
+
+.cell-content .cover-verse .cover-title {
+  font-weight: normal;
+  font-style: italic;
+  font-size: 7mm;
+}
+
+.cell-content .cover-verse .cover-sub {
+  margin-bottom: 6mm;
+}
+
+.cell-content .cover-verse .cover-note {
+  color: #8a5a2b;
+  border: none;
+  font-weight: normal;
+  font-style: italic;
+}
+
+.cell-content .cover-note {
+  font-size: 2.6mm;
+  font-weight: 600;
+  color: #1565c0;
+  border: 0.3mm solid currentColor;
+  border-radius: 3mm;
+  padding: 0.8mm 3mm;
 }
 
 /* Text colors: {red}text{/red} in the page markdown (see web/app.js).
@@ -862,12 +1042,15 @@ body {
   font-weight: bold;
   font-size: 3.4mm;
   text-align: center;
-  margin-bottom: 2mm;
+  margin-top: 1.2mm;
+  margin-bottom: 1.2mm;
 }
 
+/* Tight enough that 11 rows of cells fit below (110 on a challenge's first
+   page). */
 .cell-content .tracker-fields {
   flex: 0 0 auto;
-  margin-bottom: 3mm;
+  margin-bottom: 1.8mm;
   font-size: 2.9mm;
   line-height: 1.6;
 }
@@ -890,7 +1073,7 @@ body {
 
 .cell-content .tracker-blank {
   flex: 1 1 auto;
-  height: 4.5mm;
+  height: 4mm;
   border-bottom: 0.2mm solid #888;
 }
 
@@ -1594,7 +1777,95 @@ body {
   flex-direction: column-reverse;
 }
 
+/* {{corner}}: an ornament in a page corner (app.js renderCorner); the
+   text keeps clear of it. */
+.cell-print {
+  position: relative;
+}
+
+.cell-content .page-corner {
+  position: absolute;
+  width: 11mm;
+  height: 11mm;
+  color: #5b7db1;
+  pointer-events: none;
+}
+
+/* Next to pictures (the brown ink of booklets.js art) the corners go brown too. */
+.cell-print:has(.page-art) > .page-corner {
+  color: #5a3a1e;
+}
+
+.cell-content .page-corner svg {
+  display: block;
+}
+
+.cell-content .corner-tl { top: 2.5mm; left: 2.5mm; }
+.cell-content .corner-tr { top: 2.5mm; right: 2.5mm; transform: scaleX(-1); }
+.cell-content .corner-bl { bottom: 2.5mm; left: 2.5mm; transform: scaleY(-1); }
+.cell-content .corner-br { bottom: 2.5mm; right: 2.5mm; transform: scale(-1, -1); }
+
+.cell-print:has(> .corner-tl),
+.cell-print:has(> .corner-tr) {
+  padding-top: 6mm;
+}
+
+.cell-print:has(> .corner-bl),
+.cell-print:has(> .corner-br) {
+  padding-bottom: 6mm;
+}
+
+/* {{nonumber}}: no page number; the text takes its space. */
+.cell-inner.no-number:not(.editing) > .cell-label {
+  display: none;
+}
+
 .cell-inner.turned:not(.editing) > .cell-print,
 .cell-inner.turned:not(.editing) > .cell-label {
   transform: rotate(180deg);
+}
+
+/* {{art}}: pictures (app.js renderArt). "center" is a block in the text;
+   "right"/"left" hang beside the next lines from a zero-height anchor;
+   "bg" sits faintly behind the text at the bottom; "fold" is cut in half
+   by the page edge, the other half printed on the next page of the A5
+   spread. */
+.cell-content .page-art svg {
+  display: block;
+}
+
+.cell-content .art-center {
+  margin: 1mm auto 1.5mm;
+  flex: 0 0 auto;
+}
+
+.cell-content .art-anchor {
+  position: relative;
+  height: 0;
+}
+
+.cell-content .art-side,
+.cell-content .art-fold,
+.cell-content .art-bg {
+  position: absolute;
+  pointer-events: none;
+}
+
+.cell-content .art-bg {
+  bottom: 3mm;
+  opacity: 0.35;
+  z-index: -1;
+}
+
+.cell-content .art-room {
+  flex: 0 0 auto;
+}
+
+.cell-content .art-room-bottom {
+  margin-top: auto;
+}
+
+/* Behind the text but in front of the page. */
+.cell-print:has(> .art-bg) {
+  isolation: isolate;
 }
