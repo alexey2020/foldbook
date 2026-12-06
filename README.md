@@ -41,7 +41,12 @@ build step, no network access.
   booklet: the demo again; guides to Microsoft PowerToys (0.102), Microsoft
   Sysinternals (suite of November 5, 2026), the Linux command line, Python
   (3.15), C++ and Claude / Claude Code; poems of the Russian Silver Age (public
-  domain poets, in Russian) and of William Blake (in English). 16 pages
+  domain poets, in Russian) and of William Blake (in English); and, “For the
+  curious”, seven picture books with a whole-spread poster: a tourist guide to
+  the Moon, CAT 3000 (a cat's owner's manual), Coffee, a bestiary of
+  impossible beasts, Into the Deep, the philosophy of time travel and the
+  fourth dimension (one language each, shown in every interface language;
+  their covers and posters are big `{{art}}` pictures). 16 pages
   each; headings and notes in Russian or English. Every page is easy to
   reach: 1 cover, 2–8 topics, the main cheat sheet (or a longer poem) as an
   A5 poster without page numbers and with corner ornaments on 11, 16, 12

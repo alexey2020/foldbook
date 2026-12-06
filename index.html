@@ -8,8 +8,8 @@
 <!-- ?v=... makes browsers fetch these files again after an update instead
      of mixing a new page with old cached scripts. Bump it whenever
      layout.css or anything in web/ changes. -->
-<link rel="stylesheet" href="layout.css?v=2026-12-04-40">
-<link rel="stylesheet" href="web/editor.css?v=2026-12-04-40">
+<link rel="stylesheet" href="layout.css?v=2026-12-06-1">
+<link rel="stylesheet" href="web/editor.css?v=2026-12-06-1">
 <!-- Visit statistics (GoatCounter: no cookies, no personal data). It
      doesn't count opens from a local file or localhost. -->
 <script data-goatcounter="https://alexey2020.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -395,6 +395,15 @@
             <option value="silverage">Poets of the Russian Silver Age</option>
             <option value="blake">The poetry of William Blake</option>
           </optgroup>
+          <optgroup label="For the curious">
+            <option value="moon">The Moon: a tourist guide (in Russian)</option>
+            <option value="cat">CAT 3000: Owner&#39;s Manual</option>
+            <option value="coffee">Coffee (in Russian)</option>
+            <option value="beasts">A bestiary of impossible beasts (in Russian)</option>
+            <option value="deep">Into the Deep: down to the ocean floor</option>
+            <option value="timetravel">The philosophy of time travel (in Russian)</option>
+            <option value="fourd">The fourth dimension (in Russian)</option>
+          </optgroup>
         </select>
       </section>
 
@@ -557,7 +566,7 @@
         <tr><td><code>{{nonumber}}</code></td><td>отдельной строкой: страница печатается без номера, и тексту достаётся его место (например, для плаката на развороте A5)</td></tr>
         <tr><td><code>{{corner}}</code></td><td>отдельной строкой: узор в углу страницы, текст отступает от него. На страницах 11, 16, 12 и 15 узор сам встаёт во внешний угол разворота A5; на других страницах угол задают: <code>{{corner tl}}</code>, <code>tr</code>, <code>bl</code> или <code>br</code></td></tr>
         <tr><td><code>{{nolines}}</code></td><td>отдельной строкой: на печатном листе вокруг этой страницы нет пунктира сгиба (с её стороны листа). Для плаката A5: сгибаете по линиям с другой стороны, а плакат раскрывается без линий</td></tr>
-        <tr><td><code>{{art tiger fold 60}}</code></td><td>отдельной строкой: картинка из готовых (tiger, lamb, fly, rose, blossom, tree, sweep, hills, london, hourglass). Дальше место: <code>center</code> — в тексте, <code>right</code> / <code>left</code> — сбоку от следующих коротких строк, <code>bg</code> — бледно, фоном внизу, <code>fold</code> — на сгибе плаката A5, половина на 11 и половина на 12 (или на 16 и 15). Потом ширина в мм</td></tr>
+        <tr><td><code>{{art tiger fold 60}}</code></td><td>отдельной строкой: картинка из готовых (tiger, lamb, fly, rose, blossom, tree, sweep, hills, london, hourglass; рисунки других книжек называются по книжке: moon_rover, cat_box, coffee_turka…). Дальше место: <code>center</code> — в тексте, <code>right</code> / <code>left</code> — сбоку от следующих коротких строк, <code>bg</code> — бледно, фоном внизу, <code>fold</code> — на сгибе плаката A5, половина на 11 и половина на 12 (или на 16 и 15). Потом ширина в мм</td></tr>
       </table>
       <p>Цвета: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. Цвет действует в пределах одной строки и сочетается с жирным: <code>**{blue}Заголовок{/blue}**</code>. Кнопки панели <b>Оформление</b> делают всё то же самое: <b>B</b> и <i>I</i> оборачивают выделенный текст (повторное нажатие снимает стиль; в выделенных строках списка стиль ставится после номера или маркера), кнопки списков превращают выделенные строки в маркированный или нумерованный список (повторное нажатие убирает его), кнопка разделителя вставляет строку <code>---</code>, кнопки таблицы и картинки вставляют таблицу и картинку, цветные кружки красят выделенное. Кнопки работают со страницей, которую вы сейчас редактируете, а если ни одна не открыта — с последней, по которой вы щёлкнули.</p>
       <p><b>Enter</b> в конце пункта списка или чеклиста начинает следующий пункт (у нумерованного — со следующим номером); Enter на пустом пункте заканчивает список. <b>Размер текста</b> в панели «Оформление» меняет размер всего текста страницы (в тексте страницы это строка <code>{{size large}}</code>; бывают <code>small</code>, <code>large</code>, <code>huge</code>). Шаблоны свой размер не меняют.</p>
@@ -711,7 +720,7 @@
         <tr><td><code>{{nonumber}}</code></td><td>on its own line: the page prints without its number and the text gets that space (e.g. for a poster on the A5 spread)</td></tr>
         <tr><td><code>{{corner}}</code></td><td>on its own line: an ornament in a page corner, and the text keeps clear of it. On pages 11, 16, 12 and 15 it goes to the outer corner of the A5 spread by itself; elsewhere name the corner: <code>{{corner tl}}</code>, <code>tr</code>, <code>bl</code> or <code>br</code></td></tr>
         <tr><td><code>{{nolines}}</code></td><td>on its own line: no dashed fold lines around this page on the printed sheet (on its side). For the A5 poster: you fold along the lines on the other side, and the poster opens without lines across it</td></tr>
-        <tr><td><code>{{art tiger fold 60}}</code></td><td>on its own line: a ready-made picture (tiger, lamb, fly, rose, blossom, tree, sweep, hills, london, hourglass). Then the place: <code>center</code> in the text, <code>right</code> / <code>left</code> beside the next short lines, <code>bg</code> faint behind the bottom, <code>fold</code> across the fold of the A5 poster, half on 11 and half on 12 (or on 16 and 15). Then the width in mm</td></tr>
+        <tr><td><code>{{art tiger fold 60}}</code></td><td>on its own line: a ready-made picture (tiger, lamb, fly, rose, blossom, tree, sweep, hills, london, hourglass; the other booklets' pictures are named after the booklet: moon_rover, cat_box, coffee_turka…). Then the place: <code>center</code> in the text, <code>right</code> / <code>left</code> beside the next short lines, <code>bg</code> faint behind the bottom, <code>fold</code> across the fold of the A5 poster, half on 11 and half on 12 (or on 16 and 15). Then the width in mm</td></tr>
       </table>
       <p>Colors: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. A color works within one line and combines with bold: <code>**{blue}Title{/blue}**</code>. The <b>Format</b> panel's buttons do all of this for you: <b>B</b> and <i>I</i> wrap the selected text (press again to take the style off; in selected list lines it goes after the number or marker), the list buttons turn the selected lines into a bullet or numbered list (press again to undo it), the divider button inserts a <code>---</code> line, the table and picture buttons insert a table or a picture, and the color dots color the selection. They work on the page you're editing, or, if none is open, on the last page you clicked.</p>
       <p><b>Enter</b> at the end of a list or checklist item starts the next item (a numbered list counts on); Enter on an empty item ends the list. <b>Text size</b> in the Format panel sets the size of all the text on the page (in the page text it is a <code>{{size large}}</code> line; the sizes are <code>small</code>, <code>large</code>, <code>huge</code>). Presets keep their own size.</p>
@@ -865,7 +874,7 @@
         <tr><td><code>{{nonumber}}</code></td><td>sur aparta linio: la paĝo presiĝas sen sia numero, kaj la teksto ricevas ĝian lokon (ekz. por afiŝo sur la A5-duopaĝo)</td></tr>
         <tr><td><code>{{corner}}</code></td><td>sur aparta linio: ornamo en angulo de la paĝo, kaj la teksto restas for de ĝi. Sur la paĝoj 11, 16, 12 kaj 15 ĝi mem iras al la ekstera angulo de la A5-duopaĝo; aliloke nomu la angulon: <code>{{corner tl}}</code>, <code>tr</code>, <code>bl</code> aŭ <code>br</code></td></tr>
         <tr><td><code>{{nolines}}</code></td><td>sur aparta linio: sur la presita folio ne estas punktitaj faldlinioj ĉirkaŭ ĉi tiu paĝo (sur ĝia flanko). Por la A5-afiŝo: oni faldas laŭ la linioj de la alia flanko, kaj la afiŝo malfermiĝas sen linioj</td></tr>
-        <tr><td><code>{{art tiger fold 60}}</code></td><td>sur aparta linio: preta bildo (tiger, lamb, fly, rose, blossom, tree, sweep, hills, london, hourglass). Poste la loko: <code>center</code> en la teksto, <code>right</code> / <code>left</code> apud la sekvaj mallongaj linioj, <code>bg</code> pale malantaŭ la malsupro, <code>fold</code> trans la faldo de la A5-afiŝo, duono sur 11 kaj duono sur 12 (aŭ sur 16 kaj 15). Poste la larĝo en mm</td></tr>
+        <tr><td><code>{{art tiger fold 60}}</code></td><td>sur aparta linio: preta bildo (tiger, lamb, fly, rose, blossom, tree, sweep, hills, london, hourglass; la bildoj de aliaj libretoj nomiĝas laŭ la libreto: moon_rover, cat_box, coffee_turka…). Poste la loko: <code>center</code> en la teksto, <code>right</code> / <code>left</code> apud la sekvaj mallongaj linioj, <code>bg</code> pale malantaŭ la malsupro, <code>fold</code> trans la faldo de la A5-afiŝo, duono sur 11 kaj duono sur 12 (aŭ sur 16 kaj 15). Poste la larĝo en mm</td></tr>
       </table>
       <p>Koloroj: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. Koloro validas ene de unu linio kaj kombiniĝas kun grasa: <code>**{blue}Titolo{/blue}**</code>. La butonoj de la panelo <b>Formato</b> faras ĉion ĉi por vi: <b>B</b> kaj <i>I</i> ĉirkaŭas la elektitan tekston (premu denove por forigi la stilon; en elektitaj listaj linioj ĝi venas post la numero aŭ marko), la listaj butonoj faras el la elektitaj linioj bulan aŭ numeritan liston (premu denove por malfari ĝin), la dividila butono enmetas linion <code>---</code>, la tabela kaj la bilda butonoj enmetas tabelon aŭ bildon, kaj la koloraj punktoj kolorigas la elektitaĵon. Ili agas sur la redaktata paĝo aŭ, se neniu estas malfermita, sur la laste alklakita.</p>
       <p><b>Enter</b> ĉe la fino de lista aŭ kontrollista ero komencas la sekvan eron (numerita listo kalkulas plu); Enter sur malplena ero finas la liston. <b>Tekstogrando</b> en la panelo Formato ŝanĝas la grandon de la tuta teksto de la paĝo (en la teksto de la paĝo ĝi estas linio <code>{{size large}}</code>; la grandoj estas <code>small</code>, <code>large</code>, <code>huge</code>). Ŝablonoj konservas sian grandon.</p>
@@ -981,6 +990,11 @@
   <section id="tab-changes" class="tab-panel help no-print" hidden>
     <article class="help-body changelog" lang="ru" data-lang="ru" hidden>
       <h1>Что нового</h1>
+      <h2>2026.12.06</h2>
+      <ul>
+        <li>Семь новых книжек с плакатом во весь разворот, в группе «Для любопытных»: «Луна: путеводитель для туристов», «CAT 3000» — инструкция к коту, «Кофе», «Бестиарий невозможных зверей», «Into the Deep» о спуске на дно океана, «Философия путешествий во времени» и «Четвёртое измерение». У каждой свои рисунки, обложка и плакат на развороте A5.</li>
+        <li>Картинка на сгибе разворота теперь может быть во всю страницу: на соседние страницы листа она не заходит.</li>
+      </ul>
       <h2>2026.12.04</h2>
       <ul>
         <li>Шаблон «100 часов / дней» стал просто <b>Челленджем</b>: продолжительность любая, в часах или днях. Больше 110 клеток — челлендж сам продолжается на следующих страницах, без заголовка и по 140 клеток; если на них что-то есть, сначала спросит.</li>
@@ -1050,6 +1064,11 @@
     </article>
     <article class="help-body changelog" lang="en" data-lang="en">
       <h1>What's new</h1>
+      <h2>2026.12.06</h2>
+      <ul>
+        <li>Seven new booklets with a full-spread poster, in the “For the curious” group: a tourist guide to the Moon, CAT 3000 (an owner's manual for a cat), Coffee, A bestiary of impossible beasts, Into the Deep (down to the ocean floor), The philosophy of time travel and The fourth dimension. Each has its own pictures, cover and A5 poster.</li>
+        <li>A picture on the poster fold can now fill the whole page: it no longer spills onto the next pages of the sheet.</li>
+      </ul>
       <h2>2026.12.04</h2>
       <ul>
         <li>The “100 hours / days” preset is now just <b>Challenge</b>: any length, in hours or days. Over 110 cells it goes on to the next pages by itself, with no title and 140 cells each, and asks first if they hold something.</li>
@@ -1119,6 +1138,11 @@
     </article>
     <article class="help-body changelog" lang="eo" data-lang="eo" hidden>
       <h1>Kio novas</h1>
+      <h2>2026.12.06</h2>
+      <ul>
+        <li>Sep novaj libretoj kun afiŝo tra la tuta duopaĝo, en la grupo «Por scivolemuloj»: turisma gvidilo al la Luno, CAT 3000 (manlibro por kato), Kafo, Bestiaro de neeblaj bestoj, Into the Deep (al la oceana fundo), Filozofio de tempovojaĝoj kaj La kvara dimensio. Ĉiu havas proprajn bildojn, kovrilon kaj A5-afiŝon.</li>
+        <li>Bildo sur la falda linio de la afiŝo nun povas plenigi la tutan paĝon: ĝi ne plu transiras al la najbaraj paĝoj de la folio.</li>
+      </ul>
       <h2>2026.12.04</h2>
       <ul>
         <li>La ŝablono «100 horoj / tagoj» nun estas simple <b>Defio</b>: ajna daŭro, en horoj aŭ tagoj. Pli ol 110 ĉeloj daŭras per si mem sur la sekvaj paĝoj, sen titolo kaj po 140 ĉeloj, kaj unue demandas, se ili enhavas ion.</li>
@@ -1189,13 +1213,13 @@
   </section>
 
   <footer class="site-footer no-print">
-    <span>Foldlet</span> <span class="site-version">2026.12.04</span> · <a href="#" data-show-tab="changes">What's new</a>
+    <span>Foldlet</span> <span class="site-version">2026.12.06</span> · <a href="#" data-show-tab="changes">What's new</a>
   </footer>
 
-<script src="web/puzzles-ru.js?v=2026-12-04-40"></script>
-<script src="web/chess.js?v=2026-12-04-40"></script>
-<script src="web/i18n.js?v=2026-12-04-40"></script>
-<script src="web/booklets.js?v=2026-12-04-40"></script>
-<script src="web/app.js?v=2026-12-04-40"></script>
+<script src="web/puzzles-ru.js?v=2026-12-06-1"></script>
+<script src="web/chess.js?v=2026-12-06-1"></script>
+<script src="web/i18n.js?v=2026-12-06-1"></script>
+<script src="web/booklets.js?v=2026-12-06-1"></script>
+<script src="web/app.js?v=2026-12-06-1"></script>
 </body>
 </html>

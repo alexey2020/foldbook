@@ -91,6 +91,12 @@ body {
   overflow-clip-margin: 0.6mm;
 }
 
+/* Only across the fold itself (the middle line between the columns): on
+   its other sides a full-page picture stops at its own edge, or it would
+   leave a coloured sliver on the next page of the sheet. */
+.sheet .cell.col-1.no-line-right { clip-path: inset(0 -0.4mm 0 0); }
+.sheet .cell.col-2.no-line-left { clip-path: inset(0 0 0 -0.4mm); }
+
 .cell-print:has(> .art-fold) {
   overflow: clip;
   /* Unlike hidden, clip lets a flex item grow to its content; keep the
