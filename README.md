@@ -57,8 +57,12 @@ build step, no network access.
   Ctrl+Z brings the previous pages back.
 - Every page shows its **rendered** view by default (bold/italic/lists/
   dividers as real formatting, not raw markdown). Click a page with your
-  own text to edit its raw text; click anywhere else (or another page) to
-  render it again. A page with a preset is only selected by a click: it's
+  own text to type right on it, as it will print (the cursor goes where you
+  clicked); click anywhere else (or another page) to close it. Enter, the
+  Format buttons, Ctrl+B/I, paste and Ctrl+Z work there; the View panel's
+  **Edit pages as text (Markdown)** box opens the raw text instead. A click
+  on the page number only selects the page (so Del can clear it); Esc
+  closes an open page. A page with a preset is only selected by a click: it's
   set up in the Preset panel, and **Edit as text** there opens its line.
 - Drag a page onto another page to swap their contents (on a touch screen,
   hold the page first). With the back side shown, any two of the 16 pages
@@ -107,6 +111,9 @@ rendered at print time:
 
 - `**bold**`
 - `*italic*` or `_italic_`
+- `***` on its own line: a horizontal line (the Format panel has a button).
+- A blank line ends a paragraph; every further blank line in a row adds an
+  empty line of space.
 - `- item` / `* item` for a bullet list, `1. item` for a numbered list.
   Enter at the end of an item starts the next one; Enter on an empty item
   ends the list.

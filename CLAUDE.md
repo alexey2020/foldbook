@@ -74,6 +74,23 @@ The owner writes in Russian; answer in Russian.
   `.cell-print` div. Page text is a small markdown subset (bold, italic,
   lists, `---` row dividers, `{red}..{/red}` colors, pipe tables,
   `![][img-N]` pictures).
+- Typing on the page (WYSIWYG, the "wy" section of app.js): a click makes
+  the page's `.cell-print` contenteditable instead of showing the textarea
+  (classes `editing wysiwyg`). The textarea's markdown stays the source of
+  truth: `wyMd` turns the DOM back into markdown on every input; Enter,
+  the Format buttons, paste and Ctrl+Z go through `wyOp`, which puts the
+  markdown and selection into the hidden textarea, runs the old textarea
+  function (`wrapSelection`, `toggleList`, `continueList`...; `replaceRange`
+  edits the value directly while `wy` is set) and renders again with the
+  cursor carried as private-use marks (`WY_A`/`WY_B`, placed by `wyPlace`
+  so they don't change what a line is). Presets and pictures render wrapped
+  (`wyKeep`), then `wyUnwrap` leaves a hidden `.wy-raw` span with the line
+  plus non-editable parts. Lines that print nothing ({{size}},
+  {{nonumber}}...) move to the top of the text on the first edit.
+  Preset pages, `{{turn}}` pages, "Edit as text" and the `#edit-as-text`
+  box keep the textarea. Check after changes to rendering:
+  open every page of every booklet, dispatch `input`, close, and compare
+  the rendered HTML with the one before (ids aside).
 - Presets are one directive line in the page text, `{{name args}}`
   (`DIRECTIVE_RE`). `DIRECTIVES[name]` renders it; `PRESETS[key]` builds
   the line from the panel; `DIRECTIVE_PRESET` maps directive names to a
@@ -130,7 +147,7 @@ There is no test suite; check changes in headless Chrome
   headless Chrome), then fills pages on `load`, e.g. set
   `cell-front-B1`'s value and dispatch `blur`. Delete the temp files after.
 - Select a page with `document.getElementById("print-front-B1").click()`.
-  Clicking focuses a textarea and scrolls, which leaves screenshots blank;
+  Clicking opens the page for typing and scrolls, which leaves screenshots blank;
   to read results, replace `document.body.innerHTML` with a `<pre>`.
 - `--screenshot=` and `--print-to-pdf=` return before the file is written:
   poll until it exists. Use a fresh `--user-data-dir` in the scratchpad

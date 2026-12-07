@@ -166,6 +166,20 @@ body {
   margin: 0;
 }
 
+/* "***": a horizontal line. */
+.cell-content .md-hr {
+  border: 0;
+  border-top: 0.3mm solid currentColor;
+  margin: 1.5mm 0;
+  opacity: 0.7;
+}
+
+/* Each blank line after the first one: an empty line of space. */
+.cell-content .md-gap {
+  height: 1.3em;
+  height: 1lh;
+}
+
 .cell-content p:last-child,
 .cell-content ul:last-child,
 .cell-content ol:last-child {
@@ -1822,7 +1836,8 @@ body {
 }
 
 /* {{nonumber}}: no page number; the text takes its space. */
-.cell-inner.no-number:not(.editing) > .cell-label {
+.cell-inner.no-number:not(.editing) > .cell-label,
+.cell-inner.no-number.wysiwyg > .cell-label {
   display: none;
 }
 

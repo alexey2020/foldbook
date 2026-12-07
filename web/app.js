@@ -3020,9 +3020,14 @@
       }
     }
 
+    // Blank lines in a row: the first ends a paragraph, every further one
+    // (and one at the very start) adds an empty line of space.
+    var emptyRun = 1;
+
     lines.forEach(function (raw) {
       var line = raw.replace(/\s+$/, "");
       var directive = DIRECTIVE_RE.exec(line.trim());
+      if (line !== "" && !(directive && /^(size|turn|nonumber|nolines)$/i.test(directive[1]))) emptyRun = 0;
       if (/^\s*\|/.test(line)) {
         flushList();
         flushPara();
@@ -3037,7 +3042,7 @@
       if (directive && DIRECTIVES[directive[1].toLowerCase()]) {
         flushList();
         flushPara();
-        htmlParts.push(DIRECTIVES[directive[1].toLowerCase()](directive[2] || ""));
+        htmlParts.push(wyKeep(line, DIRECTIVES[directive[1].toLowerCase()](directive[2] || "")));
         return;
       }
       var imageMatch = IMAGE_LINE_RE.exec(line.trim());
@@ -3045,10 +3050,17 @@
       if (image) {
         flushList();
         flushPara();
-        htmlParts.push(image);
+        htmlParts.push(wyKeep(line, image));
         return;
       }
       // "# Heading" (also ## and ###) and "> note", for guides.
+      // "***": a horizontal line across the page.
+      if (/^\*{3,}$/.test(line.trim())) {
+        flushList();
+        flushPara();
+        htmlParts.push(wyKeep(line, '<hr class="md-hr">'));
+        return;
+      }
       var headMatch = /^(#{1,3})\s+(.*)$/.exec(line);
       if (headMatch) {
         flushList();
@@ -3090,6 +3102,7 @@
       } else if (line === "") {
         flushList();
         flushPara();
+        if (++emptyRun >= 2) htmlParts.push('<div class="md-gap"></div>');
       } else {
         flushList();
         paraBuffer.push(line);
@@ -3133,9 +3146,20 @@
   }
 
   function renderCell(side, name) {
+    if (wyIs(side, name)) {
+      var ta = cellEl(side, name);
+      wyRender(ta.selectionStart, ta.selectionEnd);
+      return;
+    }
+    paintCell(side, name, cellEl(side, name).value);
+  }
+
+  // Renders `src` (the page's text, or that text with the editor's cursor
+  // marks in it) and syncs the page's classes with its text.
+  function paintCell(side, name, src) {
     var text = cellEl(side, name).value;
     renderingSlot = { side: side, name: name };
-    printEl(side, name).innerHTML = renderMarkdownLite(text);
+    printEl(side, name).innerHTML = renderMarkdownLite(src);
     renderingSlot = null;
     printEl(side, name).classList.toggle("preset-page", !!presetPage(text));
     syncTextSize(side, name);
@@ -3363,6 +3387,7 @@
   }
 
   function exitEditMode(side, name) {
+    if (wyIs(side, name)) wyClose();
     if (currentEditingSlot && currentEditingSlot.side === side && currentEditingSlot.name === name) {
       currentEditingSlot = null;
     }
@@ -3374,9 +3399,704 @@
   // The rendered view is a plain, non-focusable div, so a click on it can't
   // trigger the textarea's own focus event the way a click on the textarea
   // itself would. Show the textarea first, then focus it explicitly.
-  function focusCellForEditing(side, name) {
+  function focusCellForEditing(side, name, opts) {
+    opts = opts || {};
+    if (wyIs(side, name)) return;
+    if (!opts.asText && wyAllowed(side, name)) {
+      wyOpen(side, name, opts.x, opts.y);
+      return;
+    }
+    if (wy) exitEditMode(wy.side, wy.name);
     enterEditMode(side, name);
     cellEl(side, name).focus();
+  }
+
+  // --- Typing on the page itself (WYSIWYG). A click on a page with your
+  // own text makes its printed view editable (contenteditable), so you see
+  // the page as it prints while you type. The page's markdown stays the
+  // source of truth: every change is turned back into markdown (wyMd), and
+  // Enter, the Format buttons, paste and Ctrl+Z work on the markdown with
+  // the existing textarea functions, then the page is rendered again with
+  // the cursor put back (wyOp). The cursor travels through the markdown as
+  // two private-use marks, WY_A (start) and WY_B (end).
+  //
+  // Pages that keep the plain-text editor: preset pages, upside-down pages
+  // ({{turn}}, typed upright), "Edit as text" in the Preset panel and the
+  // View panel's "Edit pages as text" box.
+
+  var WY_A = "", WY_B = "", ZWSP = "​";
+  var wy = null; // the open editor: { side, name, root, undo, redo, before, typing, timer }
+  var wyRendering = false;
+  var WY_HIDDEN_RE = /^\s*\{\{\s*(?:size|turn|nonumber|nolines)\b[^}]*\}\}\s*$/i;
+
+  function wyIs(side, name) {
+    return !!wy && wy.side === side && wy.name === name;
+  }
+
+  function wyAllowed(side, name) {
+    var box = document.getElementById("edit-as-text");
+    var text = cellEl(side, name).value;
+    return !(box && box.checked) && !presetPage(text) && !hasTurnLine(text);
+  }
+
+  // A preset, picture or image in the editor: kept whole, with its line.
+  function wyKeep(line, html) {
+    if (!wyRendering) return html;
+    return '<div class="wy-tmp" data-md="' + escapeHtml(line.trim()).replace(/"/g, "&quot;") + '">' + html + "</div>";
+  }
+
+  // Takes the wrappers out again (they'd break the layout's "> child"
+  // rules): a hidden mark with the line, then the parts, not editable.
+  function wyUnwrap(root) {
+    Array.prototype.slice.call(root.querySelectorAll(".wy-tmp")).forEach(function (tmp) {
+      var parent = tmp.parentNode;
+      var mark = document.createElement("span");
+      mark.className = "wy-raw";
+      mark.hidden = true;
+      mark.setAttribute("contenteditable", "false");
+      mark.setAttribute("data-md", tmp.getAttribute("data-md"));
+      parent.insertBefore(mark, tmp);
+      while (tmp.firstChild) {
+        var c = tmp.firstChild;
+        if (c.nodeType === 3 && c.nodeValue.trim()) {
+          var span = document.createElement("span");
+          tmp.replaceChild(span, c);
+          span.appendChild(c);
+          c = span;
+        }
+        if (c.nodeType !== 1) {
+          tmp.removeChild(c);
+          continue;
+        }
+        c.setAttribute("contenteditable", "false");
+        c.setAttribute("data-wy-part", "");
+        parent.insertBefore(c, tmp);
+      }
+      parent.removeChild(tmp);
+    });
+  }
+
+  // --- The editor's DOM back to markdown ---
+
+  function wyInline(node) {
+    var out = "";
+    Array.prototype.forEach.call(node.childNodes, function (c) {
+      if (c.nodeType === 3) {
+        out += c.nodeValue.replace(/ /g, " ");
+        return;
+      }
+      if (c.nodeType !== 1 || c.classList.contains("md-box") || c.hasAttribute("data-wy-part")) return;
+      if (c.classList.contains("wy-raw")) return;
+      var tag = c.tagName;
+      var ink = /(?:^|\s)ink-([a-z]+)/.exec(c.className || "");
+      var inner;
+      if (tag === "BR") out += "\n";
+      else if (tag === "CODE") out += "`" + c.textContent + "`";
+      else if (tag === "KBD") out += "[[" + c.textContent + "]]";
+      else if (tag === "STRONG" || tag === "B") out += wyMarks("**", wyInline(c), "**");
+      else if (tag === "EM" || tag === "I") out += wyMarks("*", wyInline(c), "*");
+      else if (ink && COLORS.indexOf(ink[1]) !== -1) out += wyMarks("{" + ink[1] + "}", wyInline(c), "{/" + ink[1] + "}");
+      else {
+        inner = wyInline(c);
+        // A block the browser made inside a paragraph is a line of its own.
+        if (/^(DIV|P|LI)$/.test(tag) && out && !/\n$/.test(out)) out += "\n";
+        out += inner;
+      }
+    });
+    return out;
+  }
+
+  // Marks around nothing (only the cursor) are left out.
+  function wyMarks(open, inner, close) {
+    var bare = inner.replace(/[​]/g, "");
+    if (!bare.trim()) return inner;
+    // Spaces at the edges stay outside the marks.
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(inner);
+    return m[1] + open + m[2] + close + m[3];
+  }
+
+  // A paragraph: lines kept; a <br> the browser leaves at the end is not
+  // a line.
+  function wyPara(el) {
+    var s = wyInline(el);
+    var last = el.lastChild;
+    if (last && last.nodeType === 1 && last.tagName === "BR") s = s.replace(/\n$/, "");
+    return s;
+  }
+
+  function wyOneLine(el) {
+    return wyInline(el).replace(/\n+$/, "").replace(/\n/g, " ");
+  }
+
+  function wyTable(table) {
+    var rows = [];
+    function cells(tr) {
+      return Array.prototype.map.call(tr.cells, function (c) {
+        return wyOneLine(c).trim();
+      });
+    }
+    function row(list) {
+      return "| " + list.join(" | ") + " |";
+    }
+    var head = table.tHead && table.tHead.rows[0];
+    if (head) {
+      rows.push(row(cells(head)));
+      rows.push("|" + Array.prototype.map.call(head.cells, function (c) {
+        var a = c.style.textAlign;
+        return a === "center" ? ":---:" : a === "right" ? "---:" : a === "left" ? ":---" : "---";
+      }).join("|") + "|");
+    }
+    Array.prototype.forEach.call(table.tBodies, function (body) {
+      Array.prototype.forEach.call(body.rows, function (tr) {
+        rows.push(row(cells(tr)));
+      });
+    });
+    return rows.join("\n");
+  }
+
+  var WY_INLINE_TAGS = /^(B|STRONG|I|EM|SPAN|CODE|KBD|BR|FONT|A|U|S|SUB|SUP|MARK|SMALL)$/;
+
+  function wyBlocks(container) {
+    var out = [];
+    var prev = null;
+    var run = [];
+    var gaps = 0;
+    function push(md, kind) {
+      // Two blocks of a kind that would run together get a blank line;
+      // after n empty lines of space (.md-gap), n + 1 blank lines.
+      if (gaps) out.push(new Array(gaps + (out.length ? 3 : 1)).join("\n"));
+      else if (out.length) out.push(kind === prev && /^(p|ul|ol|check|table)$/.test(kind) ? "\n\n" : "\n");
+      gaps = 0;
+      out.push(md);
+      prev = kind;
+    }
+    function flush() {
+      if (!run.length) return;
+      var holder = document.createElement("p");
+      run.forEach(function (n) {
+        holder.appendChild(n.cloneNode(true));
+      });
+      run = [];
+      if (holder.textContent || holder.querySelector("br")) push(wyPara(holder), "p");
+    }
+    Array.prototype.forEach.call(container.childNodes, function (c) {
+      if (c.nodeType === 3) {
+        run.push(c);
+        return;
+      }
+      if (c.nodeType !== 1) return;
+      if (c.classList.contains("wy-raw")) {
+        flush();
+        push(c.getAttribute("data-md"), "raw");
+        return;
+      }
+      if (c.hasAttribute("data-wy-part")) return;
+      if (c.classList.contains("md-gap") && !c.textContent.replace(/[​]/g, "")) {
+        flush();
+        gaps++;
+        return;
+      }
+      var tag = c.tagName;
+      if (WY_INLINE_TAGS.test(tag)) {
+        run.push(c);
+        return;
+      }
+      flush();
+      var level = /(?:^|\s)md-h([1-3])/.exec(c.className || "");
+      if (tag === "P") push(wyPara(c), "p");
+      else if (level) {
+        var h = wyOneLine(c);
+        push(h.replace(/[\s]/g, "") ? new Array(+level[1] + 1).join("#") + " " + h : h, "h");
+      } else if (c.classList.contains("md-note")) push("> " + wyOneLine(c), "note");
+      else if (tag === "UL" || tag === "OL") {
+        var check = c.classList.contains("md-check");
+        var kind = check ? "check" : tag === "OL" ? "ol" : "ul";
+        var n = 0;
+        var items = Array.prototype.filter.call(c.children, function (li) {
+          return li.tagName === "LI";
+        }).map(function (li) {
+          n++;
+          var box = li.querySelector(".md-box");
+          var marker = check ? (box && box.classList.contains("done") ? "[x] " : "[ ] ") : tag === "OL" ? n + ". " : "- ";
+          return marker + wyOneLine(li);
+        });
+        if (items.length) push(items.join("\n"), kind);
+      } else if (tag === "TABLE") push(wyTable(c), "table");
+      else if (c.classList.contains("row-grid")) {
+        push(Array.prototype.map.call(c.children, function (cell) {
+          return wyBlocks(cell);
+        }).join("\n---\n"), "grid");
+      } else if (tag === "IMG") {
+        // A picture not from the page's text: nothing to keep.
+      } else if (c.querySelector("p, ul, ol, table, div")) push(wyBlocks(c), "mix");
+      else push(wyPara(c), "p");
+    });
+    flush();
+    // Space left at the end: n empty lines.
+    if (gaps) out.push(new Array(gaps + (out.length ? 2 : 0)).join("\n"));
+    return out.join("");
+  }
+
+  // The page's markdown: its hidden lines ({{size}} and the like, which
+  // print nothing) first, then the editor's contents.
+  function wyMd(root) {
+    var hidden = cellEl(wy.side, wy.name).value.split(/\r?\n/).filter(function (l) {
+      return WY_HIDDEN_RE.test(l);
+    });
+    var body = wyBlocks(root).replace(/​/g, "");
+    return hidden.concat(body ? [body] : []).join("\n");
+  }
+
+  // --- The cursor between the DOM and the markdown ---
+
+  function wyPath(root, node) {
+    var path = [];
+    while (node !== root) {
+      path.unshift(Array.prototype.indexOf.call(node.parentNode.childNodes, node));
+      node = node.parentNode;
+    }
+    return path;
+  }
+
+  function wyByPath(root, path) {
+    var node = root;
+    path.forEach(function (i) {
+      node = node.childNodes[i];
+    });
+    return node;
+  }
+
+  function wyPutMark(node, offset, ch) {
+    if (!node) return;
+    if (node.nodeType === 3) node.nodeValue = node.nodeValue.slice(0, offset) + ch + node.nodeValue.slice(offset);
+    else node.insertBefore(document.createTextNode(ch), node.childNodes[offset] || null);
+  }
+
+  // { md, start, end }: the editor's markdown and where its selection is.
+  // Works on a copy, so typing (an input method) isn't disturbed.
+  function wySel() {
+    var root = wy.root;
+    var clone = root.cloneNode(true);
+    var sel = window.getSelection();
+    var marked = false;
+    if (sel.rangeCount) {
+      var r = sel.getRangeAt(0);
+      if (root.contains(r.startContainer) && root.contains(r.endContainer)) {
+        marked = true;
+        var sp = wyPath(root, r.startContainer), ep = wyPath(root, r.endContainer);
+        wyPutMark(wyByPath(clone, ep), r.endOffset, WY_B);
+        wyPutMark(wyByPath(clone, sp), r.startOffset, WY_A);
+      }
+    }
+    var md = wyMd(clone);
+    if (!marked) return { md: md, start: md.length, end: md.length };
+    var a = md.indexOf(WY_A);
+    md = md.replace(WY_A, "");
+    var b = md.indexOf(WY_B);
+    md = md.replace(WY_B, "");
+    if (a < 0) a = b < 0 ? md.length : b;
+    if (b < a) b = a;
+    return { md: md, start: a, end: b };
+  }
+
+  // Where a cursor mark can sit in the markdown without changing what the
+  // line is: after a list marker or "# ", not inside a preset line.
+  function wyPlace(md, pos) {
+    var lineStart = md.lastIndexOf("\n", pos - 1) + 1;
+    var lineEnd = md.indexOf("\n", pos);
+    if (lineEnd === -1) lineEnd = md.length;
+    var line = md.slice(lineStart, lineEnd);
+    var t = line.trim();
+    if (WY_HIDDEN_RE.test(line) || DIRECTIVE_RE.test(t) || IMAGE_LINE_RE.test(t) || /^-{3,}$/.test(t) || /^\*{3,}$/.test(t) ||
+        (/^\|/.test(t) && TABLE_SEP_RE.test(t))) {
+      return { pos: lineEnd, newline: true };
+    }
+    var prefix = /^\s*(?:#{1,3}\s+|>\s?|(?:[-*]\s+)?\[[ xX]?\](?:\s+|$)|[-*]\s+|\d+\.\s+|\|\s*)?/.exec(line)[0].length;
+    if (pos - lineStart < prefix) pos = lineStart + prefix;
+    // In a table row, inside its last cell rather than after the last "|".
+    var lastBar = line.lastIndexOf("|");
+    if (/^\|/.test(t) && lastBar > line.indexOf("|") && pos > lineStart + lastBar) {
+      pos = lineStart + lastBar;
+      while (pos > lineStart + prefix && md.charAt(pos - 1) === " ") pos--;
+    }
+    return { pos: pos };
+  }
+
+  // Renders the open page; with start/end, puts the selection there.
+  function wyRender(start, end) {
+    var side = wy.side, name = wy.name;
+    var md = cellEl(side, name).value;
+    var src = md;
+    if (start != null) {
+      var a = wyPlace(md, Math.min(start, md.length));
+      var b = wyPlace(md, Math.min(end, md.length));
+      if (a.newline || b.newline || a.pos >= b.pos) {
+        var p = b.newline ? b : a;
+        src = md.slice(0, p.pos) + (p.newline ? "\n" : "") + WY_A + md.slice(p.pos);
+      } else {
+        src = md.slice(0, a.pos) + WY_A + md.slice(a.pos, b.pos) + WY_B + md.slice(b.pos);
+      }
+    }
+    wyRendering = true;
+    try {
+      paintCell(side, name, src);
+    } finally {
+      wyRendering = false;
+    }
+    wyUnwrap(wy.root);
+    if (start != null) wyFindMarks();
+  }
+
+  // Finds the cursor marks in the rendered page, takes them out and
+  // selects between them.
+  function wyFindMarks() {
+    var walker = document.createTreeWalker(wy.root, NodeFilter.SHOW_TEXT, null, false);
+    var a = null, b = null, n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue.indexOf(WY_A) !== -1) a = n;
+      if (n.nodeValue.indexOf(WY_B) !== -1) b = n;
+    }
+    function take(node, ch) {
+      var i = node.nodeValue.indexOf(ch);
+      node.nodeValue = node.nodeValue.slice(0, i) + node.nodeValue.slice(i + 1);
+      return i;
+    }
+    var range = document.createRange();
+    if (!a) {
+      wyCaretAtEnd();
+      return;
+    }
+    var bOff = b ? take(b, WY_B) : -1;
+    var aOff = take(a, WY_A);
+    if (b === a && bOff > aOff) bOff--;
+    // An empty line keeps a zero-width space, or the cursor can't sit there.
+    [a, b].forEach(function (node) {
+      if (node && !node.nodeValue) node.nodeValue = ZWSP;
+    });
+    if (a.nodeValue === ZWSP) aOff = 1;
+    range.setStart(a, aOff);
+    if (b) range.setEnd(b, b.nodeValue === ZWSP ? 1 : bOff);
+    else range.collapse(true);
+    wySelect(range);
+  }
+
+  function wySelect(range) {
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+
+  function wyCaretAtEnd() {
+    var ta = cellEl(wy.side, wy.name);
+    wyRender(ta.value.length, ta.value.length);
+  }
+
+  // --- Opening and closing ---
+
+  function wyRangeAt(x, y) {
+    if (document.caretRangeFromPoint) return document.caretRangeFromPoint(x, y);
+    if (document.caretPositionFromPoint) {
+      var p = document.caretPositionFromPoint(x, y);
+      if (!p) return null;
+      var r = document.createRange();
+      r.setStart(p.offsetNode, p.offset);
+      r.collapse(true);
+      return r;
+    }
+    return null;
+  }
+
+  function wyOpen(side, name, x, y) {
+    // A page's textarea that still has focus would close this editor with
+    // its blur later on; let it go first.
+    var active = document.activeElement;
+    if (active && active.tagName === "TEXTAREA" && active.classList.contains("cell-content")) active.blur();
+    if (currentEditingSlot) exitEditMode(currentEditingSlot.side, currentEditingSlot.name);
+    var root = printEl(side, name);
+    currentEditingSlot = { side: side, name: name };
+    selectPage(side, name);
+    syncPresetSelect();
+    wy = { side: side, name: name, root: root, undo: [], redo: [], before: null, typing: false, timer: 0 };
+    root.closest(".cell-inner").classList.add("editing", "wysiwyg");
+    root.setAttribute("contenteditable", "true");
+    wyRender(null, null);
+    root.focus({ preventScroll: true });
+    if (!wy) return;
+    // The cursor goes where you clicked, if that's text you can edit.
+    var r = x != null ? wyRangeAt(x, y) : null;
+    var node = r && r.startContainer;
+    var el = node && (node.nodeType === 1 ? node : node.parentNode);
+    if (node && node.nodeType === 3 && root.contains(node) && !el.closest("[data-wy-part]")) wySelect(r);
+    else wyCaretAtEnd();
+    wy.before = wySel();
+  }
+
+  function wyClose() {
+    clearTimeout(wy.timer);
+    wy.root.removeAttribute("contenteditable");
+    wy.root.closest(".cell-inner").classList.remove("wysiwyg");
+    wy = null;
+  }
+
+  // Puts the editor's markdown and selection into the page's textarea;
+  // `undoable` makes it a step of the editor's Ctrl+Z.
+  function wySyncText(undoable) {
+    var ta = cellEl(wy.side, wy.name);
+    var s = wySel();
+    wyEndTyping();
+    if (undoable) {
+      wy.undo.push(s);
+      wy.redo = [];
+    }
+    ta.value = s.md;
+    ta.setSelectionRange(s.start, s.end);
+    return s;
+  }
+
+  // Runs fn(textarea) on the page's markdown, then renders it again.
+  function wyOp(fn) {
+    var ta = cellEl(wy.side, wy.name);
+    var s = wySyncText(true);
+    fn(ta);
+    if (!wy) return;
+    if (ta.value === s.md) wy.undo.pop();
+    renderCell(wy.side, wy.name);
+    wy.before = { md: ta.value, start: ta.selectionStart, end: ta.selectionEnd };
+  }
+
+  function wyEndTyping() {
+    if (!wy.typing) return;
+    clearTimeout(wy.timer);
+    wy.typing = false;
+  }
+
+  // Typing: the markdown follows; a burst of typing is one Ctrl+Z step.
+  function wyTyped() {
+    if (!wy.typing) {
+      wy.undo.push(wy.before);
+      wy.redo = [];
+      wy.typing = true;
+    }
+    cellEl(wy.side, wy.name).value = wyMd(wy.root);
+    clearTimeout(wy.timer);
+    wy.timer = setTimeout(function () {
+      if (!wy) return;
+      wy.typing = false;
+      wy.before = wySel();
+    }, 800);
+  }
+
+  function wyUndo(redo) {
+    var from = redo ? wy.redo : wy.undo;
+    var to = redo ? wy.undo : wy.redo;
+    wyEndTyping();
+    if (!from.length) return;
+    to.push(wySel());
+    var st = from.pop();
+    var ta = cellEl(wy.side, wy.name);
+    ta.value = st.md;
+    ta.setSelectionRange(st.start, st.end);
+    renderCell(wy.side, wy.name);
+    wy.before = st;
+  }
+
+  // Enter: a new line in the markdown; at the end of a list item, the next
+  // item (continueList). Shift+Enter: just a new line.
+  // The marks still open at the end of `text` (one line), innermost last:
+  // "{red}", "**", "*". Code spans don't count.
+  function wyOpenMarks(text) {
+    var stack = [];
+    var re = /`[^`]*`|\{\/?([a-z]+)\}|\*\*|\*/g;
+    var m;
+    while ((m = re.exec(text))) {
+      var tok = m[0];
+      if (tok.charAt(0) === "`") continue;
+      if (m[1]) {
+        if (COLORS.indexOf(m[1]) === -1) continue;
+        if (tok.charAt(1) === "/") {
+          var i = stack.lastIndexOf("{" + m[1] + "}");
+          if (i !== -1) stack.splice(i, 1);
+        } else stack.push(tok);
+      } else {
+        var j = stack.lastIndexOf(tok);
+        if (j !== -1) stack.splice(j, 1);
+        else stack.push(tok);
+      }
+    }
+    return stack;
+  }
+
+  function wyCloser(mark) {
+    return mark.charAt(0) === "{" ? "{/" + mark.slice(1) : mark;
+  }
+
+  function wyEnter(shift) {
+    return function (ta) {
+      // A new line inside colored, bold or italic text would break its
+      // marks: right before the closing marks the cursor steps past them;
+      // in the middle the marks are closed here and opened again on the
+      // new line.
+      var reopen = "";
+      if (ta.selectionStart === ta.selectionEnd) {
+        var v = ta.value, pos = ta.selectionStart;
+        var open = wyOpenMarks(v.slice(v.lastIndexOf("\n", pos - 1) + 1, pos));
+        while (open.length && v.slice(pos).indexOf(wyCloser(open[open.length - 1])) === 0) {
+          pos += wyCloser(open.pop()).length;
+        }
+        if (open.length) {
+          var close = open.slice().reverse().map(wyCloser).join("");
+          replaceRange(ta, pos, pos, close, pos + close.length, pos + close.length);
+          reopen = open.join("");
+        } else {
+          ta.setSelectionRange(pos, pos);
+        }
+      }
+      var fake = {
+        target: ta, key: "Enter", shiftKey: false, ctrlKey: false, altKey: false, metaKey: false,
+        isComposing: false, prevented: false,
+        preventDefault: function () { this.prevented = true; }
+      };
+      if (!shift) continueList(fake);
+      if (!fake.prevented) {
+        var s = ta.selectionStart;
+        replaceRange(ta, s, ta.selectionEnd, "\n", s + 1, s + 1);
+      }
+      if (reopen) {
+        var at = ta.selectionStart;
+        replaceRange(ta, at, at, reopen, at + reopen.length, at + reopen.length);
+      }
+    };
+  }
+
+  function wyInTable() {
+    var sel = window.getSelection();
+    var node = sel.rangeCount && sel.getRangeAt(0).startContainer;
+    var el = node && (node.nodeType === 1 ? node : node.parentNode);
+    return !!(el && el.closest("table"));
+  }
+
+  function wyListen(root) {
+    function mine() {
+      return !!wy && wy.root === root;
+    }
+    root.addEventListener("input", function () {
+      if (mine()) wyTyped();
+    });
+    root.addEventListener("keydown", function (e) {
+      if (!mine() || e.isComposing) return;
+      var mod = (e.ctrlKey || e.metaKey) && !e.altKey;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        root.blur();
+      } else if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        if (!wyInTable()) wyOp(wyEnter(e.shiftKey));
+      } else if ((e.key === "Backspace" || e.key === "Delete") && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+        // Where lines meet, the browser would merge blocks its own way
+        // (and lose the text into an empty-line block): do it in the
+        // markdown. Backspace right after a list marker or "# " takes the
+        // marker off; elsewhere it's left to the browser.
+        if (wyInTable()) return;
+        var st = wySel();
+        if (st.start !== st.end) return;
+        var md = st.md, pos = st.start;
+        var lineStart = md.lastIndexOf("\n", pos - 1) + 1;
+        var from = -1, to = -1;
+        if (e.key === "Backspace") {
+          if (pos > lineStart && /^\s*(?:#{1,3}\s+|>\s?|(?:[-*]\s+)?\[[ xX]?\]\s*|[-*]\s+|\d+\.\s+)$/.test(md.slice(lineStart, pos))) {
+            from = lineStart;
+            to = pos;
+          } else if (pos > 0 && md.charAt(pos - 1) === "\n") {
+            from = pos - 1;
+            to = pos;
+          }
+        } else if (md.charAt(pos) === "\n") {
+          from = pos;
+          to = pos + 1;
+        }
+        if (from < 0) return;
+        e.preventDefault();
+        // The line on the other side of the break: a hidden line or a table
+        // stays; a preset, picture or divider line goes as a whole.
+        if (from !== lineStart || to !== pos) {
+          var back = e.key === "Backspace";
+          var oStart = back ? md.lastIndexOf("\n", from - 1) + 1 : to;
+          var oEnd = back ? from : (md.indexOf("\n", to) === -1 ? md.length : md.indexOf("\n", to));
+          var other = md.slice(oStart, oEnd);
+          if (WY_HIDDEN_RE.test(other) || /^\s*\|/.test(other)) return;
+          if (other.trim() && unstyledLine(other)) {
+            from = back ? oStart : from;
+            to = back ? to : oEnd;
+          }
+        }
+        wyOp(function (ta) {
+          replaceRange(ta, from, to, "", from, from);
+        });
+      } else if (mod && !e.shiftKey && e.code === "KeyZ") {
+        e.preventDefault();
+        wyUndo(false);
+      } else if (mod && (e.code === "KeyY" || (e.shiftKey && e.code === "KeyZ"))) {
+        e.preventDefault();
+        wyUndo(true);
+      } else if (mod && !e.shiftKey && (e.code === "KeyB" || e.code === "KeyI")) {
+        e.preventDefault();
+        var mark = e.code === "KeyB" ? "**" : "*";
+        wyOp(function () { wrapSelection(mark, mark); });
+      } else if (mod && e.code === "KeyU") {
+        e.preventDefault();
+      }
+    });
+    // What the browser would otherwise do its own way: new paragraphs,
+    // its formatting, its undo, dropping HTML.
+    root.addEventListener("beforeinput", function (e) {
+      if (!mine()) return;
+      var t = e.inputType;
+      if (t === "insertParagraph" || t === "insertLineBreak") {
+        e.preventDefault();
+        if (!wyInTable()) wyOp(wyEnter(t === "insertLineBreak"));
+      } else if (/^format/.test(t) || t === "insertFromDrop" || t === "deleteByDrag") {
+        e.preventDefault();
+      } else if (t === "historyUndo" || t === "historyRedo") {
+        e.preventDefault();
+        wyUndo(t === "historyRedo");
+      }
+    });
+    // Paste: plain text, read as markdown; a picture goes in as an image.
+    root.addEventListener("paste", function (e) {
+      if (!mine()) return;
+      e.preventDefault();
+      var data = e.clipboardData;
+      var files = imageFiles(data && data.files);
+      if (files.length) {
+        var ta = cellEl(wy.side, wy.name);
+        wySyncText(true);
+        insertImages(ta, ta.selectionStart, files);
+        return;
+      }
+      var text = ((data && data.getData("text/plain")) || "").replace(/\r\n?/g, "\n");
+      if (!text) return;
+      wyOp(function (ta) {
+        var s = ta.selectionStart;
+        replaceRange(ta, s, ta.selectionEnd, text, s + text.length, s + text.length);
+      });
+    });
+    // A checklist box ticks and unticks with a click.
+    root.addEventListener("mousedown", function (e) {
+      if (!mine()) return;
+      var box = e.target.closest && e.target.closest(".md-box");
+      if (!box) return;
+      e.preventDefault();
+      wyEndTyping();
+      wy.undo.push(wySel());
+      wy.redo = [];
+      box.classList.toggle("done");
+      var s = wySel();
+      cellEl(wy.side, wy.name).value = s.md;
+      wy.before = s;
+    });
+    root.addEventListener("blur", function () {
+      if (mine()) exitEditMode(wy.side, wy.name);
+    });
   }
 
   // --- Selected page: the last page clicked. Presets and the formatting
@@ -3771,7 +4491,7 @@
   // Lines marks don't go into: tables, presets, pictures, dividers.
   function unstyledLine(line) {
     var t = line.trim();
-    return /^\|/.test(t) || DIRECTIVE_RE.test(t) || IMAGE_LINE_RE.test(t) || /^-{3,}$/.test(t);
+    return /^\|/.test(t) || DIRECTIVE_RE.test(t) || IMAGE_LINE_RE.test(t) || /^-{3,}$/.test(t) || /^\*{3,}$/.test(t);
   }
 
   function wrapSelection(open, close) {
@@ -3849,6 +4569,11 @@
   // Replaces ta's [start, end) with text, keeping undo history where the
   // browser allows it, then selects [selStart, selEnd).
   function replaceRange(ta, start, end, text, selStart, selEnd) {
+    if (wy) {
+      ta.setRangeText(text, start, end, "end");
+      ta.setSelectionRange(selStart, selEnd);
+      return;
+    }
     ta.focus();
     ta.setSelectionRange(start, end);
     if (!document.execCommand || !document.execCommand("insertText", false, text)) {
@@ -3941,7 +4666,7 @@
       ta.setSelectionRange(caret, caret);
     }
     var inner = ta.closest(".cell-inner");
-    if (inner && !inner.classList.contains("editing")) {
+    if (inner && (!inner.classList.contains("editing") || inner.classList.contains("wysiwyg"))) {
       var slot = slotOfCell(ta);
       renderCell(slot.side, slot.name);
     }
@@ -3957,9 +4682,20 @@
     insertLines(ta, ta.selectionEnd, "---");
   }
 
+  function insertRule() {
+    var ta = editTarget();
+    insertLines(ta, ta.selectionEnd, "***");
+  }
+
   function insertTable() {
     var ta = editTarget();
-    insertLines(ta, ta.selectionEnd, ["| A | B | C |", "|---|---|---|", "|   |   |   |", "|   |   |   |"].join("\n"));
+    var pos = ta.selectionEnd;
+    insertLines(ta, pos, ["| A | B | C |", "|---|---|---|", "|   |   |   |", "|   |   |   |"].join("\n"));
+    // On the page itself, the first heading is selected, ready to type over.
+    if (wy) {
+      var i = ta.value.indexOf("| A | B | C |", pos);
+      if (i !== -1) ta.setSelectionRange(i + 2, i + 3);
+    }
   }
 
   // Pictures are scaled down to at most this many pixels on the long side:
@@ -4142,12 +4878,18 @@
         e.preventDefault();
       });
       btn.addEventListener("click", function () {
-        if (btn.dataset.list) toggleList(btn.dataset.list);
-        else if (btn.dataset.insert === "divider") insertDivider();
-        else if (btn.dataset.insert === "table") insertTable();
-        else if (btn.dataset.insert === "image") pickImage();
-        else if (btn.dataset.color) wrapSelection("{" + btn.dataset.color + "}", "{/" + btn.dataset.color + "}");
-        else wrapSelection(btn.dataset.wrap, btn.dataset.wrap);
+        function run() {
+          if (btn.dataset.list) toggleList(btn.dataset.list);
+          else if (btn.dataset.insert === "divider") insertDivider();
+          else if (btn.dataset.insert === "rule") insertRule();
+          else if (btn.dataset.insert === "table") insertTable();
+          else if (btn.dataset.insert === "image") pickImage();
+          else if (btn.dataset.color) wrapSelection("{" + btn.dataset.color + "}", "{/" + btn.dataset.color + "}");
+          else wrapSelection(btn.dataset.wrap, btn.dataset.wrap);
+        }
+        if (!currentEditingSlot) focusCellForEditing(selected.side, selected.name);
+        if (wy) wyOp(run);
+        else run();
       });
     });
 
@@ -4164,6 +4906,9 @@
     });
     textareas.forEach(function (ta) {
       ta.addEventListener("keydown", continueList);
+      ta.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") ta.blur();
+      });
       ta.addEventListener("input", function () {
         var slot = slotOfCell(ta);
         syncTextSize(slot.side, slot.name);
@@ -4197,6 +4942,8 @@
         if (!files.length) return;
         e.preventDefault();
         var ta = el.querySelector("textarea");
+        var dropSlot = slotOfCell(ta);
+        if (wyIs(dropSlot.side, dropSlot.name)) wySyncText(true);
         var editing = ta.closest(".cell-inner").classList.contains("editing");
         var pos = editing ? ta.selectionStart : ta.value.length;
         insertImages(ta, pos, files);
@@ -4594,13 +5341,23 @@
       });
       // A preset page is only selected: it's set up in the Preset panel
       // ("Edit as text" there opens its line). Other pages open for typing.
-      printEl(slot.side, slot.name).addEventListener("click", function () {
+      printEl(slot.side, slot.name).addEventListener("click", function (e) {
+        if (wyIs(slot.side, slot.name)) return;
         if (presetPage(cellEl(slot.side, slot.name).value)) {
           selectPage(slot.side, slot.name);
           syncPresetSelect();
         } else {
-          focusCellForEditing(slot.side, slot.name);
+          focusCellForEditing(slot.side, slot.name, { x: e.clientX, y: e.clientY });
         }
+      });
+      wyListen(printEl(slot.side, slot.name));
+      // A click on the page number only selects the page (closing it if
+      // it's open), so Del can clear a page with your own text too.
+      cellEl(slot.side, slot.name).closest(".cell-inner").querySelector(".cell-label").addEventListener("click", function () {
+        if (currentEditingSlot) exitEditMode(currentEditingSlot.side, currentEditingSlot.name);
+        if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+        selectPage(slot.side, slot.name);
+        syncPresetSelect();
       });
     });
 
@@ -4642,7 +5399,7 @@
       }
     });
     document.getElementById("btn-edit-text").addEventListener("click", function () {
-      focusCellForEditing(selected.side, selected.name);
+      focusCellForEditing(selected.side, selected.name, { asText: true });
     });
     ["decision-topic", "wheel-areas", "expenses-names", "cornell-topic"].forEach(function (id) {
       document.getElementById(id).addEventListener("input", function () {
@@ -4765,6 +5522,11 @@
         syncPresetOptions();
         applyPresetToCell();
       });
+    });
+    var editAsText = document.getElementById("edit-as-text");
+    if (readPref("editAsText") === "1") editAsText.checked = true;
+    editAsText.addEventListener("change", function () {
+      writePref("editAsText", editAsText.checked ? "1" : "0");
     });
     var askReplace = document.getElementById("ask-replace");
     if (readPref("askReplace") === "0") askReplace.checked = false;
