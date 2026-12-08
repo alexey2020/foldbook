@@ -8,8 +8,8 @@
 <!-- ?v=... makes browsers fetch these files again after an update instead
      of mixing a new page with old cached scripts. Bump it whenever
      layout.css or anything in web/ changes. -->
-<link rel="stylesheet" href="layout.css?v=2026-12-07-6">
-<link rel="stylesheet" href="web/editor.css?v=2026-12-07-6">
+<link rel="stylesheet" href="layout.css?v=2026-12-08-2">
+<link rel="stylesheet" href="web/editor.css?v=2026-12-08-2">
 <!-- Visit statistics (GoatCounter: no cookies, no personal data). It
      doesn't count opens from a local file or localhost. -->
 <script data-goatcounter="https://alexey2020.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -46,6 +46,11 @@
 
       <section class="panel-card">
         <h2>Preset <span id="preset-target" class="preset-target"></span></h2>
+        <div class="pages-row">
+          <button id="btn-undo" class="btn btn-ghost btn-icon" type="button" title="Back (Ctrl+Z)" aria-label="Back (Ctrl+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H4V2M4.5 7A8.5 8.5 0 1 1 3.5 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="btn-redo" class="btn btn-ghost btn-icon" type="button" title="Forward (Ctrl+Y)" aria-label="Forward (Ctrl+Y)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7h5V2M19.5 7A8.5 8.5 0 1 0 20.5 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="btn-clear" class="btn btn-ghost btn-clear-all" type="button">Clear all</button>
+        </div>
         <div class="row">
           <select id="preset-select" aria-label="Preset">
             <option value="">Blank page</option>
@@ -337,6 +342,15 @@
             <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><circle cx="5.5" cy="6.2" r="1.3"/><path d="M2 12.5l4-4 3 3 2-2 3.5 3.5" fill="none"/></svg>
           </button>
           <input id="image-file" type="file" accept="image/*" multiple hidden>
+          <button class="fmt" type="button" data-keep-edit data-align="left" title="Align left">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M2 6.5h8M2 9.5h12M2 12.5h8"/></svg>
+          </button>
+          <button class="fmt" type="button" data-keep-edit data-align="center" title="Center ({center})">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M4 6.5h8M2 9.5h12M4 12.5h8"/></svg>
+          </button>
+          <button class="fmt" type="button" data-keep-edit data-align="right" title="Align right ({right})">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M6 6.5h8M2 9.5h12M6 12.5h8"/></svg>
+          </button>
           <span class="fmt-sep"></span>
           <button class="swatch ink-red" type="button" data-keep-edit data-color="red" title="Red"></button>
           <button class="swatch ink-orange" type="button" data-keep-edit data-color="orange" title="Orange"></button>
@@ -347,41 +361,19 @@
           <button class="swatch ink-pink" type="button" data-keep-edit data-color="pink" title="Pink"></button>
           <button class="swatch ink-gray" type="button" data-keep-edit data-color="gray" title="Gray"></button>
         </div>
-        <div class="row">
+        <div class="row size-row">
           <label for="text-size">Text size</label>
-          <select id="text-size">
-            <option value="small">Small</option>
-            <option value="">Normal</option>
-            <option value="large">Large</option>
-            <option value="huge">Huge</option>
-          </select>
+          <span class="size-field">
+            <button class="size-step" type="button" data-step="-1" title="Smaller" aria-label="Smaller">−</button>
+            <input id="text-size" type="number" min="0.1" step="any" inputmode="decimal" title="Text size in points: type any number">
+            <button class="size-step" type="button" data-step="1" title="Bigger" aria-label="Bigger">+</button>
+          </span>
+          <span class="size-unit">pt</span>
         </div>
         <p class="panel-hint">Click a page with your own text to type on it. The buttons work on the page you're editing, or the last one you clicked.</p>
       </section>
 
-      <section class="panel-card">
-        <h2>View</h2>
-        <label class="checkbox-label"><input id="show-page-numbers" type="checkbox" checked> Show page numbers</label>
-        <label class="checkbox-label"><input id="ask-replace" type="checkbox" checked> Ask before a preset replaces text</label>
-        <label class="checkbox-label" title="Type in Markdown instead of on the page as it prints"><input id="edit-as-text" type="checkbox"> Edit pages as text (Markdown)</label>
-        <label class="checkbox-label"><input id="show-back" type="checkbox" checked> Back side (pages 9–16)</label>
-        <label class="checkbox-label" title="Open the booklet at pages 4–5 and flip the near pages up: pages 11, 16, 12 and 15 make one A5 spread, and 11 and 16 face the other way."><input id="spread-turn" type="checkbox"> Pages 11 and 16 upside down (A5 spread)</label>
-        <div class="row">
-          <label for="zoom-select">Zoom</label>
-          <select id="zoom-select">
-            <option value="1">100%</option>
-            <option value="1.25" selected>125%</option>
-            <option value="1.5">150%</option>
-          </select>
-        </div>
-      </section>
-
       <section class="panel-card pages-card">
-        <div class="pages-row">
-          <button id="btn-undo" class="btn btn-ghost btn-icon" type="button" title="Back (Ctrl+Z)" aria-label="Back (Ctrl+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H4V2M4.5 7A8.5 8.5 0 1 1 3.5 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <button id="btn-redo" class="btn btn-ghost btn-icon" type="button" title="Forward (Ctrl+Y)" aria-label="Forward (Ctrl+Y)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7h5V2M19.5 7A8.5 8.5 0 1 0 20.5 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <button id="btn-clear" class="btn btn-ghost btn-clear-all" type="button">Clear all</button>
-        </div>
         <select id="booklet-select" class="booklet-select" aria-label="Ready-made booklets" title="Fill all pages with a ready-made booklet (Ctrl+Z brings your pages back)">
           <option value="" selected>Booklets…</option>
           <option value="demo">All presets (demo)</option>
@@ -409,6 +401,23 @@
             <option value="fourd">The fourth dimension (in Russian)</option>
           </optgroup>
         </select>
+      </section>
+
+      <section class="panel-card">
+        <h2>View</h2>
+        <label class="checkbox-label"><input id="show-page-numbers" type="checkbox" checked> Show page numbers</label>
+        <label class="checkbox-label"><input id="ask-replace" type="checkbox" checked> Ask before a preset replaces text</label>
+        <label class="checkbox-label" title="Type in Markdown instead of on the page as it prints"><input id="edit-as-text" type="checkbox"> Edit pages as text (Markdown)</label>
+        <label class="checkbox-label"><input id="show-back" type="checkbox" checked> Back side (pages 9–16)</label>
+        <label class="checkbox-label" title="Open the booklet at pages 4–5 and flip the near pages up: pages 11, 16, 12 and 15 make one A5 spread, and 11 and 16 face the other way."><input id="spread-turn" type="checkbox"> Pages 11 and 16 upside down (A5 spread)</label>
+        <div class="row">
+          <label for="zoom-select">Zoom</label>
+          <select id="zoom-select">
+            <option value="1">100%</option>
+            <option value="1.25" selected>125%</option>
+            <option value="1.5">150%</option>
+          </select>
+        </div>
       </section>
 
       <section class="panel-card">
@@ -573,13 +582,13 @@
         <tr><td><code>{{art tiger fold 60}}</code></td><td>отдельной строкой: картинка из готовых (tiger, lamb, fly, rose, blossom, tree, sweep, hills, london, hourglass; рисунки других книжек называются по книжке: moon_rover, cat_box, coffee_turka…). Дальше место: <code>center</code> — в тексте, <code>right</code> / <code>left</code> — сбоку от следующих коротких строк, <code>bg</code> — бледно, фоном внизу, <code>fold</code> — на сгибе плаката A5, половина на 11 и половина на 12 (или на 16 и 15). Потом ширина в мм</td></tr>
       </table>
       <p>Цвета: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. Цвет действует в пределах одной строки и сочетается с жирным: <code>**{blue}Заголовок{/blue}**</code>. Кнопки панели <b>Оформление</b> делают всё то же самое: <b>B</b> и <i>I</i> оборачивают выделенный текст (повторное нажатие снимает стиль; в выделенных строках списка стиль ставится после номера или маркера), кнопки списков превращают выделенные строки в маркированный или нумерованный список (повторное нажатие убирает его), кнопка разделителя вставляет строку <code>---</code>, кнопка линии — горизонтальную линию <code>***</code>, кнопки таблицы и картинки вставляют таблицу и картинку, цветные кружки красят выделенное. Кнопки работают со страницей, которую вы сейчас редактируете, а если ни одна не открыта — с последней, по которой вы щёлкнули.</p>
-      <p><b>Enter</b> в конце пункта списка или чеклиста начинает следующий пункт (у нумерованного — со следующим номером); Enter на пустом пункте заканчивает список. <b>Размер текста</b> в панели «Оформление» меняет размер всего текста страницы (в тексте страницы это строка <code>{{size large}}</code>; бывают <code>small</code>, <code>large</code>, <code>huge</code>). Шаблоны свой размер не меняют. Несколько Enter подряд оставляют пустое место: каждая пустая строка после первой — ещё одна строка отступа (Backspace убирает её).</p>
+      <p><b>Enter</b> в конце пункта списка или чеклиста начинает следующий пункт (у нумерованного — со следующим номером); Enter на пустом пункте заканчивает список. <b>Размер текста</b> в панели «Оформление» меняет размер всего текста страницы. Это число в пунктах: кнопки − и + (и стрелки на клавиатуре) меняют его, а ввести можно любое — от микроскопического до одной огромной буквы на страницу. В тексте страницы это строка <code>{{size 14}}</code>; старые <code>small</code>, <code>large</code>, <code>huge</code> тоже работают. Шаблоны свой размер не меняют. Кнопки выравнивания ставят строки, где стоит курсор или выделение, по левому краю, по центру или по правому краю (в тексте это <code>{center}</code> или <code>{right}</code> в начале строки); Enter переносит выравнивание на новую строку. Несколько Enter подряд оставляют пустое место: каждая пустая строка после первой — ещё одна строка отступа (Backspace убирает её).</p>
       <p>Клавиша <b>Del</b> очищает выбранную страницу — и шаблон, и текст, если страница не открыта для набора. </p>
       <p><b>Ctrl+Z</b> или кнопка ↶ в боковой панели (под «Видом») отменяет последнее изменение страниц: шаблон, очистку, обмен, челлендж на несколько страниц, импорт. <b>Ctrl+Y</b> (или <b>Ctrl+Shift+Z</b>) и кнопка ↷ возвращают отменённое. Текст, набранный на странице, отменяется одним шагом, когда страница закрыта.</p>
       <p>Чтобы поменять две страницы местами, перетащите одну на другую. На телефоне или планшете сначала задержите палец на странице. Если показана вторая сторона листа, менять можно любые из 16 страниц.</p>
 
       <h2>Готовые книжки</h2>
-      <p>Меню <b>Книжки…</b> в боковой панели, под кнопками истории заполняет все страницы готовой книжкой: примером со всеми шаблонами или одной из книжек на 16 страниц: справочники по Microsoft PowerToys, Microsoft Sysinternals, командам Linux, Python, C++, Claude и Claude Code; стихи поэтов Серебряного века и Уильяма Блейка (стихи — на языке оригинала). Чтобы до нужной страницы было легко добраться, страницы в них разложены так: 1 — обложка, 2–8 — темы, в середине плакат A5 без номеров страниц, с узорами в углах (раскройте книжечку на страницах 4–5 или 6–7 и перекиньте ближние страницы снизу наверх; подсказка есть на обложке), а на страницах 9, 10, 13 и 14, до которых добираются, только вывернув лист, — источники и место для заметок. Книжка — обычный текст: любую страницу можно поправить. Ваши прежние страницы вернёт <b>Ctrl+Z</b>.</p>
+      <p>Меню <b>Книжки…</b> в боковой панели, под «Оформлением», заполняет все страницы готовой книжкой: примером со всеми шаблонами или одной из книжек на 16 страниц: справочники по Microsoft PowerToys, Microsoft Sysinternals, командам Linux, Python, C++, Claude и Claude Code; стихи поэтов Серебряного века и Уильяма Блейка (стихи — на языке оригинала). Чтобы до нужной страницы было легко добраться, страницы в них разложены так: 1 — обложка, 2–8 — темы, в середине плакат A5 без номеров страниц, с узорами в углах (раскройте книжечку на страницах 4–5 или 6–7 и перекиньте ближние страницы снизу наверх; подсказка есть на обложке), а на страницах 9, 10, 13 и 14, до которых добираются, только вывернув лист, — источники и место для заметок. Книжка — обычный текст: любую страницу можно поправить. Ваши прежние страницы вернёт <b>Ctrl+Z</b>.</p>
 
       <h2>Таблицы</h2>
       <p>Каждая строка таблицы начинается с <code>|</code>, ячейки разделяются <code>|</code>. Если вторая строка состоит из чёрточек (<code>|---|---|</code>), первая становится шапкой. Двоеточия в строке чёрточек выравнивают колонку: <code>:---</code> влево, <code>:---:</code> по центру, <code>---:</code> вправо. В ячейках работают жирный, курсив и цвета. Кнопка таблицы в панели вставляет заготовку.</p>
@@ -727,13 +736,13 @@
         <tr><td><code>{{art tiger fold 60}}</code></td><td>on its own line: a ready-made picture (tiger, lamb, fly, rose, blossom, tree, sweep, hills, london, hourglass; the other booklets' pictures are named after the booklet: moon_rover, cat_box, coffee_turka…). Then the place: <code>center</code> in the text, <code>right</code> / <code>left</code> beside the next short lines, <code>bg</code> faint behind the bottom, <code>fold</code> across the fold of the A5 poster, half on 11 and half on 12 (or on 16 and 15). Then the width in mm</td></tr>
       </table>
       <p>Colors: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. A color works within one line and combines with bold: <code>**{blue}Title{/blue}**</code>. The <b>Format</b> panel's buttons do all of this for you: <b>B</b> and <i>I</i> wrap the selected text (press again to take the style off; in selected list lines it goes after the number or marker), the list buttons turn the selected lines into a bullet or numbered list (press again to undo it), the divider button inserts a <code>---</code> line, the line button a <code>***</code> horizontal line, the table and picture buttons insert a table or a picture, and the color dots color the selection. They work on the page you're editing, or, if none is open, on the last page you clicked.</p>
-      <p><b>Enter</b> at the end of a list or checklist item starts the next item (a numbered list counts on); Enter on an empty item ends the list. <b>Text size</b> in the Format panel sets the size of all the text on the page (in the page text it is a <code>{{size large}}</code> line; the sizes are <code>small</code>, <code>large</code>, <code>huge</code>). Presets keep their own size. Several Enters in a row leave empty space: every blank line after the first adds one empty line (Backspace takes it away).</p>
+      <p><b>Enter</b> at the end of a list or checklist item starts the next item (a numbered list counts on); Enter on an empty item ends the list. <b>Text size</b> in the Format panel sets the size of all the text on the page. It is a number in points: the − and + buttons (and the arrow keys) change it, and you can type any number, from microscopic to one huge letter per page. In the page text it is a <code>{{size 14}}</code> line; the old <code>small</code>, <code>large</code>, <code>huge</code> still work. Presets keep their own size. The alignment buttons put the lines with the cursor or selection on the left, in the center or on the right (in the text, <code>{center}</code> or <code>{right}</code> at the start of the line); Enter carries the alignment to the new line. Several Enters in a row leave empty space: every blank line after the first adds one empty line (Backspace takes it away).</p>
       <p><b>Del</b> clears the selected page, a preset or text, when no page is open for typing. </p>
       <p><b>Ctrl+Z</b> or the ↶ button in the side panel (below View) undoes the last change to the pages: a preset, a clear, a swap, a challenge over several pages, an import. <b>Ctrl+Y</b> (or <b>Ctrl+Shift+Z</b>) and the ↷ button bring it back. Text typed on a page is undone in one step once the page is closed.</p>
       <p>To swap two pages, drag one onto the other. On a phone or tablet, hold your finger on the page first. With the back side shown, any of the 16 pages can be swapped.</p>
 
       <h2>Ready-made booklets</h2>
-      <p>The <b>Booklets…</b> menu in the side panel, below the history buttons, fills all pages with a ready-made booklet: the demo with every preset, or a 16-page booklet: guides to Microsoft PowerToys, Microsoft Sysinternals, the Linux command line, Python, C++, Claude and Claude Code; poems of the Russian Silver Age and of William Blake (in the original language). They are laid out so every page is easy to reach: 1 is the cover, 2–8 the topics, and in the middle an A5 poster with no page numbers and ornaments in its corners (open the booklet at pages 4–5 or 6–7 and flip the near pages up; the cover says so too); pages 9, 10, 13 and 14, which you only reach by turning the sheet inside out, hold the sources and room for notes. A booklet is plain page text, so you can edit any page. <b>Ctrl+Z</b> brings your old pages back.</p>
+      <p>The <b>Booklets…</b> menu in the side panel, below Format, fills all pages with a ready-made booklet: the demo with every preset, or a 16-page booklet: guides to Microsoft PowerToys, Microsoft Sysinternals, the Linux command line, Python, C++, Claude and Claude Code; poems of the Russian Silver Age and of William Blake (in the original language). They are laid out so every page is easy to reach: 1 is the cover, 2–8 the topics, and in the middle an A5 poster with no page numbers and ornaments in its corners (open the booklet at pages 4–5 or 6–7 and flip the near pages up; the cover says so too); pages 9, 10, 13 and 14, which you only reach by turning the sheet inside out, hold the sources and room for notes. A booklet is plain page text, so you can edit any page. <b>Ctrl+Z</b> brings your old pages back.</p>
 
       <h2>Tables</h2>
       <p>Every table line starts with <code>|</code>, with <code>|</code> between cells. If the second line is dashes (<code>|---|---|</code>), the first line becomes the header. Colons in the dash line align a column: <code>:---</code> left, <code>:---:</code> center, <code>---:</code> right. Bold, italic and colors work inside cells. The table button in the panel inserts a starter table.</p>
@@ -881,13 +890,13 @@
         <tr><td><code>{{art tiger fold 60}}</code></td><td>sur aparta linio: preta bildo (tiger, lamb, fly, rose, blossom, tree, sweep, hills, london, hourglass; la bildoj de aliaj libretoj nomiĝas laŭ la libreto: moon_rover, cat_box, coffee_turka…). Poste la loko: <code>center</code> en la teksto, <code>right</code> / <code>left</code> apud la sekvaj mallongaj linioj, <code>bg</code> pale malantaŭ la malsupro, <code>fold</code> trans la faldo de la A5-afiŝo, duono sur 11 kaj duono sur 12 (aŭ sur 16 kaj 15). Poste la larĝo en mm</td></tr>
       </table>
       <p>Koloroj: <span class="ink-red">red</span>, <span class="ink-orange">orange</span>, <span class="ink-yellow">yellow</span>, <span class="ink-green">green</span>, <span class="ink-blue">blue</span>, <span class="ink-purple">purple</span>, <span class="ink-pink">pink</span>, <span class="ink-gray">gray</span>. Koloro validas ene de unu linio kaj kombiniĝas kun grasa: <code>**{blue}Titolo{/blue}**</code>. La butonoj de la panelo <b>Formato</b> faras ĉion ĉi por vi: <b>B</b> kaj <i>I</i> ĉirkaŭas la elektitan tekston (premu denove por forigi la stilon; en elektitaj listaj linioj ĝi venas post la numero aŭ marko), la listaj butonoj faras el la elektitaj linioj bulan aŭ numeritan liston (premu denove por malfari ĝin), la dividila butono enmetas linion <code>---</code>, la linia butono horizontalan linion <code>***</code>, la tabela kaj la bilda butonoj enmetas tabelon aŭ bildon, kaj la koloraj punktoj kolorigas la elektitaĵon. Ili agas sur la redaktata paĝo aŭ, se neniu estas malfermita, sur la laste alklakita.</p>
-      <p><b>Enter</b> ĉe la fino de lista aŭ kontrollista ero komencas la sekvan eron (numerita listo kalkulas plu); Enter sur malplena ero finas la liston. <b>Tekstogrando</b> en la panelo Formato ŝanĝas la grandon de la tuta teksto de la paĝo (en la teksto de la paĝo ĝi estas linio <code>{{size large}}</code>; la grandoj estas <code>small</code>, <code>large</code>, <code>huge</code>). Ŝablonoj konservas sian grandon. Pluraj Enter sinsekve lasas malplenan spacon: ĉiu malplena linio post la unua aldonas unu malplenan linion (Retropaŝo forigas ĝin).</p>
+      <p><b>Enter</b> ĉe la fino de lista aŭ kontrollista ero komencas la sekvan eron (numerita listo kalkulas plu); Enter sur malplena ero finas la liston. <b>Tekstogrando</b> en la panelo Formato ŝanĝas la grandon de la tuta teksto de la paĝo. Ĝi estas nombro en punktoj: la butonoj − kaj + (kaj la sagoklavoj) ŝanĝas ĝin, kaj vi povas tajpi ajnan nombron, de mikroskopa ĝis unu grandega litero por paĝo. En la teksto de la paĝo ĝi estas linio <code>{{size 14}}</code>; la malnovaj <code>small</code>, <code>large</code>, <code>huge</code> ankoraŭ funkcias. Ŝablonoj konservas sian grandon. La butonoj de ĝisrandigo metas la liniojn kun la kursoro aŭ elekto maldekstren, centren aŭ dekstren (en la teksto, <code>{center}</code> aŭ <code>{right}</code> ĉe la komenco de la linio); Enter portas la ĝisrandigon al la nova linio. Pluraj Enter sinsekve lasas malplenan spacon: ĉiu malplena linio post la unua aldonas unu malplenan linion (Retropaŝo forigas ĝin).</p>
       <p><b>Del</b> malplenigas la elektitan paĝon, ŝablonon aŭ tekston, kiam neniu paĝo estas malfermita por tajpado. </p>
       <p><b>Ctrl+Z</b> aŭ la butono ↶ en la flanka panelo (sub «Vido») malfaras la lastan ŝanĝon de la paĝoj: ŝablonon, malplenigon, interŝanĝon, plurpaĝan defion, importon. <b>Ctrl+Y</b> (aŭ <b>Ctrl+Shift+Z</b>) kaj la butono ↷ refaras ĝin. Teksto tajpita sur paĝo malfariĝas per unu paŝo, kiam la paĝo estas fermita.</p>
       <p>Por interŝanĝi du paĝojn, trenu unu sur la alian. Ĉe telefono aŭ tabulkomputilo unue tenu la fingron sur la paĝo. Kiam la dorsa flanko estas montrata, eblas interŝanĝi iujn ajn el la 16 paĝoj.</p>
 
       <h2>Pretaj libretoj</h2>
-      <p>La menuo <b>Libretoj…</b> en la flanka panelo, sub la butonoj de historio, plenigas ĉiujn paĝojn per preta libreto: la ekzemplo kun ĉiuj ŝablonoj, aŭ 16-paĝa libreto: gvidiloj pri Microsoft PowerToys, Microsoft Sysinternals, la Linuksa komandlinio, Python, C++, Claude kaj Claude Code (angle); poemoj de la rusa Arĝenta epoko kaj de William Blake (en la originala lingvo). Ili estas aranĝitaj tiel, ke ĉiu paĝo estu facile atingebla: 1 estas la kovrilo, 2–8 la temoj, kaj en la mezo A5-afiŝo sen paĝaj numeroj, kun ornamoj en la anguloj (malfermu la libreton ĉe la paĝoj 4–5 aŭ 6–7 kaj renversu la proksimajn paĝojn supren; la kovrilo ankaŭ diras tion); la paĝoj 9, 10, 13 kaj 14, kiujn oni atingas nur turnante la folion interne eksteren, enhavas la fontojn kaj lokon por notoj. Ĝi estas simpla paĝa teksto, do eblas redakti iun ajn paĝon. <b>Ctrl+Z</b> redonas viajn antaŭajn paĝojn.</p>
+      <p>La menuo <b>Libretoj…</b> en la flanka panelo, sub Formato, plenigas ĉiujn paĝojn per preta libreto: la ekzemplo kun ĉiuj ŝablonoj, aŭ 16-paĝa libreto: gvidiloj pri Microsoft PowerToys, Microsoft Sysinternals, la Linuksa komandlinio, Python, C++, Claude kaj Claude Code (angle); poemoj de la rusa Arĝenta epoko kaj de William Blake (en la originala lingvo). Ili estas aranĝitaj tiel, ke ĉiu paĝo estu facile atingebla: 1 estas la kovrilo, 2–8 la temoj, kaj en la mezo A5-afiŝo sen paĝaj numeroj, kun ornamoj en la anguloj (malfermu la libreton ĉe la paĝoj 4–5 aŭ 6–7 kaj renversu la proksimajn paĝojn supren; la kovrilo ankaŭ diras tion); la paĝoj 9, 10, 13 kaj 14, kiujn oni atingas nur turnante la folion interne eksteren, enhavas la fontojn kaj lokon por notoj. Ĝi estas simpla paĝa teksto, do eblas redakti iun ajn paĝon. <b>Ctrl+Z</b> redonas viajn antaŭajn paĝojn.</p>
 
       <h2>Tabeloj</h2>
       <p>Ĉiu linio de tabelo komenciĝas per <code>|</code>, kun <code>|</code> inter la ĉeloj. Se la dua linio konsistas el streketoj (<code>|---|---|</code>), la unua linio fariĝas kaplinio. Dupunktoj en la streketa linio ĝisrandigas kolumnon: <code>:---</code> maldekstren, <code>:---:</code> centren, <code>---:</code> dekstren. Grasa, kursiva kaj koloroj funkcias en la ĉeloj. La tabela butono en la panelo enmetas komencan tabelon.</p>
@@ -994,6 +1003,14 @@
   <section id="tab-changes" class="tab-panel help no-print" hidden>
     <article class="help-body changelog" lang="ru" data-lang="ru" hidden>
       <h1>Что нового</h1>
+      <h2>2026.12.08</h2>
+      <ul>
+        <li>Выравнивание текста в панели «Оформление»: по левому краю, по центру, по правому краю.</li>
+        <li>Размер текста теперь число со стрелками − и +, без ограничений: от микроскопического до одной огромной буквы на страницу.</li>
+        <li>Enter в начале жирного, курсивного или цветного текста больше не рисует горизонтальную линию.</li>
+        <li>Переключение в другое окно (Alt+Tab) больше не закрывает страницу: пустой пункт списка остаётся пунктом, курсор на месте.</li>
+        <li>Кнопки истории и «Очистить всё» теперь вверху панели «Шаблон», а «Книжки…» — сразу под «Оформлением», перед «Видом».</li>
+      </ul>
       <h2>2026.12.07</h2>
       <ul>
         <li>Страницу со своим текстом теперь можно набирать прямо в том виде, как она напечатается: щелчок открывает её без разметки, курсор встаёт туда, куда вы щёлкнули. Кнопки оформления, списки по Enter, вставка и Ctrl+Z работают как раньше. Разметку Markdown можно вернуть галочкой «Редактировать страницы как текст» в панели «Вид». Несколько Enter подряд дают большой отступ: каждая пустая строка после первой — ещё одна строка пустого места.</li>
@@ -1074,6 +1091,14 @@
     </article>
     <article class="help-body changelog" lang="en" data-lang="en">
       <h1>What's new</h1>
+      <h2>2026.12.08</h2>
+      <ul>
+        <li>Text alignment in the Format panel: left, center, right.</li>
+        <li>Text size is now a number with − and + buttons and no limits: from microscopic to one huge letter per page.</li>
+        <li>Enter at the start of bold, italic or colored text no longer draws a horizontal line.</li>
+        <li>Switching to another window (Alt+Tab) no longer closes the page: an empty list item stays an item, and the cursor stays in place.</li>
+        <li>The history buttons and Clear all are now at the top of the Preset panel, and Booklets… comes right after Format, before View.</li>
+      </ul>
       <h2>2026.12.07</h2>
       <ul>
         <li>You can now type on a page with your own text right as it will print: a click opens it without the markup, with the cursor where you clicked. The Format buttons, lists on Enter, paste and Ctrl+Z work as before. The “Edit pages as text (Markdown)” box in the View panel brings the markup back. Several Enters in a row make a big gap: every blank line after the first adds an empty line.</li>
@@ -1154,6 +1179,14 @@
     </article>
     <article class="help-body changelog" lang="eo" data-lang="eo" hidden>
       <h1>Kio novas</h1>
+      <h2>2026.12.08</h2>
+      <ul>
+        <li>Ĝisrandigo de teksto en la panelo Formato: maldekstren, centren, dekstren.</li>
+        <li>Tekstogrando nun estas nombro kun butonoj − kaj + kaj sen limoj: de mikroskopa ĝis unu grandega litero por paĝo.</li>
+        <li>Enter ĉe la komenco de grasa, kursiva aŭ kolora teksto ne plu desegnas horizontalan linion.</li>
+        <li>Ŝanĝi al alia fenestro (Alt+Tab) ne plu fermas la paĝon: malplena listero restas listero, kaj la kursoro restas en sia loko.</li>
+        <li>La butonoj de historio kaj «Forviŝi ĉion» nun estas supre de la panelo Ŝablono, kaj Libretoj… venas tuj post Formato, antaŭ Vido.</li>
+      </ul>
       <h2>2026.12.07</h2>
       <ul>
         <li>Nun vi povas tajpi sur paĝo kun propra teksto rekte kiel ĝi presiĝos: alklako malfermas ĝin sen markado, kun la kursoro tie, kien vi alklakis. La butonoj de formato, listoj per Enter, algluo kaj Ctrl+Z funkcias kiel antaŭe. La markobutono «Redakti paĝojn kiel tekston (Markdown)» en la panelo Vido redonas la markadon. Pluraj Enter sinsekve faras grandan interspacon: ĉiu malplena linio post la unua aldonas malplenan linion.</li>
@@ -1235,13 +1268,13 @@
   </section>
 
   <footer class="site-footer no-print">
-    <span>Foldlet</span> <span class="site-version">2026.12.07</span> · <a href="#" data-show-tab="changes">What's new</a>
+    <span>Foldlet</span> <span class="site-version">2026.12.08</span> · <a href="#" data-show-tab="changes">What's new</a>
   </footer>
 
-<script src="web/puzzles-ru.js?v=2026-12-07-6"></script>
-<script src="web/chess.js?v=2026-12-07-6"></script>
-<script src="web/i18n.js?v=2026-12-07-6"></script>
-<script src="web/booklets.js?v=2026-12-07-6"></script>
-<script src="web/app.js?v=2026-12-07-6"></script>
+<script src="web/puzzles-ru.js?v=2026-12-08-2"></script>
+<script src="web/chess.js?v=2026-12-08-2"></script>
+<script src="web/i18n.js?v=2026-12-08-2"></script>
+<script src="web/booklets.js?v=2026-12-08-2"></script>
+<script src="web/app.js?v=2026-12-08-2"></script>
 </body>
 </html>

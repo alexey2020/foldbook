@@ -37,7 +37,7 @@ Open `index.html` directly in a browser (double-click it). No server, no
 build step, no network access.
 
 - A demo booklet loads automatically: a different preset on every page, so you can see what Foldlet can do right away.
-- The **Booklets…** menu in the side panel (below View) fills all pages with a ready-made
+- The **Booklets…** menu in the side panel (below Format) fills all pages with a ready-made
   booklet: the demo again; guides to Microsoft PowerToys (0.102), Microsoft
   Sysinternals (suite of November 5, 2026), the Linux command line, Python
   (3.15), C++ and Claude / Claude Code; poems of the Russian Silver Age (public
@@ -67,7 +67,7 @@ build step, no network access.
 - Drag a page onto another page to swap their contents (on a touch screen,
   hold the page first). With the back side shown, any two of the 16 pages
   can be swapped.
-- **Back** / **Forward** in the side panel, beside **Clear all** (or Ctrl+Z and Ctrl+Y / Ctrl+Shift+Z
+- **Back** / **Forward** at the top of the Preset panel, beside **Clear all** (or Ctrl+Z and Ctrl+Y / Ctrl+Shift+Z
   outside text fields) step through the history of the pages: a preset,
   Del, a swap, a challenge over several pages, an import, Clear all. Text
   typed on a page counts as one step once the page is closed.
@@ -119,9 +119,14 @@ rendered at print time:
   ends the list.
 - `[ ] task` / `[x] task` (also `- [ ] task`, or a bare `[ ]`): a checklist
   line with an empty or ticked box to tick by hand.
-- `{{size small}}`, `{{size large}}` or `{{size huge}}` on its own line: the
-  text size for the whole page (the Format panel's Text size menu). Presets
-  keep their own size.
+- `{{size 14}}` on its own line: the text size for the whole page, in
+  points, any number (the Format panel's Text size field with its − / +
+  buttons; the arrow keys step it too). The older `{{size small}}`,
+  `{{size large}}` and `{{size huge}}` still work. Presets keep their own
+  size.
+- `{center}` or `{right}` at the start of a line (a paragraph line, heading,
+  note or list item): that line is centered or flush right (the Format
+  panel's alignment buttons). Enter carries it to the new line.
 - `{red}text{/red}`: colored text within one line. Colors: `red`,
   `orange`, `yellow`, `green`, `blue`, `purple`, `pink`, `gray`. Combines
   with bold/italic (`**{blue}Title{/blue}**`) and can nest.

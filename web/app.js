@@ -2971,6 +2971,13 @@
   // A checklist line: "[ ] task", "[x] done", also "- [ ] task" and an
   // empty "[ ]" (a box to fill in by hand).
   var CHECK_LINE_RE = /^(?:[-*]\s+)?\[([ xX]?)\](?:\s+(.*))?$/;
+  // "{center}" or "{right}" at the start of a line: that line (a
+  // paragraph line, heading, note or list item) is centered or flush right.
+  var ALIGN_RE = /^\{(center|right)\}/;
+
+  function alignClass(align) {
+    return align ? ' class="al-' + align + '"' : "";
+  }
 
   // Paragraphs, lists, tables, images and presets (no dividers).
   function renderBlocks(text) {
@@ -2995,7 +3002,7 @@
             return inlineMd(escapeHtml(l));
           })
           .join("<br>");
-        htmlParts.push("<p>" + joined + "</p>");
+        htmlParts.push("<p" + alignClass(paraAlign) + ">" + joined + "</p>");
         paraBuffer = [];
       }
     }
@@ -3003,7 +3010,7 @@
     function flushList() {
       if (listBuffer.length && listType === "check") {
         htmlParts.push('<ul class="md-check">' + listBuffer.map(function (item) {
-          return '<li><span class="md-box' + (item.done ? " done" : "") + '"></span>' +
+          return "<li" + alignClass(item.align) + '><span class="md-box' + (item.done ? " done" : "") + '"></span>' +
             inlineMd(escapeHtml(item.text)) + "</li>";
         }).join("") + "</ul>");
         listBuffer = [];
@@ -3011,7 +3018,7 @@
       } else if (listBuffer.length) {
         var items = listBuffer
           .map(function (item) {
-            return "<li>" + inlineMd(escapeHtml(item)) + "</li>";
+            return "<li" + alignClass(item.align) + ">" + inlineMd(escapeHtml(item.text)) + "</li>";
           })
           .join("");
         htmlParts.push("<" + listType + ">" + items + "</" + listType + ">");
@@ -3023,9 +3030,13 @@
     // Blank lines in a row: the first ends a paragraph, every further one
     // (and one at the very start) adds an empty line of space.
     var emptyRun = 1;
+    var paraAlign = "";
 
     lines.forEach(function (raw) {
       var line = raw.replace(/\s+$/, "");
+      var alignMatch = ALIGN_RE.exec(line);
+      var align = alignMatch ? alignMatch[1] : "";
+      if (alignMatch) line = line.slice(alignMatch[0].length);
       var directive = DIRECTIVE_RE.exec(line.trim());
       if (line !== "" && !(directive && /^(size|turn|nonumber|nolines)$/i.test(directive[1]))) emptyRun = 0;
       if (/^\s*\|/.test(line)) {
@@ -3065,14 +3076,14 @@
       if (headMatch) {
         flushList();
         flushPara();
-        htmlParts.push('<div class="md-h md-h' + headMatch[1].length + '">' + inlineMd(escapeHtml(headMatch[2])) + "</div>");
+        htmlParts.push('<div class="md-h md-h' + headMatch[1].length + (align ? " al-" + align : "") + '">' + inlineMd(escapeHtml(headMatch[2])) + "</div>");
         return;
       }
       var noteMatch = /^>\s?(.*)$/.exec(line);
       if (noteMatch) {
         flushList();
         flushPara();
-        htmlParts.push('<div class="md-note">' + inlineMd(escapeHtml(noteMatch[1])) + "</div>");
+        htmlParts.push('<div class="md-note' + (align ? " al-" + align : "") + '">' + inlineMd(escapeHtml(noteMatch[1])) + "</div>");
         return;
       }
       var checkMatch = CHECK_LINE_RE.exec(line);
@@ -3084,27 +3095,29 @@
           flushList();
           listType = "check";
         }
-        listBuffer.push({ done: /x/i.test(checkMatch[1]), text: checkMatch[2] || "" });
+        listBuffer.push({ done: /x/i.test(checkMatch[1]), text: checkMatch[2] || "", align: align });
       } else if (ulMatch) {
         flushPara();
         if (listType !== "ul") {
           flushList();
           listType = "ul";
         }
-        listBuffer.push(ulMatch[1]);
+        listBuffer.push({ text: ulMatch[1], align: align });
       } else if (olMatch) {
         flushPara();
         if (listType !== "ol") {
           flushList();
           listType = "ol";
         }
-        listBuffer.push(olMatch[1]);
+        listBuffer.push({ text: olMatch[1], align: align });
       } else if (line === "") {
         flushList();
         flushPara();
         if (++emptyRun >= 2) htmlParts.push('<div class="md-gap"></div>');
       } else {
         flushList();
+        if (paraBuffer.length && align !== paraAlign) flushPara();
+        paraAlign = align;
         paraBuffer.push(line);
       }
     });
@@ -3242,19 +3255,30 @@
     });
   }
 
-  // --- Text size: a "{{size small|large|huge}}" line anywhere on the page
-  // (normal size has no line). It sets a class on the page, so the text
-  // being typed has the same size as the printed one; presets keep theirs.
+  // --- Text size: a "{{size 14}}" line anywhere on the page, in points,
+  // any number (normal size has no line). The older "{{size small|large|
+  // huge}}" still works. It sets the size on the page, so the text being
+  // typed has the same size as the printed one; presets keep theirs.
   var TEXT_SIZES = ["small", "large", "huge"];
-  var SIZE_LINE_RE = /^\s*\{\{\s*size(?:\s+([a-z]*))?\s*\}\}\s*$/i;
+  // The sizes in points: normal (2.6 mm) and the three named ones.
+  var TEXT_SIZE_PT = { "": 7.4, small: 6, large: 9.6, huge: 13 };
+  var SIZE_LINE_RE = /^\s*\{\{\s*size(?:\s+([a-z0-9.,]*))?\s*\}\}\s*$/i;
 
+  // "small", "large", "huge", a number of points as text, or "" (normal).
   function textSizeOf(text) {
     var size = "";
     (text || "").split(/\r?\n/).forEach(function (l) {
       var m = SIZE_LINE_RE.exec(l);
-      if (m && TEXT_SIZES.indexOf((m[1] || "").toLowerCase()) !== -1) size = m[1].toLowerCase();
+      if (!m) return;
+      var v = (m[1] || "").toLowerCase().replace(/pt$/, "").replace(",", ".");
+      if (TEXT_SIZES.indexOf(v) !== -1) size = v;
+      else if (parseFloat(v) > 0) size = String(parseFloat(v));
     });
     return size;
+  }
+
+  function textSizePt(size) {
+    return TEXT_SIZE_PT.hasOwnProperty(size) ? TEXT_SIZE_PT[size] : parseFloat(size);
   }
 
   function syncTextSize(side, name) {
@@ -3263,10 +3287,24 @@
     TEXT_SIZES.forEach(function (s) {
       inner.classList.toggle("text-" + s, s === size);
     });
+    var custom = !!size && TEXT_SIZES.indexOf(size) === -1;
+    inner.classList.toggle("text-custom", custom);
+    if (custom) inner.style.setProperty("--text-size", size + "pt");
+    else inner.style.removeProperty("--text-size");
   }
 
-  // The Format panel's size menu: replaces the page's size line (or
-  // removes it for "Normal"), putting the new one at the top.
+  // The − / + buttons and the arrow keys: small steps for small text,
+  // bigger ones for big text.
+  function stepTextSize(pt, dir) {
+    var step = pt < 4 ? 0.25 : pt < 12 ? 0.5 : pt < 24 ? 1 : pt < 48 ? 2 : pt < 96 ? 6 : pt < 240 ? 12 : 24;
+    if (dir < 0 && pt - step <= 0) return Math.round(pt / 2 * 100) / 100 || pt;
+    // Onto the step's grid first (9.6 + 0.5 -> 10).
+    var next = dir > 0 ? Math.floor(pt / step + 1e-9) * step + step : Math.ceil(pt / step - 1e-9) * step - step;
+    return Math.round(next * 100) / 100;
+  }
+
+  // The Format panel's size field: replaces the page's size line (or
+  // removes it for normal size), putting the new one at the top.
   function setTextSize(size) {
     var slot = selectedSlot();
     var ta = cellEl(slot.side, slot.name);
@@ -3554,6 +3592,12 @@
     return rows.join("\n");
   }
 
+  // "{center}" / "{right}" for a block the page shows aligned.
+  function wyAlign(el) {
+    var m = /(?:^|\s)al-(center|right)(?:\s|$)/.exec(el.className || "");
+    return m ? "{" + m[1] + "}" : "";
+  }
+
   var WY_INLINE_TAGS = /^(B|STRONG|I|EM|SPAN|CODE|KBD|BR|FONT|A|U|S|SUB|SUP|MARK|SMALL)$/;
 
   function wyBlocks(container) {
@@ -3603,11 +3647,15 @@
       }
       flush();
       var level = /(?:^|\s)md-h([1-3])/.exec(c.className || "");
-      if (tag === "P") push(wyPara(c), "p");
-      else if (level) {
+      var al = wyAlign(c);
+      if (tag === "P") {
+        push(al ? wyPara(c).split("\n").map(function (l) {
+          return l.replace(/\u200b/g, "") ? al + l : l;
+        }).join("\n") : wyPara(c), "p");
+      } else if (level) {
         var h = wyOneLine(c);
-        push(h.replace(/[\s]/g, "") ? new Array(+level[1] + 1).join("#") + " " + h : h, "h");
-      } else if (c.classList.contains("md-note")) push("> " + wyOneLine(c), "note");
+        push(h.replace(/[\s]/g, "") ? al + new Array(+level[1] + 1).join("#") + " " + h : h, "h");
+      } else if (c.classList.contains("md-note")) push(al + "> " + wyOneLine(c), "note");
       else if (tag === "UL" || tag === "OL") {
         var check = c.classList.contains("md-check");
         var kind = check ? "check" : tag === "OL" ? "ol" : "ul";
@@ -3618,7 +3666,7 @@
           n++;
           var box = li.querySelector(".md-box");
           var marker = check ? (box && box.classList.contains("done") ? "[x] " : "[ ] ") : tag === "OL" ? n + ". " : "- ";
-          return marker + wyOneLine(li);
+          return wyAlign(li) + marker + wyOneLine(li);
         });
         if (items.length) push(items.join("\n"), kind);
       } else if (tag === "TABLE") push(wyTable(c), "table");
@@ -3711,7 +3759,7 @@
         (/^\|/.test(t) && TABLE_SEP_RE.test(t))) {
       return { pos: lineEnd, newline: true };
     }
-    var prefix = /^\s*(?:#{1,3}\s+|>\s?|(?:[-*]\s+)?\[[ xX]?\](?:\s+|$)|[-*]\s+|\d+\.\s+|\|\s*)?/.exec(line)[0].length;
+    var prefix = /^(?:\{(?:center|right)\})?\s*(?:#{1,3}\s+|>\s?|(?:[-*]\s+)?\[[ xX]?\](?:\s+|$)|[-*]\s+|\d+\.\s+|\|\s*)?/.exec(line)[0].length;
     if (pos - lineStart < prefix) pos = lineStart + prefix;
     // In a table row, inside its last cell rather than after the last "|".
     var lastBar = line.lastIndexOf("|");
@@ -3937,11 +3985,26 @@
       // in the middle the marks are closed here and opened again on the
       // new line.
       var reopen = "";
+      var lv = ta.value;
+      var lineAlign = (ALIGN_RE.exec(lv.slice(lv.lastIndexOf("\n", ta.selectionStart - 1) + 1)) || [""])[0];
       if (ta.selectionStart === ta.selectionEnd) {
         var v = ta.value, pos = ta.selectionStart;
         var open = wyOpenMarks(v.slice(v.lastIndexOf("\n", pos - 1) + 1, pos));
         while (open.length && v.slice(pos).indexOf(wyCloser(open[open.length - 1])) === 0) {
           pos += wyCloser(open.pop()).length;
+        }
+        // Right after opening marks (nothing in them yet) the marks move
+        // to the new line: closing them here would leave an empty pair,
+        // and "****" alone on a line is a horizontal line.
+        var moved = "";
+        while (open.length && v.slice(0, pos).slice(-open[open.length - 1].length) === open[open.length - 1]) {
+          var mk = open.pop();
+          moved = mk + moved;
+          pos -= mk.length;
+        }
+        if (moved) {
+          replaceRange(ta, pos, pos + moved.length, "", pos, pos);
+          v = ta.value;
         }
         if (open.length) {
           var close = open.slice().reverse().map(wyCloser).join("");
@@ -3950,6 +4013,7 @@
         } else {
           ta.setSelectionRange(pos, pos);
         }
+        reopen += moved;
       }
       var fake = {
         target: ta, key: "Enter", shiftKey: false, ctrlKey: false, altKey: false, metaKey: false,
@@ -3959,7 +4023,8 @@
       if (!shift) continueList(fake);
       if (!fake.prevented) {
         var s = ta.selectionStart;
-        replaceRange(ta, s, ta.selectionEnd, "\n", s + 1, s + 1);
+        var nl = "\n" + lineAlign;
+        replaceRange(ta, s, ta.selectionEnd, nl, s + nl.length, s + nl.length);
       }
       if (reopen) {
         var at = ta.selectionStart;
@@ -4095,6 +4160,9 @@
       wy.before = s;
     });
     root.addEventListener("blur", function () {
+      // Switching to another window (Alt+Tab) keeps the page open: the
+      // cursor is back in place on return.
+      if (!document.hasFocus()) return;
       if (mine()) exitEditMode(wy.side, wy.name);
     });
   }
@@ -4295,7 +4363,8 @@
     document.getElementById("btn-edit-text").hidden = !isPreset;
     // Formatting only means something on a page of your own text.
     document.getElementById("format-card").hidden = isPreset;
-    document.getElementById("text-size").value = textSizeOf(cellEl(slot.side, slot.name).value);
+    var sizeField = document.getElementById("text-size");
+    if (document.activeElement !== sizeField) sizeField.value = textSizePt(textSizeOf(cellEl(slot.side, slot.name).value));
   }
 
   // Which preset (if any) the page's text is: the preset menu shows it, so
@@ -4458,7 +4527,7 @@
 
   // What stays outside the marks at the start of a line: indent and a list
   // or checklist marker.
-  var LINE_PREFIX_RE = /^\s*(?:(?:[-*]\s+)?\[[ xX]?\](?:\s+|$)|[-*]\s+|\d+\.\s+)?/;
+  var LINE_PREFIX_RE = /^(?:\{(?:center|right)\})?\s*(?:(?:[-*]\s+)?\[[ xX]?\](?:\s+|$)|[-*]\s+|\d+\.\s+)?/;
 
   // Is s already wrapped in open...close? "*" (italic) has to tell itself
   // apart from "**" (bold): "***x***" is both.
@@ -4600,18 +4669,20 @@
     var end = endNl === -1 ? value.length : endNl;
     var lines = value.slice(start, end).split("\n");
     var isItem = function (l) {
-      return LIST_PREFIX_RE[kind].test(l);
+      return LIST_PREFIX_RE[kind].test(l.replace(ALIGN_RE, ""));
     };
     var allItems = lines.every(function (l) {
       return l.trim() === "" || isItem(l);
     }) && lines.some(isItem);
     var n = 0;
     var out = lines.map(function (l) {
+      var al = (ALIGN_RE.exec(l) || [""])[0];
+      l = l.slice(al.length);
       var bare = l.replace(LIST_PREFIX_RE.check, "").replace(LIST_PREFIX_RE.ul, "").replace(LIST_PREFIX_RE.ol, "");
-      if (allItems) return bare;
-      if (l.trim() === "" && lines.length > 1) return l;
+      if (allItems) return al + bare;
+      if (l.trim() === "" && lines.length > 1) return al + l;
       n++;
-      return (LIST_MARKER[kind] || n + ". ") + bare;
+      return al + (LIST_MARKER[kind] || n + ". ") + bare;
     }).join("\n");
     // With nothing selected the cursor goes to the end of the line, ready
     // for typing (a selected "- " would be typed over). A selection stays
@@ -4637,14 +4708,16 @@
     if (lineEnd === -1) lineEnd = value.length;
     // Only at the end of the line (trailing spaces don't count).
     if (value.slice(pos, lineEnd).trim()) return;
-    var m = /^(\s*)(?:(\d+)\.\s+|([-*])\s+)?(\[[ xX]?\](?:\s+|$))?(.*)$/.exec(value.slice(lineStart, pos));
+    var line = value.slice(lineStart, pos);
+    var al = (ALIGN_RE.exec(line) || [""])[0];
+    var m = /^(\s*)(?:(\d+)\.\s+|([-*])\s+)?(\[[ xX]?\](?:\s+|$))?(.*)$/.exec(line.slice(al.length));
     if (!m || !(m[2] || m[3] || m[4])) return;
     e.preventDefault();
     if (!m[5].trim()) {
       replaceRange(ta, lineStart, lineEnd, "", lineStart, lineStart);
       return;
     }
-    var marker = m[1] + (m[2] ? parseInt(m[2], 10) + 1 + ". " : m[3] ? m[3] + " " : "") + (m[4] ? "[ ] " : "");
+    var marker = al + m[1] + (m[2] ? parseInt(m[2], 10) + 1 + ". " : m[3] ? m[3] + " " : "") + (m[4] ? "[ ] " : "");
     var caret = pos + 1 + marker.length;
     replaceRange(ta, pos, lineEnd, "\n" + marker, caret, caret);
   }
@@ -4680,6 +4753,42 @@
   function insertDivider() {
     var ta = editTarget();
     insertLines(ta, ta.selectionEnd, "---");
+  }
+
+  // Left, center or right for every line the selection touches (tables,
+  // preset lines and blank lines stay as they are).
+  function setAlign(align) {
+    var ta = editTarget();
+    var value = ta.value;
+    var selStart = ta.selectionStart, selEnd = ta.selectionEnd;
+    var start = value.lastIndexOf("\n", selStart - 1) + 1;
+    var last = selEnd;
+    if (last > selStart && value.charAt(last - 1) === "\n") last--;
+    var endNl = value.indexOf("\n", last);
+    var end = endNl === -1 ? value.length : endNl;
+    var tag = align === "left" ? "" : "{" + align + "}";
+    var at = start;
+    // A position in the old text -> the same place in the new one.
+    var moves = [];
+    var out = value.slice(start, end).split("\n").map(function (l) {
+      var old = (ALIGN_RE.exec(l) || [""])[0];
+      var rest = l.slice(old.length);
+      var nl = rest.trim() === "" || WY_HIDDEN_RE.test(rest) || unstyledLine(rest) ? l : tag + rest;
+      moves.push({ at: at, old: old.length, now: nl.length - rest.length });
+      at += l.length + 1;
+      return nl;
+    }).join("\n");
+    if (out === value.slice(start, end)) return;
+    function map(pos) {
+      var shift = 0;
+      moves.forEach(function (m) {
+        if (pos < m.at) return;
+        if (pos < m.at + m.old) shift += m.at - pos + m.now;
+        else shift += m.now - m.old;
+      });
+      return pos + shift;
+    }
+    replaceRange(ta, start, end, out, map(selStart), map(selEnd));
   }
 
   function insertRule() {
@@ -4880,6 +4989,7 @@
       btn.addEventListener("click", function () {
         function run() {
           if (btn.dataset.list) toggleList(btn.dataset.list);
+          else if (btn.dataset.align) setAlign(btn.dataset.align);
           else if (btn.dataset.insert === "divider") insertDivider();
           else if (btn.dataset.insert === "rule") insertRule();
           else if (btn.dataset.insert === "table") insertTable();
@@ -4950,8 +5060,35 @@
       });
     });
 
-    document.getElementById("text-size").addEventListener("change", function (e) {
-      setTextSize(e.target.value);
+    var sizeField = document.getElementById("text-size");
+    function applySize(pt) {
+      if (!(pt > 0)) {
+        syncPresetSelect();
+        return;
+      }
+      pt = Math.round(pt * 100) / 100;
+      sizeField.value = pt;
+      // The normal size takes the line away.
+      setTextSize(pt === TEXT_SIZE_PT[""] ? "" : String(pt));
+    }
+    sizeField.addEventListener("change", function () {
+      applySize(parseFloat(String(sizeField.value).replace(",", ".")));
+    });
+    sizeField.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+        applySize(stepTextSize(parseFloat(sizeField.value) || TEXT_SIZE_PT[""], e.key === "ArrowUp" ? 1 : -1));
+      } else if (e.key === "Enter") {
+        sizeField.blur();
+      }
+    });
+    sizeField.addEventListener("wheel", function (e) {
+      if (document.activeElement === sizeField) e.preventDefault();
+    }, { passive: false });
+    document.querySelectorAll(".size-step").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applySize(stepTextSize(parseFloat(sizeField.value) || TEXT_SIZE_PT[""], +btn.dataset.step));
+      });
     });
 
     // Del clears the selected page (a preset or your text) when no page is
@@ -5337,6 +5474,7 @@
         enterEditMode(slot.side, slot.name);
       });
       cellEl(slot.side, slot.name).addEventListener("blur", function () {
+        if (!document.hasFocus()) return;
         exitEditMode(slot.side, slot.name);
       });
       // A preset page is only selected: it's set up in the Preset panel

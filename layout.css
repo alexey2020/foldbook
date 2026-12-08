@@ -470,6 +470,28 @@ body {
   font-size: 4.6mm;
 }
 
+/* Any size: "{{size 14}}" (points). */
+.cell-inner.text-custom .cell-content {
+  font-size: var(--text-size);
+}
+
+/* "{center}" / "{right}" lines. A centered list item takes its bullet
+   along with the text. */
+.cell-content .al-center {
+  text-align: center;
+}
+
+.cell-content .al-right {
+  text-align: right;
+}
+
+.cell-content ul > li.al-center,
+.cell-content ul > li.al-right,
+.cell-content ol > li.al-center,
+.cell-content ol > li.al-right {
+  list-style-position: inside;
+}
+
 /* Page presets ({{grid}}, {{calendar 2026-11}}, ... — see web/app.js). A
    preset fills whatever height is left below the page's text: the rendered
    page (.cell-print) is a flex column. */

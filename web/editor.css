@@ -130,9 +130,9 @@ body {
   color: var(--muted);
 }
 
-/* History, Clear all and the ready-made booklets, in the side panel
-   between View and How to fold. The booklets menu is full width, so its
-   drop-down list has room to the right of the longest entry. */
+/* History and Clear all at the top of the Preset panel; the ready-made
+   booklets in their own card below Format. The booklets menu is full
+   width, so its drop-down list has room to the right of the longest entry. */
 .pages-row {
   display: flex;
   align-items: center;
@@ -400,6 +400,52 @@ body {
 .fmt-italic {
   font-style: italic;
   font-family: Georgia, serif;
+}
+
+/* Text size: a number field with − / + buttons. */
+.size-field {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.size-field input {
+  width: 4.2em;
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+  padding: 4px 2px;
+  font: inherit;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.size-field input::-webkit-outer-spin-button,
+.size-field input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.size-step {
+  width: 26px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.size-step:hover {
+  background: #f3eee6;
+}
+
+.size-unit {
+  color: var(--muted);
 }
 
 /* Line break: formatting buttons on top, colors below. */

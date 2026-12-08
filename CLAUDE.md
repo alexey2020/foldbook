@@ -90,7 +90,18 @@ The owner writes in Russian; answer in Russian.
   Preset pages, `{{turn}}` pages, "Edit as text" and the `#edit-as-text`
   box keep the textarea. Check after changes to rendering:
   open every page of every booklet, dispatch `input`, close, and compare
-  the rendered HTML with the one before (ids aside).
+  the rendered HTML with the one before (ids aside). The page's blur is
+  ignored while the window has no focus (Alt+Tab keeps the page open), so
+  in a background preview pane close pages with a click on the page
+  number (`.cell-label`), not with `blur()`.
+  Enter (`wyEnter`) never leaves an empty mark pair: "****" alone on a
+  line would be a horizontal line.
+- Alignment: `{center}` / `{right}` at the start of a line (`ALIGN_RE`),
+  rendered as an `al-center` / `al-right` class on the paragraph, heading,
+  note or list item; `wyAlign` reads it back. Line-prefix code
+  (`LINE_PREFIX_RE`, `toggleList`, `continueList`, `wyPlace`) skips it.
+- Text size: `{{size N}}` in points (`textSizeOf`, the `--text-size`
+  variable on `.cell-inner.text-custom`); small/large/huge stay as classes.
 - Presets are one directive line in the page text, `{{name args}}`
   (`DIRECTIVE_RE`). `DIRECTIVES[name]` renders it; `PRESETS[key]` builds
   the line from the panel; `DIRECTIVE_PRESET` maps directive names to a
