@@ -637,6 +637,17 @@ textarea.cell-content {
   .sheet .cell:nth-child(7) { order: 3; }
   .sheet .cell:nth-child(8) { order: 4; }
 
+  /* A5 spread on: the back side shows 9-16 as they are numbered then
+     (11, 16, 12, 15 as 9-12; 9, 10, 13, 14 as 13-16). */
+  .spread-numbers .sheet .cell:nth-child(1) { order: 2; }
+  .spread-numbers .sheet .cell:nth-child(2) { order: 4; }
+  .spread-numbers .sheet .cell:nth-child(3) { order: 5; }
+  .spread-numbers .sheet .cell:nth-child(4) { order: 8; }
+  .spread-numbers .sheet .cell:nth-child(5) { order: 6; }
+  .spread-numbers .sheet .cell:nth-child(6) { order: 7; }
+  .spread-numbers .sheet .cell:nth-child(7) { order: 1; }
+  .spread-numbers .sheet .cell:nth-child(8) { order: 3; }
+
   .cell-label {
     color: #b3a899;
     font-weight: 600;

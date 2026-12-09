@@ -3230,6 +3230,20 @@
 
   var SPREAD_TURN_PAGES = ["11", "16"];
 
+  // With the A5 spread on, the printed numbers follow the way the booklet
+  // is read: 1-8 as a booklet, then the spread (11, 16, 12, 15 print as
+  // 9-12), and the pages you only see by unfolding the sheet last (9, 10,
+  // 13, 14 print as 13-16). Only the shown numbers change: the .md file,
+  // the booklets and the presets keep the sheet's own numbers.
+  var SPREAD_NUMBERS = { "11": 9, "16": 10, "12": 11, "15": 12, "9": 13, "10": 14, "13": 15, "14": 16 };
+  var spreadNumbers = false;
+
+  // The number a page shows (its label, the panel heading, messages).
+  function shownPage(slot) {
+    var n = PAGE_NUMBERS[slot.side][slot.name];
+    return spreadNumbers && SPREAD_NUMBERS[n] ? SPREAD_NUMBERS[n] : n;
+  }
+
   // The View panel's checkbox shows whether both pages are turned.
   function syncSpreadTurn() {
     var box = document.getElementById("spread-turn");
@@ -3238,6 +3252,16 @@
       var slot = PAGE_TO_SLOT[n];
       return hasTurnLine(cellEl(slot.side, slot.name).value);
     });
+    if (box.checked === spreadNumbers && document.body.dataset.spreadSynced) return;
+    document.body.dataset.spreadSynced = "1";
+    spreadNumbers = box.checked;
+    var back = document.querySelector(".sheet-group.back");
+    if (back) back.classList.toggle("spread-numbers", spreadNumbers);
+    SLOTS.forEach(function (slot) {
+      var label = cellEl(slot.side, slot.name).closest(".cell-inner").querySelector(".cell-label");
+      if (label) label.textContent = shownPage(slot);
+    });
+    if (selected) document.getElementById("preset-target").textContent = "· " + pageLabel(selected);
   }
 
   // text with its {{turn}} line put at the top (on) or taken out.
@@ -4178,7 +4202,7 @@
   }
 
   function pageLabel(slot) {
-    return t("page {n}", PAGE_NUMBERS[slot.side][slot.name]);
+    return t("page {n}", shownPage(slot));
   }
 
   function selectPage(side, name) {
@@ -4209,7 +4233,7 @@
     var onlyPreset = !!presetPage(el.value);
     var question = clear ? "Clear page {n}?" : "Replace the current text on page {n} with this preset?";
     if (el.value.trim() && !onlyPreset && document.getElementById("ask-replace").checked &&
-        !confirm(t(question, PAGE_NUMBERS[slot.side][slot.name]))) {
+        !confirm(t(question, shownPage(slot)))) {
       syncPresetSelect();
       return;
     }
@@ -4329,7 +4353,7 @@
     var own = slots.filter(function (sl) {
       var v = cellEl(sl.side, sl.name).value;
       return v.trim() && !presetPage(v);
-    }).map(function (sl) { return PAGE_NUMBERS[sl.side][sl.name]; });
+    }).map(function (sl) { return shownPage(sl); });
     if (own.length && document.getElementById("ask-replace").checked &&
         !confirm(t("Replace the text on pages {n} with the poster?", own.join(", ")))) {
       syncPresetSelect();
@@ -4358,7 +4382,7 @@
     var slot = selectedSlot();
     var btn = document.getElementById("btn-apply-preset");
     btn.hidden = !key || presetKeyOf(cellEl(slot.side, slot.name).value) === key;
-    btn.textContent = t("Apply to page {n}", PAGE_NUMBERS[slot.side][slot.name]);
+    btn.textContent = t("Apply to page {n}", shownPage(slot));
     var isPreset = !!presetPage(cellEl(slot.side, slot.name).value);
     document.getElementById("btn-edit-text").hidden = !isPreset;
     // Formatting only means something on a page of your own text.
@@ -5189,9 +5213,9 @@
         if (target) target.classList.add("swap-target");
         drag.target = target;
       }
-      var from = PAGE_NUMBERS[drag.slot.side][drag.slot.name];
+      var from = shownPage(drag.slot);
       var to = target ? slotOfCard(target) : null;
-      dragGhost.textContent = to ? from + " \u21c4 " + PAGE_NUMBERS[to.side][to.name] : pageLabel(drag.slot);
+      dragGhost.textContent = to ? from + " \u21c4 " + shownPage(to) : pageLabel(drag.slot);
       dragGhost.style.left = x + 14 + "px";
       dragGhost.style.top = y + 14 + "px";
     }

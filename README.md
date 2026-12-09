@@ -88,7 +88,10 @@ build step, no network access.
   near pages flipped up, the booklet shows pages 11, 16 (top, upside down),
   12 and 15 (bottom) as one A5 rectangle. The box puts a `{{turn}}` line on
   pages 11 and 16, which prints a page turned 180 degrees (any page can have
-  one; it stays with the place when pages are swapped).
+  one; it stays with the place when pages are swapped). With the box on,
+  the shown and printed page numbers follow the reading order: 11, 16, 12,
+  15 become 9-12 and 9, 10, 13, 14 become 13-16 (`SPREAD_NUMBERS`,
+  `shownPage`); the .md file, booklets and presets keep the sheet's numbers.
 - **Zoom** scales the on-screen pages.
 - The language menu at the top right switches the whole site between
   English (the default), Russian and Esperanto: the interface, the help and
