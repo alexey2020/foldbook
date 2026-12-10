@@ -84,7 +84,7 @@ build step, no network access.
 - **Back side (pages 9-16)** unchecked hides the back side on screen and
   leaves it out of printing (one A4 page). Its text is kept, and Export MD
   still saves it.
-- **Pages 11 and 16 upside down (A5 spread)**: opened at pages 4-5 with the
+- **A5 spread inside the booklet**: opened at pages 4-5 with the
   near pages flipped up, the booklet shows pages 11, 16 (top, upside down),
   12 and 15 (bottom) as one A5 rectangle. The box puts a `{{turn}}` line on
   pages 11 and 16, which prints a page turned 180 degrees (any page can have
@@ -92,6 +92,9 @@ build step, no network access.
   the shown and printed page numbers follow the reading order: 11, 16, 12,
   15 become 9-12 and 9, 10, 13, 14 become 13-16 (`SPREAD_NUMBERS`,
   `shownPage`); the .md file, booklets and presets keep the sheet's numbers.
+  Turning the box on or off moves the text of these eight pages so it stays
+  under the number the user sees (`setSpreadTurn`); the selected page moves
+  with its text.
 - **Zoom** scales the on-screen pages.
 - The language menu at the top right switches the whole site between
   English (the default), Russian and Esperanto: the interface, the help and

@@ -3270,13 +3270,37 @@
     return on ? "{{turn}}" + (rest ? "\n" : "") + rest : rest;
   }
 
+  // Turning the spread on or off keeps each page's text under the number
+  // the user sees: the text of page 9 goes to the sheet's page 11 (shown
+  // as 9 with the box on), and back when it is turned off. The selected
+  // page moves with its text.
   function setSpreadTurn(on) {
-    SPREAD_TURN_PAGES.forEach(function (n) {
+    var texts = {};
+    Object.keys(SPREAD_NUMBERS).forEach(function (n) {
       var slot = PAGE_TO_SLOT[n];
-      var ta = cellEl(slot.side, slot.name);
-      ta.value = withTurn(ta.value, on);
-      renderCell(slot.side, slot.name);
+      texts[n] = withTurn(cellEl(slot.side, slot.name).value, false);
     });
+    var selNum = String(PAGE_NUMBERS[selected.side][selected.name]);
+    var moveSel = null;
+    Object.keys(SPREAD_NUMBERS).forEach(function (n) {
+      var from = String(SPREAD_NUMBERS[n]);
+      var slot = PAGE_TO_SLOT[n];
+      if (on) {
+        // sheet page n is shown as SPREAD_NUMBERS[n]: it gets that page's text
+        cellEl(slot.side, slot.name).value = texts[from];
+        if (from === selNum) moveSel = slot;
+      } else {
+        var back = PAGE_TO_SLOT[from];
+        cellEl(back.side, back.name).value = texts[n];
+        if (n === selNum) moveSel = back;
+      }
+    });
+    SPREAD_TURN_PAGES.forEach(function (n) {
+      var ta = cellEl(PAGE_TO_SLOT[n].side, PAGE_TO_SLOT[n].name);
+      ta.value = withTurn(ta.value, on);
+    });
+    renderAllCells();
+    if (moveSel) selectPage(moveSel.side, moveSel.name);
   }
 
   // --- Text size: a "{{size 14}}" line anywhere on the page, in points,
