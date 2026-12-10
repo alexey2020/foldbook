@@ -76,7 +76,7 @@
     if (key !== "demo") {
       var book = (window.FOLDLET_BOOKLETS || {})[key];
       if (!book) return;
-      pages = book[uiLang()] || book.en;
+      pages = withSpreadBack(book[uiLang()] || book.en);
     }
     images = {};
     var back = false;
@@ -3228,14 +3228,21 @@
     syncSpreadTurn();
   }
 
+  // The checkbox is on when 11 and 16 are turned; turning it on also
+  // turns 9 and 10, so the whole unfolded back side reads the right way up.
   var SPREAD_TURN_PAGES = ["11", "16"];
+  var SPREAD_TURN_ALL = ["11", "16", "9", "10"];
 
   // With the A5 spread on, the printed numbers follow the way the booklet
   // is read: 1-8 as a booklet, then the spread (11, 16, 12, 15 print as
-  // 9-12), and the pages you only see by unfolding the sheet last (9, 10,
-  // 13, 14 print as 13-16). Only the shown numbers change: the .md file,
-  // the booklets and the presets keep the sheet's own numbers.
-  var SPREAD_NUMBERS = { "11": 9, "16": 10, "12": 11, "15": 12, "9": 13, "10": 14, "13": 15, "14": 16 };
+  // 9-12), and the pages you only see by unfolding the sheet last (10, 9,
+  // 13, 14 print as 13-16). Unfolded and turned with the spread's top up,
+  // the back side reads
+  //   9 13 14 10
+  //  11 15 16 12
+  // Only the shown numbers change: the .md file, the booklets and the
+  // presets keep the sheet's own numbers.
+  var SPREAD_NUMBERS = { "11": 9, "16": 10, "12": 11, "15": 12, "10": 13, "9": 14, "13": 15, "14": 16 };
   var spreadNumbers = false;
 
   // The number a page shows (its label, the panel heading, messages).
@@ -3262,6 +3269,20 @@
       if (label) label.textContent = shownPage(slot);
     });
     if (selected) document.getElementById("preset-target").textContent = "· " + pageLabel(selected);
+  }
+
+  // A page-number -> text table made before 9 and 10 turned with the A5
+  // spread (the booklets, older .md files: {{turn}} on 11 and 16 only):
+  // 9 and 10 swap places and turn, so their texts keep their shown
+  // numbers (13 and 14) and the unfolded sheet reads the right way up.
+  function withSpreadBack(pages) {
+    var turned = function (n) { return hasTurnLine(pages[n]); };
+    if (!turned("11") || !turned("16") || turned("9") || turned("10")) return pages;
+    var out = {};
+    Object.keys(pages).forEach(function (n) { out[n] = pages[n]; });
+    out["9"] = withTurn((pages["10"] || "").replace(/\r\n/g, "\n"), true);
+    out["10"] = withTurn((pages["9"] || "").replace(/\r\n/g, "\n"), true);
+    return out;
   }
 
   // text with its {{turn}} line put at the top (on) or taken out.
@@ -3295,7 +3316,7 @@
         if (n === selNum) moveSel = back;
       }
     });
-    SPREAD_TURN_PAGES.forEach(function (n) {
+    SPREAD_TURN_ALL.forEach(function (n) {
       var ta = cellEl(PAGE_TO_SLOT[n].side, PAGE_TO_SLOT[n].name);
       ta.value = withTurn(ta.value, on);
     });
@@ -3522,7 +3543,7 @@
   function wyAllowed(side, name) {
     var box = document.getElementById("edit-as-text");
     var text = cellEl(side, name).value;
-    return !(box && box.checked) && !presetPage(text) && !hasTurnLine(text);
+    return !(box && box.checked) && !presetPage(text);
   }
 
   // A preset, picture or image in the editor: kept whole, with its line.
@@ -5451,7 +5472,7 @@
         })
         .join("\n");
       var parsed = parseMarkdownSections(text);
-      var sections = parsed.sections;
+      var sections = withSpreadBack(parsed.sections);
       if (Object.keys(sections).length === 0) {
         alert(t('No page headings found. Mark each section with a heading naming the page number, e.g. "## 1".'));
         return;

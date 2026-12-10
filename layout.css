@@ -138,7 +138,10 @@ body {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 2.6mm;
   line-height: 1.3;
-  padding: 2mm 5mm 3mm 5mm;
+  /* Top: as much as under the page number (5mm), so the first line of a
+     page printed upside down (by the sheet edge) isn't lost to the
+     printer's margin. */
+  padding: 5mm 5mm 1mm 5mm;
   overflow: hidden;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -1812,11 +1815,19 @@ body {
   display: flex;
 }
 
-/* {{turn}}: the printed page upside down (text being typed stays upright).
-   Turning the content and the number and swapping their order is the same
-   as turning the whole page. */
-.cell-inner.turned:not(.editing) {
-  flex-direction: column-reverse;
+/* {{turn}}: the printed page upside down. Only in print: on screen the
+   page stays upright, so it is easy to read and fill in. Turning the
+   content and the number and swapping their order is the same as turning
+   the whole page. */
+@media print {
+  .cell-inner.turned {
+    flex-direction: column-reverse;
+  }
+
+  .cell-inner.turned > .cell-print,
+  .cell-inner.turned > .cell-label {
+    transform: rotate(180deg);
+  }
 }
 
 /* {{corner}}: an ornament in a page corner (app.js renderCorner); the
@@ -1861,11 +1872,6 @@ body {
 .cell-inner.no-number:not(.editing) > .cell-label,
 .cell-inner.no-number.wysiwyg > .cell-label {
   display: none;
-}
-
-.cell-inner.turned:not(.editing) > .cell-print,
-.cell-inner.turned:not(.editing) > .cell-label {
-  transform: rotate(180deg);
 }
 
 /* {{art}}: pictures (app.js renderArt). "center" is a block in the text;

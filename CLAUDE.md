@@ -87,7 +87,7 @@ The owner writes in Russian; answer in Russian.
   (`wyKeep`), then `wyUnwrap` leaves a hidden `.wy-raw` span with the line
   plus non-editable parts. Lines that print nothing ({{size}},
   {{nonumber}}...) move to the top of the text on the first edit.
-  Preset pages, `{{turn}}` pages, "Edit as text" and the `#edit-as-text`
+  Preset pages, "Edit as text" and the `#edit-as-text`
   box keep the textarea. Check after changes to rendering:
   open every page of every booklet, dispatch `input`, close, and compare
   the rendered HTML with the one before (ids aside). The page's blur is

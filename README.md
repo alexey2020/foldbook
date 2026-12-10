@@ -87,14 +87,18 @@ build step, no network access.
 - **A5 spread inside the booklet**: opened at pages 4-5 with the
   near pages flipped up, the booklet shows pages 11, 16 (top, upside down),
   12 and 15 (bottom) as one A5 rectangle. The box puts a `{{turn}}` line on
-  pages 11 and 16, which prints a page turned 180 degrees (any page can have
+  pages 11 and 16, which prints a page turned 180 degrees, while on screen it stays upright
+  and edits like any other page (any page can have
   one; it stays with the place when pages are swapped). With the box on,
   the shown and printed page numbers follow the reading order: 11, 16, 12,
-  15 become 9-12 and 9, 10, 13, 14 become 13-16 (`SPREAD_NUMBERS`,
+  15 become 9-12 and 10, 9, 13, 14 become 13-16 (`SPREAD_NUMBERS`,
   `shownPage`); the .md file, booklets and presets keep the sheet's numbers.
   Turning the box on or off moves the text of these eight pages so it stays
   under the number the user sees (`setSpreadTurn`); the selected page moves
-  with its text.
+  with its text. The box also turns pages 9 and 10, so the unfolded back
+  side reads 9 13 14 10 / 11 15 16 12 the right way up. Booklets and .md
+  files with `{{turn}}` on 11 and 16 only are upgraded on load: 9 and 10
+  swap and turn (`withSpreadBack`).
 - **Zoom** scales the on-screen pages.
 - The language menu at the top right switches the whole site between
   English (the default), Russian and Esperanto: the interface, the help and
