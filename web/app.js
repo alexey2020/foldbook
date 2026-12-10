@@ -2901,6 +2901,12 @@
     if (!dateInput.dataset.touched) dateInput.value = today;
   }
 
+  // Today as YYYY-MM-DD (local time).
+  function todayIso() {
+    var now = new Date();
+    return now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
+  }
+
   // --- Tables: markdown pipe tables ---
   //
   //   | Name | Qty |      <- header row, if the next line is a separator
@@ -4557,7 +4563,8 @@
         document.getElementById("ice-" + k + "-text").value = !v || lv === "no" || lv === "yes" ? "" : v;
       });
       document.getElementById("ice-organs").value = /^(yes|no)$/i.test(ice.organs) ? ice.organs.toLowerCase() : "";
-      document.getElementById("ice-date").value = /^\d{4}-\d{2}-\d{2}$/.test(ice.date) ? ice.date : "";
+      // No date on the card yet: today's.
+      document.getElementById("ice-date").value = /^\d{4}-\d{2}-\d{2}$/.test(ice.date) ? ice.date : todayIso();
     }
     if (key === "code") {
       var co = parseCodeArgs(dm[2]);
@@ -5496,6 +5503,8 @@
   }
 
   function init() {
+    // The ICE card's date starts at today.
+    document.getElementById("ice-date").value = todayIso();
     var bookletSelect = document.getElementById("booklet-select");
     bookletSelect.addEventListener("change", function () {
       var key = bookletSelect.value;

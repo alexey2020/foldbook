@@ -8,8 +8,8 @@
 <!-- ?v=... makes browsers fetch these files again after an update instead
      of mixing a new page with old cached scripts. Bump it whenever
      layout.css or anything in web/ changes. -->
-<link rel="stylesheet" href="layout.css?v=2026-12-10-5">
-<link rel="stylesheet" href="web/editor.css?v=2026-12-10-5">
+<link rel="stylesheet" href="layout.css?v=2026-12-10-6">
+<link rel="stylesheet" href="web/editor.css?v=2026-12-10-6">
 <!-- Visit statistics (GoatCounter: no cookies, no personal data). It
      doesn't count opens from a local file or localhost. -->
 <script data-goatcounter="https://alexey2020.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -624,7 +624,7 @@
         <tr><td>Колесо баланса</td><td><code>{{wheel Здоровье, Работа, Деньги, ...}}</code></td></tr>
         <tr class="help-group"><th colspan="2">Карточки и учёт</th></tr>
         <tr><td>QR-код / штрих-код</td><td><code>{{barcode 4600000000000 | Магазин}}</code> — штрих-код карты лояльности с подписью: EAN-13, EAN-8 и UPC-A, если цифры сходятся с контрольной, иначе Code 128. <code>{{qr https://foldlet.app | Подпись}}</code> — QR-код для любого текста или ссылки. Печатайте в масштабе 100%, чтобы код читался сканером</td></tr>
-        <tr><td>На экстренный случай</td><td><code>{{ice}}</code> — карточка ICE: владелец, кому сообщить и телефон, группа крови, аллергия, противопоказания, согласие или запрет на донорство органов, дата и подпись. Всё, кроме подписи, можно заполнить в панели: тогда это печатается на карточке, а пустое остаётся линией или квадратиками для ручки. Группа крови печатается сразу в двух обозначениях: «B (III) Rh+»</td></tr>
+        <tr><td>На экстренный случай</td><td><code>{{ice}}</code> — карточка ICE: владелец, кому сообщить и телефон, группа крови, аллергия, противопоказания, согласие или запрет на донорство органов, дата и подпись. Всё, кроме подписи, можно заполнить в панели: тогда это печатается на карточке, а пустое остаётся линией или квадратиками для ручки. Группа крови печатается сразу в двух обозначениях: «B (III) Rh+». В поле даты сразу стоит сегодняшняя.</td></tr>
         <tr><td>Общие траты</td><td><code>{{expenses 3}}</code> или <code>{{expenses Аня, Боря, Вика}}</code> — 2–4 человека. В каждой строке: что, сумма, кто платил и галочки у тех, кто делит трату. Внизу итог по каждому: заплатил − доля</td></tr>
         <tr class="help-group"><th colspan="2">Учёба и творчество</th></tr>
         <tr><td>Конспект Корнелла</td><td><code>{{cornell}}</code> — заголовок и строка для даты, тема, слева широкий блок для заметок, справа узкий для главного (вопросов, ключевых слов), внизу итог в двух-трёх фразах. Тему можно вписать сразу: <code>{{cornell Фотосинтез}}</code></td></tr>
@@ -778,7 +778,7 @@
         <tr><td>Wheel of life</td><td><code>{{wheel Health, Career, Money, ...}}</code></td></tr>
         <tr class="help-group"><th colspan="2">Cards and records</th></tr>
         <tr><td>QR code / barcode</td><td><code>{{barcode 4006381333931 | Shop}}</code>: a loyalty card barcode with a caption: EAN-13, EAN-8 or UPC-A when the digits have a valid check digit, otherwise Code 128. <code>{{qr https://foldlet.app | Caption}}</code>: a QR code for any text or link. Print at 100% scale so scanners can read it</td></tr>
-        <tr><td>In case of emergency</td><td><code>{{ice}}</code>: an ICE card: owner, emergency contact and phone, blood type, allergies, contraindications, consent to or refusal of organ donation, date and signature. Everything but the signature can be filled in in the panel and is then printed; what you leave empty stays a line or tick boxes for a pen. The blood type prints in both notations: "B (III) Rh+"</td></tr>
+        <tr><td>In case of emergency</td><td><code>{{ice}}</code>: an ICE card: owner, emergency contact and phone, blood type, allergies, contraindications, consent to or refusal of organ donation, date and signature. Everything but the signature can be filled in in the panel and is then printed; what you leave empty stays a line or tick boxes for a pen. The blood type prints in both notations: "B (III) Rh+". The date field starts at today.</td></tr>
         <tr><td>Shared expenses</td><td><code>{{expenses 3}}</code> or <code>{{expenses Anna, Boris, Vika}}</code>: 2–4 people. Each row: what, amount, who paid, and ticks for who shares it. Below, a balance per person: paid − share</td></tr>
         <tr class="help-group"><th colspan="2">Study and creativity</th></tr>
         <tr><td>Cornell notes</td><td><code>{{cornell}}</code>: a title with a date line, the subject, a wide box for details on the left, a narrow one for key points (questions, key words) on the right, and a two-three sentence summary at the bottom. Name the topic right away: <code>{{cornell Photosynthesis}}</code></td></tr>
@@ -932,7 +932,7 @@
         <tr><td>Rado de la vivo</td><td><code>{{wheel Sano, Kariero, Mono, ...}}</code></td></tr>
         <tr class="help-group"><th colspan="2">Kartoj kaj kontoj</th></tr>
         <tr><td>QR-kodo / strikodo</td><td><code>{{barcode 4006381333931 | Butiko}}</code>: strikodo de lojaleca karto kun subskribo: EAN-13, EAN-8 aŭ UPC-A, se la ciferoj havas ĝustan kontrolciferon, alie Code 128. <code>{{qr https://foldlet.app | Subskribo}}</code>: QR-kodo por ajna teksto aŭ ligilo. Presu je 100 %, por ke skaniloj povu legi ĝin</td></tr>
-        <tr><td>Okaze de krizo</td><td><code>{{ice}}</code>: ICE-karto: posedanto, kontaktpersono kaj telefono, sangogrupo, alergioj, kontraŭindikoj, konsento aŭ rifuzo pri organdonaco, dato kaj subskribo. Ĉion krom la subskribo eblas plenigi en la panelo, kaj tiam ĝi presiĝas; kion vi lasas malplena, restas linio aŭ markeskvadratoj por plumo. La sangogrupo presiĝas en ambaŭ notacioj: «B (III) Rh+»</td></tr>
+        <tr><td>Okaze de krizo</td><td><code>{{ice}}</code>: ICE-karto: posedanto, kontaktpersono kaj telefono, sangogrupo, alergioj, kontraŭindikoj, konsento aŭ rifuzo pri organdonaco, dato kaj subskribo. Ĉion krom la subskribo eblas plenigi en la panelo, kaj tiam ĝi presiĝas; kion vi lasas malplena, restas linio aŭ markeskvadratoj por plumo. La sangogrupo presiĝas en ambaŭ notacioj: «B (III) Rh+». La datokampo komenciĝas per hodiaŭ.</td></tr>
         <tr><td>Komunaj elspezoj</td><td><code>{{expenses 3}}</code> aŭ <code>{{expenses Anna, Boris, Vika}}</code>: 2–4 homoj. En ĉiu linio: kio, sumo, kiu pagis kaj markoj por tiuj, kiuj dividas ĝin. Sube, saldo por ĉiu: pagis − parto</td></tr>
         <tr class="help-group"><th colspan="2">Studo kaj kreado</th></tr>
         <tr><td>Notoj de Cornell</td><td><code>{{cornell}}</code>: titolo kun linio por la dato, la temo, maldekstre larĝa kesto por detaloj, dekstre mallarĝa por ĉefaj punktoj (demandoj, ŝlosilvortoj), malsupre resumo en du-tri frazoj. Vi povas tuj skribi la temon: <code>{{cornell Fotosintezo}}</code></td></tr>
@@ -1010,6 +1010,7 @@
         <li>При включении разворота текст страниц 9–16 остаётся на своих номерах, а не переезжает на 13–16.</li>
         <li>Перевёрнутые страницы разворота на экране стоят прямо и правятся как обычные; вверх ногами они только печатаются.</li>
         <li>С разворотом A5 скрытые страницы 13 и 14 тоже печатаются перевёрнутыми и меняются местами: если развернуть весь лист, он читается целиком: сверху 9, 13, 14, 10, снизу 11, 15, 16, 12. Готовые книжки и старые файлы .md переставляются сами.</li>
+        <li>В карточке «На экстренный случай» (ICE) в поле даты сразу стоит сегодняшняя.</li>
         <li>Сверху на каждой странице теперь такой же отступ, как под номером страницы (5 мм): у перевёрнутых страниц разворота верх приходится на край листа, и принтер срезал первую строку.</li>
       </ul>
       <h2>2026.12.09</h2>
@@ -1110,6 +1111,7 @@
         <li>Turning the spread on keeps the text of pages 9–16 under its numbers instead of moving it to 13–16.</li>
         <li>The upside-down pages of the spread stay upright on screen and edit like any other page; they only print upside down.</li>
         <li>With the A5 spread on, the hidden pages 13 and 14 also print turned and swap places, so the whole unfolded sheet reads the right way up: 9, 13, 14, 10 on top and 11, 15, 16, 12 below. Ready-made booklets and older .md files are rearranged by themselves.</li>
+        <li>The In case of emergency (ICE) card has today's date in its date field from the start.</li>
         <li>Every page now has the same space at the top as under its number (5 mm): the upside-down pages of the spread have their top at the sheet edge, and the printer cut off the first line.</li>
       </ul>
       <h2>2026.12.09</h2>
@@ -1210,6 +1212,7 @@
         <li>Ŝaltante la duopaĝon, la teksto de la paĝoj 9–16 restas sub siaj numeroj anstataŭ moviĝi al 13–16.</li>
         <li>La inversaj paĝoj de la duopaĝo restas rektaj sur la ekrano kaj redakteblas kiel aliaj paĝoj; ili presiĝas inversaj nur.</li>
         <li>Kun la A5-duopaĝo, la kaŝitaj paĝoj 13 kaj 14 ankaŭ presiĝas turnitaj kaj interŝanĝas lokojn, do la tuta malfaldita folio legiĝas ĝuste: supre 9, 13, 14, 10 kaj sube 11, 15, 16, 12. Pretaj libretoj kaj pli malnovaj .md-dosieroj aranĝiĝas per si mem.</li>
+        <li>La karto Okaze de krizo (ICE) havas la hodiaŭan daton en sia datokampo de la komenco.</li>
         <li>Ĉiu paĝo nun havas supre la saman spacon kiel sub sia numero (5 mm): la inversaj paĝoj de la duopaĝo havas sian supron ĉe la rando de la folio, kaj la presilo fortranĉis la unuan linion.</li>
       </ul>
       <h2>2026.12.09</h2>
@@ -1308,10 +1311,10 @@
     <span>Foldlet</span> <span class="site-version">2026.12.10</span> · <a href="#" data-show-tab="changes">What's new</a>
   </footer>
 
-<script src="web/puzzles-ru.js?v=2026-12-10-5"></script>
-<script src="web/chess.js?v=2026-12-10-5"></script>
-<script src="web/i18n.js?v=2026-12-10-5"></script>
-<script src="web/booklets.js?v=2026-12-10-5"></script>
-<script src="web/app.js?v=2026-12-10-5"></script>
+<script src="web/puzzles-ru.js?v=2026-12-10-6"></script>
+<script src="web/chess.js?v=2026-12-10-6"></script>
+<script src="web/i18n.js?v=2026-12-10-6"></script>
+<script src="web/booklets.js?v=2026-12-10-6"></script>
+<script src="web/app.js?v=2026-12-10-6"></script>
 </body>
 </html>
