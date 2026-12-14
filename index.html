@@ -8,8 +8,8 @@
 <!-- ?v=... makes browsers fetch these files again after an update instead
      of mixing a new page with old cached scripts. Bump it whenever
      layout.css or anything in web/ changes. -->
-<link rel="stylesheet" href="layout.css?v=2026-12-14-3">
-<link rel="stylesheet" href="web/editor.css?v=2026-12-14-3">
+<link rel="stylesheet" href="layout.css?v=2026-12-14-4">
+<link rel="stylesheet" href="web/editor.css?v=2026-12-14-4">
 <!-- Visit statistics (GoatCounter: no cookies, no personal data). It
      doesn't count opens from a local file or localhost. -->
 <script data-goatcounter="https://alexey2020.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -645,7 +645,7 @@
 
       <h2>Файлы</h2>
       <ul>
-        <li><b>Экспорт MD</b> сохраняет все 16 страниц в один файл <code>content.md</code>, страницы разделены заголовками <code>## 1</code> … <code>## 16</code>.</li>
+        <li><b>Экспорт MD</b> сохраняет все 16 страниц в один файл <code>content.md</code>, страницы разделены заголовками <code>## 1</code> … <code>## 16</code>. В первой строке файла записано, включён ли разворот A5, и при импорте галочка ставится так же.</li>
         <li><b>Импорт MD</b> загружает такой файл обратно. Страницы без заголовка останутся пустыми; если номер повторяется, Foldlet предупредит.</li>
         <li>Содержимое не сохраняется само: перед закрытием вкладки сделайте «Экспорт MD».</li>
       </ul>
@@ -799,7 +799,7 @@
 
       <h2>Files</h2>
       <ul>
-        <li><b>Export MD</b> saves all 16 pages into one <code>content.md</code> file, split by headings <code>## 1</code> … <code>## 16</code>.</li>
+        <li><b>Export MD</b> saves all 16 pages into one <code>content.md</code> file, split by headings <code>## 1</code> … <code>## 16</code>. The first line of the file says whether the A5 spread is on, and Import MD sets the checkbox the same way.</li>
         <li><b>Import MD</b> loads such a file back. Pages without a heading are left blank; if a number repeats, Foldlet warns you.</li>
         <li>Nothing is saved automatically: Export MD before closing the tab.</li>
       </ul>
@@ -953,7 +953,7 @@
 
       <h2>Dosieroj</h2>
       <ul>
-        <li><b>Eksporti MD</b> konservas ĉiujn 16 paĝojn en unu dosieron <code>content.md</code>, dividitan per titoloj <code>## 1</code> … <code>## 16</code>.</li>
+        <li><b>Eksporti MD</b> konservas ĉiujn 16 paĝojn en unu dosieron <code>content.md</code>, dividitan per titoloj <code>## 1</code> … <code>## 16</code>. La unua linio de la dosiero diras, ĉu la A5-faldaĵo estas ŝaltita, kaj Importi MD same agordas la markobutonon.</li>
         <li><b>Importi MD</b> reŝargas tian dosieron. Paĝoj sen titolo restas malplenaj; se numero ripetiĝas, Foldlet avertas vin.</li>
         <li>Nenio konserviĝas aŭtomate: eksportu MD antaŭ ol fermi la langeton.</li>
       </ul>
@@ -1005,6 +1005,7 @@
         <li>На карточке «QR-код / штрих-код» может быть до трёх кодов: кнопка <b>Добавить код</b> в панели. Когда кодов несколько, штрих-коды становятся ниже, а QR-коды меньше, чтобы всё поместилось.</li>
         <li>QR-код для номера из одних цифр теперь такой же, как в приложениях магазинов (цифровой режим): он меньше, клетки крупнее и легче читаются.</li>
         <li>Пустая перевёрнутая страница разворота A5 больше не спрашивает о замене текста, когда на неё ставят шаблон. Шаблон, очистка страницы и «Очистить всё» оставляют ей переворот, пока галочка разворота включена.</li>
+        <li>Экспорт MD запоминает, был ли включён разворот A5, и при импорте галочка ставится так же.</li>
       </ul>
       <h2>2026.12.11</h2>
       <ul>
@@ -1117,6 +1118,7 @@
         <li>A QR code / barcode card can hold up to three codes: use <b>Add code</b> in the panel. With several codes, barcodes get shorter and QR codes smaller so they all fit.</li>
         <li>A QR code for a number of digits only is now the same as in shop apps (numeric mode): it is smaller, with bigger modules that scan more easily.</li>
         <li>An empty upside-down page of the A5 spread no longer asks about replacing text when you put a preset on it. A preset, clearing the page and "Clear all" keep it turned while the spread checkbox is on.</li>
+        <li>Export MD records whether the A5 spread was on, and Import MD sets the checkbox the same way.</li>
       </ul>
       <h2>2026.12.11</h2>
       <ul>
@@ -1229,6 +1231,7 @@
         <li>Karto QR-kodo / strikodo povas havi ĝis tri kodojn: uzu <b>Aldoni kodon</b> en la panelo. Kun pluraj kodoj la strikodoj fariĝas pli malaltaj kaj la QR-kodoj pli malgrandaj, por ke ĉio enestu.</li>
         <li>QR-kodo por numero el nur ciferoj nun estas sama kiel en butikaj aplikaĵoj (cifera reĝimo): ĝi estas pli malgranda, kun pli grandaj moduloj, kiuj pli facile skaniĝas.</li>
         <li>Malplena renversita paĝo de la A5-faldaĵo ne plu demandas pri anstataŭigo de teksto, kiam oni metas ŝablonon sur ĝin. Ŝablono, viŝo de la paĝo kaj «Viŝi ĉion» lasas ĝin renversita, dum la markobutono de la faldaĵo estas ŝaltita.</li>
+        <li>Eksporti MD konservas, ĉu la A5-faldaĵo estis ŝaltita, kaj Importi MD same agordas la markobutonon.</li>
       </ul>
       <h2>2026.12.11</h2>
       <ul>
@@ -1340,10 +1343,10 @@
     <span>Foldlet</span> <span class="site-version">2026.12.14</span> · <a href="#" data-show-tab="changes">What's new</a>
   </footer>
 
-<script src="web/puzzles-ru.js?v=2026-12-14-3"></script>
-<script src="web/chess.js?v=2026-12-14-3"></script>
-<script src="web/i18n.js?v=2026-12-14-3"></script>
-<script src="web/booklets.js?v=2026-12-14-3"></script>
-<script src="web/app.js?v=2026-12-14-3"></script>
+<script src="web/puzzles-ru.js?v=2026-12-14-4"></script>
+<script src="web/chess.js?v=2026-12-14-4"></script>
+<script src="web/i18n.js?v=2026-12-14-4"></script>
+<script src="web/booklets.js?v=2026-12-14-4"></script>
+<script src="web/app.js?v=2026-12-14-4"></script>
 </body>
 </html>

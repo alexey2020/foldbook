@@ -3386,6 +3386,29 @@
     return out;
   }
 
+  // The A5 spread mode an exported .md file was made in: "on", "off", or
+  // "" for files without the line (older ones, hand-written ones), where
+  // the {{turn}} lines on 11 and 16 alone say it.
+  function spreadModeOf(text) {
+    var m = /<!--\s*foldlet:\s*a5-spread\s*=\s*(on|off)\s*-->/i.exec(text);
+    return m ? m[1].toLowerCase() : "";
+  }
+
+  // Pages as the file's mode says: on puts {{turn}} on 9, 10, 11 and 16,
+  // off takes it off them (when the file has both 11 and 16 turned, which
+  // would switch the spread on). The texts stay on their pages.
+  function withSpreadMode(pages, mode) {
+    if (!mode) return pages;
+    var turned = function (n) { return hasTurnLine(pages[n]); };
+    if (mode === "off" && !SPREAD_TURN_PAGES.every(turned)) return pages;
+    var out = {};
+    Object.keys(pages).forEach(function (n) { out[n] = pages[n]; });
+    SPREAD_TURN_ALL.forEach(function (n) {
+      out[n] = withTurn((pages[n] || "").replace(/\r\n/g, "\n"), mode === "on");
+    });
+    return out;
+  }
+
   // The page's own text, without its {{turn}} line: a page with only that
   // line (the A5 spread puts it there) counts as empty, and keeps it when
   // a preset is put on it or it is cleared.
@@ -5487,7 +5510,12 @@
   function exportMd() {
     var pages = [];
     for (var n = 1; n <= 16; n++) pages.push(String(n));
+    // The A5 spread mode goes first as a comment (hidden in markdown
+    // viewers, before the first page heading so Import MD skips it as
+    // text); importing the file sets the checkbox from it.
+    var spreadOn = document.getElementById("spread-turn").checked;
     var text =
+      "<!-- foldlet: a5-spread=" + (spreadOn ? "on" : "off") + " -->\n\n" +
       pages
         .map(function (page) {
           var slot = PAGE_TO_SLOT[page];
@@ -5595,7 +5623,7 @@
         })
         .join("\n");
       var parsed = parseMarkdownSections(text);
-      var sections = withIceToday(withSpreadBack(parsed.sections));
+      var sections = withIceToday(withSpreadMode(withSpreadBack(parsed.sections), spreadModeOf(text)));
       if (Object.keys(sections).length === 0) {
         alert(t('No page headings found. Mark each section with a heading naming the page number, e.g. "## 1".'));
         return;

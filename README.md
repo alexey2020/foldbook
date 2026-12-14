@@ -107,9 +107,12 @@ build step, no network access.
 - The **Help** tab explains all of this, including how to fold the printed
   sheet.
 - **Export MD** downloads all 16 pages as a single `content.md`, one `## 1`
-  through `## 16` section per page (in reading order).
+  through `## 16` section per page (in reading order). Its first line,
+  `<!-- foldlet: a5-spread=on -->` (or `off`), records the A5 spread mode.
 - **Import MD** loads a `.md` file split into pages by headings that name a
   page number, e.g. `## 1`. Pages without a matching heading are blanked.
+  The `a5-spread` line, if any, sets the A5 spread checkbox (`{{turn}}` on
+  pages 9, 10, 11 and 16 is put on or taken off to match).
   See "Markdown formatting" below for what's supported inside each section.
 - **Print / Save PDF** calls the browser's print dialog.
 

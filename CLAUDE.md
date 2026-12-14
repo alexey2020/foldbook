@@ -70,6 +70,9 @@ The owner writes in Russian; answer in Russian.
 
 - 16 pages: front A1..D2 and back A1..D2 (grid cells). Users see reading
   order numbers 1-16 (`PAGE_NUMBERS`); .md import/export uses those.
+  Export MD starts the file with `<!-- foldlet: a5-spread=on|off -->`;
+  Import MD applies it (`spreadModeOf`, `withSpreadMode`) after
+  `withSpreadBack`. Files without it go by `{{turn}}` on 11 and 16.
 - Each page is a `<textarea class="cell-content">` plus a rendered
   `.cell-print` div. Page text is a small markdown subset (bold, italic,
   lists, `---` row dividers, `{red}..{/red}` colors, pipe tables,
