@@ -133,7 +133,8 @@ rendered at print time:
   points, any number (the Format panel's Text size field with its − / +
   buttons; the arrow keys step it too). The older `{{size small}}`,
   `{{size large}}` and `{{size huge}}` still work. Presets keep their own
-  size.
+  size. Normal is 8pt; the ready-made booklets were laid out at 7.4pt and
+  get a `{{size 7.4}}` line on load (`withOldTextSize`).
 - `{center}` or `{right}` at the start of a line (a paragraph line, heading,
   note or list item): that line is centered or flush right (the Format
   panel's alignment buttons). Enter carries it to the new line.
@@ -193,7 +194,7 @@ saved by Export MD, loaded by Import MD and can be edited by hand:
 | Challenge (days) | `{{days 365 2026-11-25 circles marks}}` (over 100 cells continues on the next pages) |
 | Wheel of life | `{{wheel Health, Career, Money, ...}}` (3+ comma-separated areas) |
 | **Cards and records** | |
-| QR code / barcode | `{{barcode 4006381333931 \| Shop}}` (EAN-13 / EAN-8 / UPC-A with a valid check digit, otherwise Code 128), `{{qr any text or link \| Caption}}` |
+| QR code / barcode | `{{barcode 4006381333931 \| Shop}}` (EAN-13 / EAN-8 / UPC-A with a valid check digit, otherwise Code 128), `{{qr any text or link \| Caption}}`; up to 3 codes on one card, a line each |
 | In case of emergency | `{{ice}}`, or filled in from the panel: `{{ice name=... \| contact=... \| relation=friend \| phone=... \| blood=B+ \| allergy=no \| conditions=... \| organs=yes \| date=2026-11-29}}`; empty fields stay lines or tick boxes, the signature is by hand; blood type prints as "B (III) Rh+" |
 | Shared expenses | `{{expenses 3}}` or `{{expenses Anna, Boris, Vika}}` (2-4 people; what, amount, who paid, ticks for who shares; balance per person = paid − share) |
 | **Study and creativity** | |

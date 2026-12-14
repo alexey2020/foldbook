@@ -320,6 +320,39 @@ body {
   border-top: 1px dashed var(--line);
 }
 
+/* QR / barcode card: one block per code, split by a dashed line. */
+#code-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.code-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.code-row + .code-row {
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.code-row-head {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.code-row-head select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.code-remove[hidden] {
+  display: none;
+}
+
 /* "Edit as text": a quiet link-style button under the preset options. */
 .link-btn {
   align-self: flex-start;

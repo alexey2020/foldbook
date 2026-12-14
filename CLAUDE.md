@@ -102,6 +102,8 @@ The owner writes in Russian; answer in Russian.
   (`LINE_PREFIX_RE`, `toggleList`, `continueList`, `wyPlace`) skips it.
 - Text size: `{{size N}}` in points (`textSizeOf`, the `--text-size`
   variable on `.cell-inner.text-custom`); small/large/huge stay as classes.
+  Normal is 8pt (`.cell-content` and `TEXT_SIZE_PT[""]` must match);
+  booklets load with `{{size 7.4}}` (`withOldTextSize`), their old size.
 - Presets are one directive line in the page text, `{{name args}}`
   (`DIRECTIVE_RE`). `DIRECTIVES[name]` renders it; `PRESETS[key]` builds
   the line from the panel; `DIRECTIVE_PRESET` maps directive names to a
@@ -110,7 +112,10 @@ The owner writes in Russian; answer in Russian.
   shows the selected page's preset and its options in the panel.
 - A "preset page" (`presetPage(text)`) is a preset line alone or with one
   title line above it (added through "Edit as text"; changing the preset
-  keeps it).
+  keeps it). The one exception: a QR / barcode card may have up to
+  `CODE_MAX` (3) `{{qr}}` / `{{barcode}}` lines; `presetPage` then returns
+  them all in `codes`, and the panel's `#code-list` has a row per code
+  (`setCodeRows`, rows built from English HTML, then `translateStatic`).
   Clicking such a page only selects it; "Edit as text" in the panel opens
   its textarea. Other pages open for typing. Every preset argument people
   need should have a panel field, since the line is no longer in view.

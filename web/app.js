@@ -78,6 +78,7 @@
       if (!book) return;
       pages = withSpreadBack(book[uiLang()] || book.en);
     }
+    pages = withOldTextSize(pages);
     images = {};
     var back = false;
     SLOTS.forEach(function (slot) {
@@ -2304,6 +2305,16 @@
     return o;
   }
 
+  // An ICE card brought back from an .md file shows today's date, not the
+  // day it was saved (a card left without a date stays without).
+  function withIceToday(pages) {
+    var out = {};
+    Object.keys(pages).forEach(function (n) {
+      out[n] = (pages[n] || "").replace(/^(\s*\{\{\s*ice\b[^\n]*?\bdate\s*=\s*)[^|}\n]*?(?=\s*(?:\||\}\}|$))/gim, "$1" + todayIso());
+    });
+    return out;
+  }
+
   function renderIce(arg) {
     var w = words(ICE_TEXT);
     var o = parseIceArgs(arg);
@@ -2670,10 +2681,13 @@
       var step = paperStep(kind, document.getElementById("paper-step").value);
       return "{{" + kind + (step !== PAPER_STEP[kind] ? " " + step : "") + "}}";
     },
+    // One line per code in the panel's list, so a card can carry several.
     code: function () {
-      var data = document.getElementById("code-data").value.replace(/\s+/g, " ").trim();
-      var caption = document.getElementById("code-caption").value.replace(/\s+/g, " ").trim();
-      return "{{" + document.getElementById("code-kind").value + (data ? " " + data : "") + (caption ? " | " + caption : "") + "}}";
+      return codeRows().map(function (row) {
+        var data = row.querySelector(".code-data").value.replace(/\s+/g, " ").trim();
+        var caption = row.querySelector(".code-caption").value.replace(/\s+/g, " ").trim();
+        return "{{" + row.querySelector(".code-kind").value + (data ? " " + data : "") + (caption ? " | " + caption : "") + "}}";
+      }).join("\n");
     },
     crossword: function () {
       var part = document.getElementById("crossword-part").value;
@@ -2779,6 +2793,56 @@
   // A panel text field as it can go into a preset line (no braces, one line).
   function panelText(id) {
     return document.getElementById(id).value.replace(/[{}]/g, "").replace(/\s+/g, " ").trim();
+  }
+
+  // The QR / barcode card's list of codes: a row each, up to CODE_MAX (more do
+  // not fit on a page). Rows
+  // are made from English HTML and then translated, so switching the
+  // language later still finds their English originals.
+  var CODE_MAX = 3;
+
+  function codeRows() {
+    return [].slice.call(document.querySelectorAll("#code-list .code-row"));
+  }
+
+  function codeRowHtml() {
+    return '<div class="code-row">' +
+      '<div class="code-row-head"><select class="code-kind" aria-label="Code type">' +
+      '<option value="barcode">Barcode</option><option value="qr">QR code</option></select>' +
+      '<button class="btn btn-ghost btn-icon code-remove" type="button" title="Remove code" aria-label="Remove code">×</button></div>' +
+      '<input class="code-data" type="text" placeholder="Card number or text" aria-label="Card number or text">' +
+      '<input class="code-caption" type="text" placeholder="Caption, e.g. the shop" aria-label="Caption">' +
+      "</div>";
+  }
+
+  function syncCodeButtons() {
+    var rows = codeRows();
+    rows.forEach(function (row) { row.querySelector(".code-remove").hidden = rows.length < 2; });
+    document.getElementById("btn-add-code").disabled = rows.length >= CODE_MAX;
+  }
+
+  // codes: [{kind, data, caption}]; at least one row is always there.
+  function setCodeRows(codes) {
+    if (!codes.length) codes = [{ kind: "barcode", data: "", caption: "" }];
+    codes = codes.slice(0, CODE_MAX);
+    // Same number of rows: only the values change, so typing keeps focus.
+    if (codeRows().length !== codes.length) {
+      document.getElementById("code-list").innerHTML = codes.map(codeRowHtml).join("");
+      translateStatic();
+    }
+    codeRows().forEach(function (row, i) {
+      row.querySelector(".code-kind").value = codes[i].kind;
+      row.querySelector(".code-data").value = codes[i].data;
+      row.querySelector(".code-caption").value = codes[i].caption;
+    });
+    syncCodeButtons();
+  }
+
+  function codeRowValues() {
+    return codeRows().map(function (row) {
+      return { kind: row.querySelector(".code-kind").value, data: row.querySelector(".code-data").value,
+        caption: row.querySelector(".code-caption").value };
+    });
   }
 
   // A comma-separated panel field as a list.
@@ -3277,6 +3341,19 @@
     if (selected) document.getElementById("preset-target").textContent = "· " + pageLabel(selected);
   }
 
+  // The ready-made booklets were laid out at 7.4pt, the normal size before
+  // it became 8pt: their pages keep it with a {{size 7.4}} line (a page
+  // with a size of its own keeps that).
+  function withOldTextSize(pages) {
+    var out = {};
+    Object.keys(pages).forEach(function (n) {
+      var text = pages[n] || "";
+      var sized = text.split(/\r?\n/).some(function (l) { return SIZE_LINE_RE.test(l); });
+      out[n] = !text.trim() || sized ? text : "{{size 7.4}}\n" + text;
+    });
+    return out;
+  }
+
   // A page-number -> text table made before 9 and 10 turned with the A5
   // spread (the booklets, older .md files: {{turn}} on 11 and 16 only):
   // 9 and 10 swap places and turn, so their texts keep their shown
@@ -3336,7 +3413,7 @@
   // typed has the same size as the printed one; presets keep theirs.
   var TEXT_SIZES = ["small", "large", "huge"];
   // The sizes in points: normal (2.6 mm) and the three named ones.
-  var TEXT_SIZE_PT = { "": 7.4, small: 6, large: 9.6, huge: 13 };
+  var TEXT_SIZE_PT = { "": 8, small: 6, large: 9.6, huge: 13 };
   var SIZE_LINE_RE = /^\s*\{\{\s*size(?:\s+([a-z0-9.,]*))?\s*\}\}\s*$/i;
 
   // "small", "large", "huge", a number of points as text, or "" (normal).
@@ -4464,7 +4541,17 @@
     var lines = (text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) {
       return l && !SIZE_LINE_RE.test(l) && !TURN_LINE_RE.test(l) && !NONUMBER_LINE_RE.test(l) && !NOLINES_LINE_RE.test(l);
     });
-    if (!lines.length || lines.length > 2) return null;
+    if (!lines.length) return null;
+    // A QR / barcode card may hold several codes, a line each, under an
+    // optional title line.
+    var codeTitle = DIRECTIVE_RE.test(lines[0]) ? "" : lines[0];
+    var codeLines = codeTitle ? lines.slice(1) : lines;
+    if (codeLines.length > 1 && codeLines.length <= CODE_MAX) {
+      var codes = codeLines.map(function (l) { return DIRECTIVE_RE.exec(l); });
+      var allCodes = codes.every(function (cm) { return cm && /^(qr|barcode)$/i.test(cm[1]); });
+      return allCodes ? { key: "code", m: codes[0], codes: codes, titleLine: codeTitle } : null;
+    }
+    if (lines.length > 2) return null;
     var m = DIRECTIVE_RE.exec(lines[lines.length - 1]);
     if (!m) return null;
     var name = m[1].toLowerCase();
@@ -4567,10 +4654,10 @@
       document.getElementById("ice-date").value = /^\d{4}-\d{2}-\d{2}$/.test(ice.date) ? ice.date : todayIso();
     }
     if (key === "code") {
-      var co = parseCodeArgs(dm[2]);
-      document.getElementById("code-kind").value = dm[1].toLowerCase();
-      document.getElementById("code-data").value = co.data;
-      document.getElementById("code-caption").value = co.caption;
+      setCodeRows((pp.codes || [dm]).map(function (cm) {
+        var co = parseCodeArgs(cm[2]);
+        return { kind: cm[1].toLowerCase(), data: co.data, caption: co.caption };
+      }));
     }
     if (key === "tracker") {
       var tr = parseTrackerArgs(dm[2]);
@@ -5479,7 +5566,7 @@
         })
         .join("\n");
       var parsed = parseMarkdownSections(text);
-      var sections = withSpreadBack(parsed.sections);
+      var sections = withIceToday(withSpreadBack(parsed.sections));
       if (Object.keys(sections).length === 0) {
         alert(t('No page headings found. Mark each section with a heading naming the page number, e.g. "## 1".'));
         return;
@@ -5653,6 +5740,33 @@
         applyPresetToCell();
       });
     });
+    // The QR / barcode list: any edit applies; rows come and go.
+    setCodeRows([]);
+    var codeList = document.getElementById("code-list");
+    codeList.addEventListener("change", function (e) {
+      if (e.target.classList.contains("code-kind")) applyPresetToCell();
+    });
+    codeList.addEventListener("input", function (e) {
+      if (e.target.tagName === "INPUT") applyPresetToCell();
+    });
+    codeList.addEventListener("click", function (e) {
+      var btn = e.target.closest(".code-remove");
+      if (!btn) return;
+      var i = codeRows().indexOf(btn.closest(".code-row"));
+      var codes = codeRowValues();
+      codes.splice(i, 1);
+      setCodeRows(codes);
+      applyPresetToCell();
+    });
+    document.getElementById("btn-add-code").addEventListener("click", function () {
+      var codes = codeRowValues();
+      var last = codes[codes.length - 1];
+      codes.push({ kind: last ? last.kind : "barcode", data: "", caption: "" });
+      setCodeRows(codes);
+      applyPresetToCell();
+      var rows = codeRows();
+      rows[rows.length - 1].querySelector(".code-data").focus();
+    });
     document.getElementById("spread-turn").addEventListener("change", function (e) {
       setSpreadTurn(e.target.checked);
       var showBack = document.getElementById("show-back");
@@ -5662,7 +5776,7 @@
       }
       syncPresetSelect();
     });
-    ["sudoku-level", "sudoku-count", "yatzy-players", "paper-step", "expenses-people", "code-kind", "ice-blood", "ice-date", "staff-count", "storyboard-count"].forEach(function (id) {
+    ["sudoku-level", "sudoku-count", "yatzy-players", "paper-step", "expenses-people", "ice-blood", "ice-date", "staff-count", "storyboard-count"].forEach(function (id) {
       document.getElementById(id).addEventListener("change", applyPresetToCell);
     });
     ["ice-relation", "ice-allergy", "ice-conditions", "ice-organs"].forEach(function (id) {
@@ -5671,7 +5785,7 @@
         applyPresetToCell();
       });
     });
-    ["code-data", "code-caption", "ice-name", "ice-contact", "ice-relation-other", "ice-phone",
+    ["ice-name", "ice-contact", "ice-relation-other", "ice-phone",
       "ice-allergy-text", "ice-conditions-text"].forEach(function (id) {
       document.getElementById(id).addEventListener("input", applyPresetToCell);
     });
