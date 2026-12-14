@@ -116,6 +116,9 @@ The owner writes in Russian; answer in Russian.
   `CODE_MAX` (3) `{{qr}}` / `{{barcode}}` lines; `presetPage` then returns
   them all in `codes`, and the panel's `#code-list` has a row per code
   (`setCodeRows`, rows built from English HTML, then `translateStatic`).
+  A `{{turn}}` line belongs to the A5 spread checkbox, not to the page:
+  `ownText` leaves it out when asking whether a page is empty, and
+  presets, Del, "Blank page" and "Clear all" keep it (`withTurn`).
   Clicking such a page only selects it; "Edit as text" in the panel opens
   its textarea. Other pages open for typing. Every preset argument people
   need should have a panel field, since the line is no longer in view.

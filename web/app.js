@@ -219,8 +219,10 @@
 
   function clearAll() {
     images = {};
+    // The A5 spread's {{turn}} lines stay: the checkbox is still on.
     SLOTS.forEach(function (slot) {
-      cellEl(slot.side, slot.name).value = "";
+      var ta = cellEl(slot.side, slot.name);
+      ta.value = withTurn("", hasTurnLine(ta.value));
     });
     renderAllCells();
   }
@@ -1839,8 +1841,9 @@
 
   // --- QR codes and barcodes for loyalty cards: {{qr TEXT | caption}} and
   // {{barcode 4006381333931 | caption}}. Both are drawn as SVG rectangles,
-  // with no library: QR in byte mode with error correction level M
-  // (versions 1-20, up to ~660 bytes), barcodes as EAN-13 / UPC-A / EAN-8
+  // with no library: QR with error correction level M, in numeric mode
+  // for digits only (as loyalty apps do: a smaller code with bigger
+  // modules), otherwise in byte mode (versions 1-20, up to ~660 bytes), barcodes as EAN-13 / UPC-A / EAN-8
   // when the digits carry a valid check digit, otherwise Code 128.
   var CODE_TEXT = {
     en: { empty: "Type the card number or text in the panel.", tooLong: "Too long to fit on the page.",
@@ -1911,25 +1914,40 @@
 
   // The module matrix (true = dark) for the text, or null if too long.
   function qrMatrix(text) {
+    var numeric = /^\d+$/.test(text);
     var bytes = [];
     var utf8 = unescape(encodeURIComponent(text));
     for (var i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
-    var ver, spec, capacity;
+    // Numeric mode: 3 digits in 10 bits, 2 in 7, 1 in 4.
+    var payload = numeric
+      ? Math.floor(text.length / 3) * 10 + [0, 4, 7][text.length % 3]
+      : bytes.length * 8;
+    var ver, spec, capacity, countBits;
     for (ver = 1; ver <= 20; ver++) {
       spec = QR_M[ver];
       capacity = spec[1] * spec[2] + (spec[3] || 0) * (spec[4] || 0);
-      if (4 + (ver < 10 ? 8 : 16) + bytes.length * 8 <= capacity * 8) break;
+      countBits = numeric ? (ver < 10 ? 10 : 12) : (ver < 10 ? 8 : 16);
+      if (4 + countBits + payload <= capacity * 8) break;
     }
     if (ver > 20) return null;
 
-    // Bits: byte mode, length, the bytes, terminator, padding.
+    // Bits: mode, length, the data, terminator, padding.
     var bits = [];
     function put(val, len) {
       for (var k = len - 1; k >= 0; k--) bits.push((val >>> k) & 1);
     }
-    put(4, 4);
-    put(bytes.length, ver < 10 ? 8 : 16);
-    bytes.forEach(function (b) { put(b, 8); });
+    if (numeric) {
+      put(1, 4);
+      put(text.length, countBits);
+      for (i = 0; i < text.length; i += 3) {
+        var group = text.slice(i, i + 3);
+        put(+group, [0, 4, 7, 10][group.length]);
+      }
+    } else {
+      put(4, 4);
+      put(bytes.length, countBits);
+      bytes.forEach(function (b) { put(b, 8); });
+    }
     put(0, Math.min(4, capacity * 8 - bits.length));
     put(0, (8 - bits.length % 8) % 8);
     for (var pad = 0xec; bits.length < capacity * 8; pad ^= 0xec ^ 0x11) put(pad, 8);
@@ -3368,6 +3386,13 @@
     return out;
   }
 
+  // The page's own text, without its {{turn}} line: a page with only that
+  // line (the A5 spread puts it there) counts as empty, and keeps it when
+  // a preset is put on it or it is cleared.
+  function ownText(text) {
+    return withTurn(text || "", false).trim();
+  }
+
   // text with its {{turn}} line put at the top (on) or taken out.
   function withTurn(text, on) {
     var rest = text.split("\n").filter(function (l) { return !TURN_LINE_RE.test(l); }).join("\n");
@@ -4032,10 +4057,13 @@
   }
 
   function wyClose() {
+    // Taking contenteditable off a focused page fires its blur, which can
+    // close the editor again (wy = null) before this returns: keep root.
+    var root = wy.root;
     clearTimeout(wy.timer);
-    wy.root.removeAttribute("contenteditable");
-    wy.root.closest(".cell-inner").classList.remove("wysiwyg");
     wy = null;
+    root.removeAttribute("contenteditable");
+    root.closest(".cell-inner").classList.remove("wysiwyg");
   }
 
   // Puts the editor's markdown and selection into the page's textarea;
@@ -4357,15 +4385,15 @@
     if (key === "tracker") return applyTracker();
     var slot = selectedSlot();
     var el = cellEl(slot.side, slot.name);
-    if (clear && !el.value.trim()) return;
+    if (clear && !ownText(el.value)) return;
     var onlyPreset = !!presetPage(el.value);
     var question = clear ? "Clear page {n}?" : "Replace the current text on page {n} with this preset?";
-    if (el.value.trim() && !onlyPreset && document.getElementById("ask-replace").checked &&
+    if (ownText(el.value) && !onlyPreset && document.getElementById("ask-replace").checked &&
         !confirm(t(question, shownPage(slot)))) {
       syncPresetSelect();
       return;
     }
-    el.value = clear ? "" : withPageTitle(PRESETS[key]());
+    el.value = clear ? withTurn("", hasTurnLine(el.value)) : withPageTitle(PRESETS[key]());
     renderCell(slot.side, slot.name);
     syncApplyButton();
   }
@@ -4399,8 +4427,8 @@
     var last = Math.min(16, first + need - 1);
     var taken = [];
     for (var n = first + 1; n <= last; n++) {
-      var text = pageText(n).split("\n").filter(function (l) { return !TURN_LINE_RE.test(l); }).join("\n");
-      if (text.trim() && trackerPartOf(text) < 2) taken.push(n);
+      var text = pageText(n);
+      if (ownText(text) && trackerPartOf(text) < 2) taken.push(n);
     }
     return { first: first, last: last, need: need, fits: first + need - 1 <= 16, taken: taken };
   }
@@ -4428,7 +4456,7 @@
     var plan = trackerPlan();
     var firstSlot = PAGE_TO_SLOT[String(plan.first)];
     var firstText = cellEl(firstSlot.side, firstSlot.name).value;
-    var own = firstText.trim() && !presetPage(firstText) && document.getElementById("ask-replace").checked;
+    var own = ownText(firstText) && !presetPage(firstText) && document.getElementById("ask-replace").checked;
     if (own && !confirm(t("Replace the current text on page {n} with this preset?", plan.first))) {
       syncPresetSelect();
       return;
@@ -4480,7 +4508,7 @@
     var slots = POSTER_PAGES.map(function (n) { return PAGE_TO_SLOT[n]; });
     var own = slots.filter(function (sl) {
       var v = cellEl(sl.side, sl.name).value;
-      return v.trim() && !presetPage(v);
+      return ownText(v) && !presetPage(v);
     }).map(function (sl) { return shownPage(sl); });
     if (own.length && document.getElementById("ask-replace").checked &&
         !confirm(t("Replace the text on pages {n} with the poster?", own.join(", ")))) {
@@ -4488,7 +4516,8 @@
       return;
     }
     slots.forEach(function (sl) {
-      cellEl(sl.side, sl.name).value = line;
+      var ta = cellEl(sl.side, sl.name);
+      ta.value = withTurn(line, hasTurnLine(ta.value));
       renderCell(sl.side, sl.name);
     });
     var showBack = document.getElementById("show-back");
@@ -5266,7 +5295,7 @@
       var el = cellEl(slot.side, slot.name);
       var mod = (e.ctrlKey || e.metaKey) && !e.altKey;
       if (e.key === "Delete" && !e.ctrlKey && !e.altKey && !e.metaKey) {
-        if (!el.value.trim()) return;
+        if (!ownText(el.value)) return;
         e.preventDefault();
         document.getElementById("preset-select").value = "";
         applyPresetToCell();
@@ -5697,7 +5726,7 @@
       applyPresetToCell();
       // "Blank page" opens the page for typing.
       var slot = selectedSlot();
-      if (!document.getElementById("preset-select").value && !cellEl(slot.side, slot.name).value.trim()) {
+      if (!document.getElementById("preset-select").value && !ownText(cellEl(slot.side, slot.name).value)) {
         focusCellForEditing(slot.side, slot.name);
       }
     });
