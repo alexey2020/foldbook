@@ -142,7 +142,7 @@ The owner writes in Russian; answer in Russian.
 - **Bump the asset version.** `index.html` loads `layout.css`,
   `web/editor.css`, `web/puzzles-ru.js`, `web/chess.js`, `web/i18n.js`,
   `web/booklets.js` and `web/app.js` with `?v=YYYY-MM-DD-N`.
-  Change all four whenever any of those files change, or browsers mix a
+  Change all seven whenever any of those files change, or browsers mix a
   new page with old cached scripts (GitHub Pages caches for 10 minutes).
 - **Changelog and version.** For changes users will notice, add a line
   to the top entry of "What's new" in all three languages (or a new
@@ -157,6 +157,25 @@ The owner writes in Russian; answer in Russian.
 - Keep the site private by design: no cookies, nothing sent anywhere
   except GoatCounter's cookie-free visit count. Don't add trackers or
   third-party widgets.
+
+## Setting up on a new computer
+
+Everything the work needs is in this repo; nothing lives in a Claude
+account's memory.
+
+- `git clone https://github.com/alexey2020/foldbook.git` (GitHub Pages
+  deploys `master`; the custom domain is in `CNAME`). Set `git config
+  user.name` / `user.email` in the clone.
+- Python 3 (the preview server, `tools/puzzles/make_puzzles.py`), with
+  `pymupdf` to look at PDFs; Google Chrome for headless checks.
+- `.claude/launch.json` has the preview server "foldlet"
+  (`python -m http.server 18766` in the repo root): in the Claude
+  desktop app, `preview_start` with that name opens the editor. Check
+  changes there with JS in the page: set `window.confirm = () => true`
+  first, pick presets through `#preset-select`, booklets through
+  `#booklet-select`.
+- The comic skill is in `.claude/skills/foldbook-comic/` and comes with
+  the clone.
 
 ## Testing
 
